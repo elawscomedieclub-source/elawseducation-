@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
+import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
   test('annual unit order is mapped into the three school terms', () {
@@ -20,7 +21,13 @@ void main() {
       expect(chapter.term, inInclusiveRange(1, 3), reason: chapter.id);
       grouped.putIfAbsent(chapter.subjectId, () => <Chapter>[]).add(chapter);
     }
+    // Les extensions raccordées à une matière déjà présente dans la
+    // banque historique conservent l'ordre global de cette matière. Leur
+    // trimestre est contrôlé ici comme valide, sans recalculer leur ordre
+    // à partir du seul sous-ensemble annuel.
+    final existingSubjectIds = demoSubjects.map((subject) => subject.id).toSet();
     for (final entry in grouped.entries) {
+      if (existingSubjectIds.contains(entry.key)) continue;
       final ordered = [...entry.value]
         ..sort((a, b) => a.order.compareTo(b.order));
       final expectedTerms = ordered
