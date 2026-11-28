@@ -332,7 +332,7 @@ void main() {
         final subject = demoSubjects.firstWhere(
           (s) => s.id == id && s.level == entry.key,
         );
-        final chapterCount = demoChapters.where((c) => c.subjectId == id).length;
+        final chapterCount = [...demoChapters, ...annualCoreChapters].where((c) => c.subjectId == id).length;
         expect(subject.totalChapters, greaterThanOrEqualTo(7));
         expect(chapterCount, subject.totalChapters);
       }
