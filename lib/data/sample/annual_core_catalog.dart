@@ -31,6 +31,7 @@ final annualCoreSubjects = <Subject>[
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
   Subject(id:'math',name:'Mathématiques — programme annuel de 6e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.sixieme,totalChapters:23),
   Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:10),
+  Subject(id:'quatre_math',name:'Mathématiques — programme annuel de 4e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.quatrieme,totalChapters:13),
   Subject(id:'fr',name:'Français — programme annuel de 6e',iconName:'book-open',colorHex:'8E24AA',level:SchoolLevel.sixieme,totalChapters:19),
   Subject(id:'anglais',name:'Anglais — programme annuel de 6e',iconName:'translate',colorHex:'00897B',level:SchoolLevel.sixieme,totalChapters:19),
   Subject(id:'svt',name:'SVT — programme annuel de 6e',iconName:'leaf',colorHex:'558B2F',level:SchoolLevel.sixieme,totalChapters:20),
@@ -44,6 +45,7 @@ final annualCoreChapters = <Chapter>[
   ...historyCivics.annualHistoryCivicsChapters,
   ...secondaryMath.annualSecondaryMathChapters.where((chapter) => chapter.id.startsWith('core_secondary_math_6e_unit_')),
   ...secondaryMath.annualSecondaryMathChapters.where((chapter) => chapter.id == 'ptg_year_trois_math_8').map((chapter) => Chapter(id:chapter.id,subjectId:chapter.subjectId,title:chapter.title,order:8,term:3,totalLessons:chapter.totalLessons,completedLessons:chapter.completedLessons,isCompleted:chapter.isCompleted)),
+  ...secondaryMath.annualSecondaryMathChapters.where((chapter) => chapter.id.startsWith('ptg_year_quatre_math_')).map((chapter) => Chapter(id:chapter.id,subjectId:chapter.subjectId,title:chapter.title,order:chapter.order+7,term:termForAnnualUnit(chapter.order,6),totalLessons:chapter.totalLessons,completedLessons:chapter.completedLessons,isCompleted:chapter.isCompleted)),
   ...secondaryMath.annualSecondaryMathChapters.where((chapter) => const {'ptg_year_cinq_math_6','ptg_year_cinq_math_7','ptg_year_cinq_math_8','ptg_year_cinq_math_9','ptg_year_cinq_math_10','ptg_year_cinq_math_11'}.contains(chapter.id)).map((chapter) => Chapter(id:chapter.id,subjectId:chapter.subjectId,title:chapter.title,order:chapter.order,term:termForAnnualUnit(chapter.order,10),totalLessons:chapter.totalLessons,completedLessons:chapter.completedLessons,isCompleted:chapter.isCompleted)),
   ...secondaryFrench.annualSecondaryFrenchChapters.where((chapter) => chapter.id.startsWith('core_secondary_french_6e_unit_')),
   ...secondarySvt.annualSecondarySvtChapters
