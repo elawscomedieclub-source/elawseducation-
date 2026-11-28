@@ -30,7 +30,7 @@ final annualCoreSubjects = <Subject>[
   secondeMath.annualSecondeMathSubject,
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
   Subject(id:'math',name:'Mathématiques — programme annuel de 6e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.sixieme,totalChapters:23),
-  Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:10),
+  Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:13),
   Subject(id:'quatre_math',name:'Mathématiques — programme annuel de 4e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.quatrieme,totalChapters:13),
   Subject(id:'fr',name:'Français — programme annuel de 6e',iconName:'book-open',colorHex:'8E24AA',level:SchoolLevel.sixieme,totalChapters:19),
   Subject(id:'anglais',name:'Anglais — programme annuel de 6e',iconName:'translate',colorHex:'00897B',level:SchoolLevel.sixieme,totalChapters:19),
