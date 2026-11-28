@@ -374,7 +374,7 @@ test('6e existing subject chapters match their declared annual totals', () {
         subject.track == SchoolTrack.generalLiterary &&
         subject.series == 'A4').toList();
     expect(a4Svt, hasLength(1));
-    expect(a4Svt.single.totalChapters, 11);
+    expect(a4Svt.single.totalChapters, 15);
     final threePc = merged.where((subject) => subject.id == 'trois_pc' && subject.level == SchoolLevel.troisieme).toList();
     expect(threePc, hasLength(1));
     expect(threePc.single.totalChapters, 11);
