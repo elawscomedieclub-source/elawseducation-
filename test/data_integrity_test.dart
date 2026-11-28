@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
+import 'package:proftogo/data/sample/annual_core_catalog.dart';
 import 'package:proftogo/data/sample/supplemental_curriculum.dart';
 import 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/features/subjects/ce1_completion_screen.dart';
@@ -149,8 +150,14 @@ void main() {
     });
 
     test('les compteurs des matières correspondent aux chapitres réels', () {
-      for (final subject in demoSubjects) {
-        final actual = demoChapters.where((item) => item.subjectId == subject.id).length;
+      // Les chapitres annuels complètent parfois une matière déjà présente
+      // dans la banque historique : vérifier le total réellement affiché.
+      final subjects = mergeSubjectsByPath(demoSubjects, annualCoreSubjects);
+      final chapters = [...demoChapters, ...annualCoreChapters];
+      for (final subject in subjects) {
+        final actual = chapters
+            .where((item) => item.subjectId == subject.id)
+            .length;
         expect(subject.totalChapters, actual,
             reason: 'Compteur incorrect pour ${subject.id}');
         expect(actual, greaterThan(0),
