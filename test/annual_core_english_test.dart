@@ -329,7 +329,7 @@ void main() {
     };
     for (final entry in subjectPaths.entries) {
       for (final id in entry.value) {
-        final subject = demoSubjects.firstWhere(
+        final subject = mergeSubjectsByPath(demoSubjects, annualCoreSubjects).firstWhere(
           (s) => s.id == id && s.level == entry.key,
         );
         final chapterCount = [...demoChapters, ...annualCoreChapters].where((c) => c.subjectId == id).length;
