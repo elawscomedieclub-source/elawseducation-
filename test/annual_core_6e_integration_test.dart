@@ -138,7 +138,6 @@ void main() {
     final chapterIds = <String>{...demoChapters.map((chapter) => chapter.id), ...annualCoreChapters.map((chapter) => chapter.id)};
     for (final unit in units) { expect(chapterIds, contains(unit.chapterId)); }
   });
-}
 
   test('4e and 3e French, English and SVT units remain complete and linked', () {
     final chapterIds = <String>{
@@ -220,3 +219,4 @@ void main() {
       );
     }
   });
+}
