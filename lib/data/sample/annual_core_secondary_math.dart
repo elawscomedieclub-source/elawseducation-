@@ -34,12 +34,12 @@ class AnnualSecondaryMathUnit {
       _ => 'cinq_m1',
     },
     '4e' => switch (unitOrder) {
-      1 => 'ptg_year_quatre_math_6',
-      2 => 'quatre_plus_math',
-      3 => 'quatre_math_c2',
-      4 => 'quatre_m1',
-      5 => 'ptg_extension_quatre_math',
-      6 => 'ptg_year_quatre_math_7',
+      1 => 'ptg_year_quatre_math_8',
+      2 => 'ptg_year_quatre_math_9',
+      3 => 'ptg_year_quatre_math_10',
+      4 => 'ptg_year_quatre_math_11',
+      5 => 'ptg_year_quatre_math_12',
+      6 => 'ptg_year_quatre_math_13',
       _ => 'ptg_year_quatre_math_6',
     },
     '3e' => switch (unitOrder) {
