@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/subjects/subjects_screen.dart';
+import '../../features/lesson/supplemental_curriculum_screen.dart';
 import '../../features/progress/progress_screen.dart';
 import '../../features/voice/voice_screen.dart';
 import '../../features/profile/profile_screen.dart';
@@ -75,6 +76,17 @@ class _MainScaffoldState extends State<MainScaffold> {
               ),
               _menuItem(Icons.home_outlined, 'Accueil', 0),
               _menuItem(Icons.menu_book_outlined, 'Matières et cours', 1),
+              ListTile(
+                leading: const Icon(Icons.auto_stories_rounded),
+                title: const Text('Cours et exercices bonus', style: TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: const Text('Leçons supplémentaires pour toutes les classes'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const SupplementalCurriculumScreen(),
+                  ));
+                },
+              ),
               _menuItem(Icons.mic_none, 'Professeur vocal', 2),
               ListTile(
                 leading: const Icon(Icons.spellcheck_rounded),
