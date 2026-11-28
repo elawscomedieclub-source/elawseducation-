@@ -4,6 +4,13 @@ import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
   group('Références croisées du catalogue annuel principal', () {
+    test('le volume du programme annuel principal ne diminue pas', () {
+      // Seuils établis après inventaire des unités actuellement intégrées.
+      // Les extensions futures peuvent augmenter ces nombres, jamais les réduire.
+      expect(annualCoreLessons.length, greaterThanOrEqualTo(258));
+      expect(annualCoreExercises.length, greaterThanOrEqualTo(774));
+    });
+
     test('les identifiants des matières, chapitres, leçons et exercices sont uniques', () {
       expect(annualCoreSubjects.map((item) => item.id).toSet(),
           hasLength(annualCoreSubjects.length));
