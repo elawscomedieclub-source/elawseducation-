@@ -139,3 +139,37 @@ void main() {
     for (final unit in units) { expect(chapterIds, contains(unit.chapterId)); }
   });
 }
+
+  test('4e and 3e French, English and SVT units remain complete and linked', () {
+    final chapterIds = <String>{
+      ...demoChapters.map((chapter) => chapter.id),
+      ...annualCoreChapters.map((chapter) => chapter.id),
+    };
+    final expectedByPrefix = <String, int>{
+      'core_fr_4e_': 6,
+      'core_fr_3e_': 6,
+      'core_en_4e_': 6,
+      'core_en_3e_': 6,
+      'core_svt_4e_': 6,
+      'core_svt_3e_': 6,
+    };
+    for (final entry in expectedByPrefix.entries) {
+      final lessons = annualCoreLessons
+          .where((lesson) => lesson.id.startsWith(entry.key))
+          .toList();
+      expect(lessons, hasLength(entry.value), reason: entry.key);
+      expect(lessons.map((lesson) => lesson.id).toSet(),
+          hasLength(entry.value), reason: entry.key);
+      expect(lessons.map((lesson) => lesson.chapterId).toSet(),
+          hasLength(entry.value), reason: entry.key);
+      final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+      for (final lesson in lessons) {
+        expect(chapterIds, contains(lesson.chapterId), reason: lesson.id);
+      }
+      expect(
+        annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)),
+        hasLength(entry.value * 3),
+        reason: entry.key,
+      );
+    }
+  });
