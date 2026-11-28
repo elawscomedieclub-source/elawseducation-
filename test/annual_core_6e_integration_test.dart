@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
+import 'package:proftogo/data/sample/annual_core_secondary_math.dart' as secondaryMath;
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -129,7 +130,7 @@ void main() {
     expect(annualCoreChapters.where((chapter) => chapter.id == probabilities.chapterId), hasLength(1));
   });
   test('4e math annual units have six distinct chapter links', () {
-    final units = annualSecondaryMathUnits.where((unit) => unit.code == '4e').toList();
+    final units = secondaryMath.annualSecondaryMathUnits.where((unit) => unit.code == '4e').toList();
     expect(units, hasLength(6));
     expect(units.map((unit) => unit.lessonId).toSet(), hasLength(6));
     expect(units.map((unit) => unit.chapterId).toSet(), hasLength(6));
