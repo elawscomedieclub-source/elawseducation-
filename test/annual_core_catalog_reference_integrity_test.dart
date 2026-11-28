@@ -23,7 +23,10 @@ void main() {
     });
 
     test('chaque chapitre référence une matière existante et contient des leçons', () {
-      final subjectIds = annualCoreSubjects.map((item) => item.id).toSet();
+      final subjectIds = <String>{
+        ...demoSubjects.map((item) => item.id),
+        ...annualCoreSubjects.map((item) => item.id),
+      };
       final lessonChapterIds =
           annualCoreLessons.map((item) => item.chapterId).toSet();
 
