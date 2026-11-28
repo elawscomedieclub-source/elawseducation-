@@ -128,4 +128,13 @@ void main() {
     expect(chapterIds, contains(probabilities.chapterId));
     expect(annualCoreChapters.where((chapter) => chapter.id == probabilities.chapterId), hasLength(1));
   });
+  test('4e math annual units have six distinct chapter links', () {
+    final units = annualSecondaryMathUnits.where((unit) => unit.code == '4e').toList();
+    expect(units, hasLength(6));
+    expect(units.map((unit) => unit.lessonId).toSet(), hasLength(6));
+    expect(units.map((unit) => unit.chapterId).toSet(), hasLength(6));
+    expect(units.map((unit) => unit.exercises.length).reduce((a, b) => a + b), 18);
+    final chapterIds = <String>{...demoChapters.map((chapter) => chapter.id), ...annualCoreChapters.map((chapter) => chapter.id)};
+    for (final unit in units) { expect(chapterIds, contains(unit.chapterId)); }
+  });
 }
