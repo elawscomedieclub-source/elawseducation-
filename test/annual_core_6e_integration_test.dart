@@ -173,3 +173,50 @@ void main() {
       );
     }
   });
+
+  test('4e and 3e annual mathematics keep six lessons and eighteen exercises', () {
+    final chapterIds = <String>{
+      ...demoChapters.map((chapter) => chapter.id),
+      ...annualCoreChapters.map((chapter) => chapter.id),
+    };
+    for (final prefix in ['core_math_4e_', 'core_math_3e_']) {
+      final lessons = annualCoreLessons
+          .where((lesson) => lesson.id.startsWith(prefix))
+          .toList();
+      expect(lessons, hasLength(6), reason: prefix);
+      expect(lessons.map((lesson) => lesson.id).toSet(), hasLength(6));
+      final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+      for (final lesson in lessons) {
+        expect(chapterIds, contains(lesson.chapterId), reason: lesson.id);
+      }
+      expect(
+        annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)),
+        hasLength(18),
+        reason: prefix,
+      );
+    }
+  });
+
+  test('5e French, English and SVT each retain six distinct chapter links', () {
+    final chapterIds = <String>{
+      ...demoChapters.map((chapter) => chapter.id),
+      ...annualCoreChapters.map((chapter) => chapter.id),
+    };
+    for (final prefix in ['core_fr_5e_', 'core_en_5e_', 'core_svt_5e_']) {
+      final lessons = annualCoreLessons
+          .where((lesson) => lesson.id.startsWith(prefix))
+          .toList();
+      expect(lessons, hasLength(6), reason: prefix);
+      expect(lessons.map((lesson) => lesson.chapterId).toSet(),
+          hasLength(6), reason: prefix);
+      final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+      for (final lesson in lessons) {
+        expect(chapterIds, contains(lesson.chapterId), reason: lesson.id);
+      }
+      expect(
+        annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)),
+        hasLength(18),
+        reason: prefix,
+      );
+    }
+  });
