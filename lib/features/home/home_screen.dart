@@ -191,7 +191,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : [...demoLessons, ...annualCoreLessons]
                             .where((lesson) => lesson.id == nextExercise.lessonId)
                             .toList();
-                    final canReview = nextExercise != null && matchingLessons.isNotEmpty;
+                    // Les erreurs des cours bonus utilisent la même liste de
+                    // révision que les exercices du programme principal.
+                    final reviewSupplementalLessons = supplementalLessons
+                        .where((lesson) =>
+                            lesson.level == level &&
+                            lesson.questions.any((question) => pending.contains(question.id)))
+                        .toList();
+                    final nextSupplementalLesson = reviewSupplementalLessons.isEmpty
+                        ? null
+                        : reviewSupplementalLessons.first;
+                    final supplementalReviewCount = reviewSupplementalLessons
+                        .fold<int>(0, (count, lesson) => count +
+                            lesson.questions.where((question) => pending.contains(question.id)).length);
+                    final reviewCount = reviewExercises.length + supplementalReviewCount;
+                    final canReview =
+                        (nextExercise != null && matchingLessons.isNotEmpty) ||
+                        nextSupplementalLesson != null;
                     final hasStarted = progress != null &&
                         progress.answeredExerciseIds.any(exerciseIds.contains);
                     return Card(
@@ -214,7 +230,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                                 ),
                                 if (canReview)
-                                  Chip(label: Text('${reviewExercises.length} à revoir')),
+                                  Chip(label: Text('$reviewCount à revoir')),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -240,14 +256,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 width: double.infinity,
                                 child: FilledButton.icon(
                                   onPressed: () {
+                                    final Widget reviewScreen =
+                                        nextExercise != null && matchingLessons.isNotEmpty
+                                            ? ExerciseScreen(
+                                                lesson: matchingLessons.first,
+                                                reviewExerciseId: nextExercise.id,
+                                              )
+                                            : SupplementalCurriculumScreen(
+                                                initialLessonId: nextSupplementalLesson!.id,
+                                              );
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ExerciseScreen(
-                                          lesson: matchingLessons.first,
-                                          reviewExerciseId: nextExercise.id,
-                                        ),
-                                      ),
+                                      MaterialPageRoute(builder: (_) => reviewScreen),
                                     ).then((_) {
                                       if (mounted) _refreshProgress();
                                     });
