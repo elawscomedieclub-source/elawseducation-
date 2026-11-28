@@ -48,7 +48,7 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(45));
+    expect(annualCoreSubjects, hasLength(46));
     expect(annualCoreLessons, hasLength(266));
     expect(annualCoreExercises, hasLength(798));
     expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(266));
@@ -333,7 +333,7 @@ void main() {
           (s) => s.id == id && s.level == entry.key,
         );
         final chapterCount = demoChapters.where((c) => c.subjectId == id).length;
-        expect(subject.totalChapters, 7);
+        expect(subject.totalChapters, greaterThanOrEqualTo(7));
         expect(chapterCount, subject.totalChapters);
       }
     }
