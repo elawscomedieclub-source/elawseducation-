@@ -2231,10 +2231,41 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 325 leçons et 1037 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(325));
+
+    test('les quatre nouveaux cours du collège sont complets et corrigés', () {
+      const expected = <String, SchoolLevel>{
+        'added_2026_sixieme_sources_histoire': SchoolLevel.sixieme,
+        'added_2026_cinquieme_anglais_daily_routines': SchoolLevel.cinquieme,
+        'added_2026_quatrieme_distributivite': SchoolLevel.quatrieme,
+        'added_2026_troisieme_equations_problemes': SchoolLevel.troisieme,
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.level, entry.value, reason: entry.key);
+        expect(lesson.questions, hasLength(3), reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        for (final question in lesson.questions) {
+          expect(question.choices, hasLength(3), reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.correctIndex, inInclusiveRange(0, 2), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+    });
+
+    test('la banque bonus contient au moins 329 leçons et 1049 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(329));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1037));
+          greaterThanOrEqualTo(1049));
+    });
+
+    test('la banque bonus contient au moins 329 leçons et 1049 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(329));
+      expect(supplementalLessons.expand((lesson) => lesson.questions).length,
+          greaterThanOrEqualTo(1049));
     });
 
     test('chaque niveau dispose désormais d’au moins douze leçons bonus', () {
