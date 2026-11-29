@@ -2256,10 +2256,10 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 337 leçons et 1073 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(337));
+    test('la banque bonus contient au moins 341 leçons et 1085 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(341));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1073));
+          greaterThanOrEqualTo(1085));
     });
 
 
@@ -2319,6 +2319,35 @@ void main() {
           expect(question.explanation.trim(), isNotEmpty, reason: question.id);
         }
       }
+    });
+
+
+
+    test('les quatre nouveaux cours CM1-CM2 sont complets et leurs corrigés vérifiés', () {
+      const expected = <String, List<String>>{
+        'added_2026_cm1_francais_sujet_verbe': ['Les enfants jouent.', 'Afi', 'travaillons'],
+        'added_2026_cm1_math_mesures_longueurs': ['400 cm', '2 000 m', '2 m 50 cm'],
+        'added_2026_cm2_math_division': ['9', '5', '4 × 7 + 1 = 29'],
+        'added_2026_cm2_francais_imparfait': ['jouaient', 'Chaque soir, nous lisions une histoire.', 'je chantais'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_cm1_francais_sujet_verbe']!.level, SchoolLevel.cm1);
+      expect(byId['added_2026_cm1_math_mesures_longueurs']!.level, SchoolLevel.cm1);
+      expect(byId['added_2026_cm2_math_division']!.level, SchoolLevel.cm2);
+      expect(byId['added_2026_cm2_francais_imparfait']!.level, SchoolLevel.cm2);
     });
 
 
