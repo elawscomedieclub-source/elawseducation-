@@ -2256,10 +2256,10 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 333 leçons et 1061 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(333));
+    test('la banque bonus contient au moins 337 leçons et 1073 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(337));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1061));
+          greaterThanOrEqualTo(1073));
     });
 
 
@@ -2295,6 +2295,32 @@ void main() {
         }
       }
     });
+
+
+    test('les quatre nouveaux cours CM1 et CM2 sont complets et corrigés', () {
+      const expected = <String, SchoolLevel>{
+        'added_2026_cm1_fraction_decimal': SchoolLevel.cm1,
+        'added_2026_cm1_geographie_environnement': SchoolLevel.cm1,
+        'added_2026_cm2_sciences_digestion': SchoolLevel.cm2,
+        'added_2026_cm2_anglais_school_day': SchoolLevel.cm2,
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.level, entry.value, reason: entry.key);
+        expect(lesson.questions, hasLength(3), reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        for (final question in lesson.questions) {
+          expect(question.choices, hasLength(3), reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.correctIndex, inInclusiveRange(0, 2), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+    });
+
 
   });
 }
