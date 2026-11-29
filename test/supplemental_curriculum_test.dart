@@ -2262,11 +2262,7 @@ void main() {
           greaterThanOrEqualTo(1061));
     });
 
-    test('la banque bonus contient au moins 333 leçons et 1061 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(333));
-      expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1061));
-    });
+
 
     test('chaque niveau dispose désormais d’au moins douze leçons bonus', () {
       for (final level in SchoolLevel.values) {
@@ -2300,5 +2296,5 @@ void main() {
       }
     });
 
-  }
+  });
 }
