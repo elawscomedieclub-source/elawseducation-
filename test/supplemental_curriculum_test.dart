@@ -2178,6 +2178,10 @@ void main() {
         'added_2026_premiere_adn_genes',
         'added_2026_terminale_logarithme',
         'added_2026_terminale_oxydoreduction',
+        'added_2026_premiere_suite_arithmetique',
+        'added_2026_premiere_respiration_cellulaire',
+        'added_2026_terminale_probabilite_conditionnelle',
+        'added_2026_terminale_circuit_rc',
       ];
       final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
       for (final id in expected) {
@@ -2197,12 +2201,16 @@ void main() {
       expect(byId[expected[1]]!.level, SchoolLevel.premiere);
       expect(byId[expected[2]]!.level, SchoolLevel.terminale);
       expect(byId[expected[3]]!.level, SchoolLevel.terminale);
+      expect(byId[expected[4]]!.level, SchoolLevel.premiere);
+      expect(byId[expected[5]]!.level, SchoolLevel.premiere);
+      expect(byId[expected[6]]!.level, SchoolLevel.terminale);
+      expect(byId[expected[7]]!.level, SchoolLevel.terminale);
     });
 
-    test('la banque bonus contient au moins 317 leçons et 1013 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(317));
+    test('la banque bonus contient au moins 321 leçons et 1025 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(321));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1013));
+          greaterThanOrEqualTo(1025));
     });
 
     test('chaque niveau dispose désormais d’au moins douze leçons bonus', () {
