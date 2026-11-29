@@ -46,4 +46,37 @@ void main() {
     );
   });
 
+  test('chaque chapitre annuel est relié à une matière existante', () {
+    final subjectIds = {
+      ...demoSubjects.map((subject) => subject.id),
+      ...annualCoreSubjects.map((subject) => subject.id),
+    };
+    for (final chapter in annualCoreChapters) {
+      expect(subjectIds, contains(chapter.subjectId),
+          reason: 'Matière absente pour le chapitre ${chapter.id}');
+    }
+  });
+
+  test('chaque leçon annuelle est reliée à un chapitre existant', () {
+    final chapterIds = {
+      ...demoChapters.map((chapter) => chapter.id),
+      ...annualCoreChapters.map((chapter) => chapter.id),
+    };
+    for (final lesson in annualCoreLessons) {
+      expect(chapterIds, contains(lesson.chapterId),
+          reason: 'Chapitre absent pour la leçon ${lesson.id}');
+    }
+  });
+
+  test('chaque exercice annuel est relié à une leçon existante', () {
+    final lessonIds = {
+      ...demoLessons.map((lesson) => lesson.id),
+      ...annualCoreLessons.map((lesson) => lesson.id),
+    };
+    for (final exercise in annualCoreExercises) {
+      expect(lessonIds, contains(exercise.lessonId),
+          reason: 'Leçon absente pour l’exercice ${exercise.id}');
+    }
+  });
+
 }
