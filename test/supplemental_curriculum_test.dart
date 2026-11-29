@@ -2275,7 +2275,6 @@ void main() {
             reason: 'Couverture bonus insuffisante pour ${level.label}');
       }
     });
-  });
 
     test('les quatre nouveaux cours du primaire sont complets et corrigés', () {
       const expected = <String, SchoolLevel>{
