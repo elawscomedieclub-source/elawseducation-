@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
+import 'package:proftogo/data/sample/sample_data.dart';
+import 'package:proftogo/data/sample/supplemental_curriculum.dart';
 
 void main() {
   test('every annual core exercise has a valid question, options, answer and explanation', () {
@@ -29,4 +31,19 @@ void main() {
       expect(exerciseLessonIds, contains(lesson.id), reason: lesson.id);
     }
   });
+
+  test('les identifiants des exercices restent uniques entre les trois banques', () {
+    final allExerciseIds = <String>[
+      ...demoExercises.map((exercise) => exercise.id),
+      ...annualCoreExercises.map((exercise) => exercise.id),
+      ...supplementalLessons.expand((lesson) =>
+          lesson.questions.map((question) => question.id)),
+    ];
+    expect(
+      allExerciseIds.toSet(),
+      hasLength(allExerciseIds.length),
+      reason: 'Un identifiant partagé pourrait mélanger les réponses et la progression de deux exercices.',
+    );
+  });
+
 }
