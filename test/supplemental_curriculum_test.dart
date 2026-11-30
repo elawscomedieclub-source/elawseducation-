@@ -2461,5 +2461,32 @@ void main() {
       expect(byId['added_2026_terminale_anglais_environment']!.level, SchoolLevel.terminale);
       expect(byId['added_2026_terminale_hg_decolonisation']!.level, SchoolLevel.terminale);
     });
+
+    test('les nouveaux cours de Seconde et Terminale sont complets', () {
+      const expected = <String, List<String>>{
+        'added_2026_seconde_math_statistiques': ['Somme des valeurs divisée par l’effectif', 'Maximum moins minimum', 'En deux groupes de même taille'],
+        'added_2026_seconde_svt_ecosysteme': ['Un milieu, des êtres vivants et leurs interactions', 'L’herbe', 'Recycler la matière organique'],
+        'added_2026_premiere_histoire_colonisation': ['Le contrôle de ressources et de territoires', 'Ont aussi organisé des résistances', 'Ses acteurs et ses objectifs'],
+        'added_2026_terminale_philo_verite_opinion': ['Un jugement qui peut être examiné et discuté', 'Non', 'Évaluer ses raisons et ses preuves'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_seconde_math_statistiques']!.level, SchoolLevel.seconde);
+      expect(byId['added_2026_seconde_svt_ecosysteme']!.level, SchoolLevel.seconde);
+      expect(byId['added_2026_premiere_histoire_colonisation']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_philo_verite_opinion']!.level, SchoolLevel.terminale);
+    });
   });
 }
