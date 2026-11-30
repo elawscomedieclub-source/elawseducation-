@@ -2256,10 +2256,10 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 353 leçons et 1121 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(353));
+    test('la banque bonus contient au moins 357 leçons et 1133 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(357));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1121));
+          greaterThanOrEqualTo(1133));
     });
 
 
@@ -2433,6 +2433,33 @@ void main() {
       expect(byId['added_2026_premiere_fr_argumentation']!.level, SchoolLevel.premiere);
       expect(byId['added_2026_terminale_math_nombres_complexes']!.level, SchoolLevel.terminale);
       expect(byId['added_2026_terminale_pc_radioactivite']!.level, SchoolLevel.terminale);
+    });
+
+    test('les nouvelles leçons de français, SVT, anglais et histoire sont corrigées', () {
+      const expected = <String, List<String>>{
+        'added_2026_seconde_fr_connecteurs': ['Parce que', 'Toutefois', 'La conséquence'],
+        'added_2026_premiere_svt_reproduction_plantes': ['Les étamines', 'Le stigmate', 'Une graine'],
+        'added_2026_terminale_anglais_environment': ['Should', 'Temperatures have risen.', 'The removal of forests'],
+        'added_2026_terminale_hg_decolonisation': ['1960', 'Le renforcement des mouvements nationalistes', 'Non, les trajectoires sont diverses'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_seconde_fr_connecteurs']!.level, SchoolLevel.seconde);
+      expect(byId['added_2026_premiere_svt_reproduction_plantes']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_anglais_environment']!.level, SchoolLevel.terminale);
+      expect(byId['added_2026_terminale_hg_decolonisation']!.level, SchoolLevel.terminale);
     });
   });
 }
