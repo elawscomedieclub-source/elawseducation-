@@ -2488,5 +2488,40 @@ void main() {
       expect(byId['added_2026_premiere_histoire_colonisation']!.level, SchoolLevel.premiere);
       expect(byId['added_2026_terminale_philo_verite_opinion']!.level, SchoolLevel.terminale);
     });
+
+    test('les quatre nouveaux cours de Première et Terminale approfondissent les notions annuelles', () {
+      const expected = <String, List<String>>{
+        'added_2026_premiere_math_suite_geometrique': ['15', '32', 'Diminuent'],
+        'added_2026_premiere_pc_conservation_energie': ['Se conserve', 'Diminue', 'Énergie thermique'],
+        'added_2026_terminale_math_limites_continuite': ['9', 'La limite en a vaut f(a)', 'Sur tout R'],
+        'added_2026_terminale_philo_liberte_responsabilite': ['Répondre de ses actes', 'Non, elle rencontre des limites et implique autrui', 'Définir les notions et argumenter'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_premiere_math_suite_geometrique']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_premiere_pc_conservation_energie']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_math_limites_continuite']!.level, SchoolLevel.terminale);
+      expect(byId['added_2026_terminale_philo_liberte_responsabilite']!.level, SchoolLevel.terminale);
+    });
+
+    test('la banque bonus contient au moins 361 leçons et 1145 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(361));
+      expect(supplementalLessons.expand((lesson) => lesson.questions).length,
+          greaterThanOrEqualTo(1145));
+    });
+
+
   });
 }
