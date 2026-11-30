@@ -2256,10 +2256,10 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 345 leçons et 1097 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(345));
+    test('la banque bonus contient au moins 349 leçons et 1109 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(349));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1097));
+          greaterThanOrEqualTo(1109));
     });
 
 
@@ -2377,6 +2377,34 @@ void main() {
       expect(byId['added_2026_premiere_math_second_degre']!.level, SchoolLevel.premiere);
       expect(byId['added_2026_terminale_math_integrale']!.level, SchoolLevel.terminale);
       expect(byId['added_2026_terminale_svt_immunite_adaptative']!.level, SchoolLevel.terminale);
+    });
+
+
+    test('les quatre cours scientifiques et mathématiques ajoutés sont corrigés', () {
+      const expected = <String, List<String>>{
+        'added_2026_premiere_math_variations_fonction': ['Croissante', '2x', 'À résumer le sens de variation et les extrema'],
+        'added_2026_premiere_pc_acide_base': ['Céder un proton H⁺', 'CH₃COO⁻', 'Un transfert de proton'],
+        'added_2026_terminale_pc_ondes_mecaniques': ['D’un milieu matériel', 'v = d/Δt', 'v = λf'],
+        'added_2026_terminale_svt_genetique_transmission': ['Des allèles', 'D’un parent chacun', 'La combinaison des allèles'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_premiere_math_variations_fonction']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_premiere_pc_acide_base']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_pc_ondes_mecaniques']!.level, SchoolLevel.terminale);
+      expect(byId['added_2026_terminale_svt_genetique_transmission']!.level, SchoolLevel.terminale);
     });
 
   });
