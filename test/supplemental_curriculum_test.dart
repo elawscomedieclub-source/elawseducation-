@@ -2256,10 +2256,10 @@ void main() {
       }
     });
 
-    test('la banque bonus contient au moins 341 leçons et 1085 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(341));
+    test('la banque bonus contient au moins 345 leçons et 1097 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(345));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1085));
+          greaterThanOrEqualTo(1097));
     });
 
 
@@ -2350,6 +2350,34 @@ void main() {
       expect(byId['added_2026_cm2_francais_imparfait']!.level, SchoolLevel.cm2);
     });
 
+
+
+    test('les quatre nouveaux cours de Première et Terminale sont complets et corrigés', () {
+      const expected = <String, List<String>>{
+        'added_2026_premiere_physique_energie_cinetique': ['Ec = 1/2 × m × v²', 'Le joule', 'Multipliée par quatre'],
+        'added_2026_premiere_math_second_degre': ['1', 'Une racine réelle double', '2 et 3'],
+        'added_2026_terminale_math_integrale': ['F(x) = x²', 'F(b) − F(a)', '4'],
+        'added_2026_terminale_svt_immunite_adaptative': ['Produire des anticorps', 'Le lymphocyte T cytotoxique', 'À accélérer une réponse lors d’un nouveau contact'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_premiere_physique_energie_cinetique']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_premiere_math_second_degre']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_math_integrale']!.level, SchoolLevel.terminale);
+      expect(byId['added_2026_terminale_svt_immunite_adaptative']!.level, SchoolLevel.terminale);
+    });
 
   });
 }
