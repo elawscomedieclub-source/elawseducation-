@@ -2131,4 +2131,4 @@ const supplementalLessons = <SupplementalLesson>[
     'L’imparfait sert notamment à décrire une situation passée ou une habitude dans le passé. Pour les verbes réguliers en -er, on utilise le radical de nous au présent sans -ons, puis les terminaisons -ais, -ais, -ait, -ions, -iez, -aient.',
     'Quand j’étais petit, je jouais dans la cour. Nous chantions chaque matin.',
     [SupplementalQuestion('added_2026_cm2_francais_imparfait_q1', 'Complète : Hier, les enfants … dans la cour.', ['jouaient', 'joue', 'joueront'], 0, 'Le sujet « les enfants » est au pluriel et le récit est au passé : jouaient.'), SupplementalQuestion('added_2026_cm2_francais_imparfait_q2', 'Quelle phrase exprime une habitude passée ?', ['Chaque soir, nous lisions une histoire.', 'Demain, nous lirons.', 'Nous lisons maintenant.'], 0, '« Chaque soir » indique une habitude répétée dans le passé.'), SupplementalQuestion('added_2026_cm2_francais_imparfait_q3', 'Quelle est la bonne forme avec « je » : chanter à l’imparfait ?', ['je chantais', 'je chante', 'je chanterai'], 0, 'À l’imparfait, la forme avec « je » est « je chantais ».')]),
-];\n
+];
