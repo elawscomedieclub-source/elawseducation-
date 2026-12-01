@@ -15,6 +15,7 @@ import 'package:proftogo/data/sample/annual_core_secondary_english.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_svt.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_math.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_math.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_physics.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -49,11 +50,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(48));
-    expect(annualCoreLessons, hasLength(280));
-    expect(annualCoreExercises, hasLength(840));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(280));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(840));
+    expect(annualCoreSubjects, hasLength(49));
+    expect(annualCoreLessons, hasLength(288));
+    expect(annualCoreExercises, hasLength(864));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(288));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(864));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -119,6 +120,27 @@ void main() {
     expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_math_tle_')), hasLength(8));
     expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_tle_')), hasLength(24));
     for (final unit in annualTerminaleMathUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Terminale scientific physics and chemistry annual program is integrated and complete', () {
+    expect(annualTerminalePhysicsUnits, hasLength(8));
+    expect(annualTerminalePhysicsChapters, hasLength(8));
+    expect(annualTerminalePhysicsLessons, hasLength(8));
+    expect(annualTerminalePhysicsExercises, hasLength(24));
+    expect(annualTerminalePhysicsSubject.level, SchoolLevel.terminale);
+    expect(annualTerminalePhysicsSubject.track, SchoolTrack.scientific);
+    expect(annualCoreSubjects, contains(annualTerminalePhysicsSubject));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_pc_tle_')), hasLength(8));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_pc_tle_')), hasLength(24));
+    for (final unit in annualTerminalePhysicsUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
