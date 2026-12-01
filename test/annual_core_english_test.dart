@@ -14,6 +14,7 @@ import 'package:proftogo/data/sample/annual_core_seconde_physics.dart';
 import 'package:proftogo/data/sample/annual_core_secondary_english.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_svt.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_math.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_math.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
