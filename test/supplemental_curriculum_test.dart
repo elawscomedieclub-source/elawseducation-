@@ -2516,10 +2516,37 @@ void main() {
       expect(byId['added_2026_terminale_philo_liberte_responsabilite']!.level, SchoolLevel.terminale);
     });
 
-    test('la banque bonus contient au moins 361 leçons et 1145 questions', () {
-      expect(supplementalLessons.length, greaterThanOrEqualTo(361));
+    test('les nouveaux cours scientifiques de Première et Terminale sont corrigés', () {
+      const expected = <String, List<String>>{
+        'added_2026_premiere_math_trigonometrie': ['Côté opposé / hypoténuse', '5 cm', 'Le mode degrés'],
+        'added_2026_premiere_pc_circuit_electrique': ['U = R × I', 'La même en tout point', '8 V'],
+        'added_2026_terminale_math_nombres_complexes': ['−1', '4', '3 + 2i'],
+        'added_2026_terminale_pc_circuit_rc': ['τ = R × C', 'La seconde', '2 s'],
+      };
+      final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
+      for (final entry in expected.entries) {
+        final lesson = byId[entry.key];
+        expect(lesson, isNotNull, reason: entry.key);
+        expect(lesson!.questions, hasLength(3), reason: entry.key);
+        expect(lesson.example.trim(), isNotEmpty, reason: entry.key);
+        expect(lesson.explanation.trim(), isNotEmpty, reason: entry.key);
+        for (var i = 0; i < lesson.questions.length; i++) {
+          final question = lesson.questions[i];
+          expect(question.choices[question.correctIndex], entry.value[i], reason: question.id);
+          expect(question.choices.toSet(), hasLength(3), reason: question.id);
+          expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        }
+      }
+      expect(byId['added_2026_premiere_math_trigonometrie']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_premiere_pc_circuit_electrique']!.level, SchoolLevel.premiere);
+      expect(byId['added_2026_terminale_math_nombres_complexes']!.level, SchoolLevel.terminale);
+      expect(byId['added_2026_terminale_pc_circuit_rc']!.level, SchoolLevel.terminale);
+    });
+
+    test('la banque bonus contient au moins 365 leçons et 1169 questions', () {
+      expect(supplementalLessons.length, greaterThanOrEqualTo(365));
       expect(supplementalLessons.expand((lesson) => lesson.questions).length,
-          greaterThanOrEqualTo(1145));
+          greaterThanOrEqualTo(1169));
     });
 
 
