@@ -2520,7 +2520,7 @@ void main() {
       const expected = <String, List<String>>{
         'added_2026_premiere_math_trigonometrie': ['Côté opposé / hypoténuse', '5 cm', 'Le mode degrés'],
         'added_2026_premiere_pc_circuit_electrique': ['U = R × I', 'La même en tout point', '8 V'],
-        'added_2026_terminale_math_nombres_complexes': ['−1', '4', '3 + 2i'],
+        'added_2026_terminale_math_nombres_complexes': ['i² = −1', '4', '3 + 2i'],
         'added_2026_terminale_pc_circuit_rc': ['τ = R × C', 'La seconde', '2 s'],
       };
       final byId = {for (final lesson in supplementalLessons) lesson.id: lesson};
