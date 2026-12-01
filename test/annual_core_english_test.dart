@@ -48,11 +48,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(47));
-    expect(annualCoreLessons, hasLength(272));
-    expect(annualCoreExercises, hasLength(816));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(272));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(816));
+    expect(annualCoreSubjects, hasLength(48));
+    expect(annualCoreLessons, hasLength(280));
+    expect(annualCoreExercises, hasLength(840));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(280));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(840));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -97,6 +97,27 @@ void main() {
     expect(annualSecondeMathLessons.map((l) => l.id).toSet(), hasLength(11));
     expect(annualSecondeMathExercises.map((e) => e.id).toSet(), hasLength(33));
     for (final unit in annualSecondeMathUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Terminale scientific mathematics annual program is integrated and complete', () {
+    expect(annualTerminaleMathUnits, hasLength(8));
+    expect(annualTerminaleMathChapters, hasLength(8));
+    expect(annualTerminaleMathLessons, hasLength(8));
+    expect(annualTerminaleMathExercises, hasLength(24));
+    expect(annualTerminaleMathSubject.level, SchoolLevel.terminale);
+    expect(annualTerminaleMathSubject.track, SchoolTrack.scientific);
+    expect(annualCoreSubjects, contains(annualTerminaleMathSubject));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_math_tle_')), hasLength(8));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_tle_')), hasLength(24));
+    for (final unit in annualTerminaleMathUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
