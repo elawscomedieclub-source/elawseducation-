@@ -17,6 +17,7 @@ import 'annual_core_premiere_math.dart' as premiereMath;
 import 'annual_core_terminale_math.dart' as terminaleMath;
 import 'annual_core_terminale_physics.dart' as terminalePhysics;
 import 'annual_core_premiere_physics.dart' as premierePhysics;
+import 'annual_core_terminale_svt.dart' as terminaleSvt;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -36,6 +37,7 @@ final annualCoreSubjects = <Subject>[
   premierePhysics.annualPremierePhysicsSubject,
   terminaleMath.annualTerminaleMathSubject,
   terminalePhysics.annualTerminalePhysicsSubject,
+  terminaleSvt.annualTerminaleSvtSubject,
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
   Subject(id:'math',name:'Mathématiques — programme annuel de 6e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.sixieme,totalChapters:23),
   Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:13),
@@ -79,6 +81,7 @@ final annualCoreChapters = <Chapter>[
   ...premierePhysics.annualPremierePhysicsChapters,
   ...terminaleMath.annualTerminaleMathChapters,
   ...terminalePhysics.annualTerminalePhysicsChapters,
+  ...terminaleSvt.annualTerminaleSvtChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -100,6 +103,7 @@ final annualCoreLessons = <Lesson>[
   ...premierePhysics.annualPremierePhysicsLessons,
   ...terminaleMath.annualTerminaleMathLessons,
   ...terminalePhysics.annualTerminalePhysicsLessons,
+  ...terminaleSvt.annualTerminaleSvtLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -121,4 +125,5 @@ final annualCoreExercises = <Exercise>[
   ...premierePhysics.annualPremierePhysicsExercises,
   ...terminaleMath.annualTerminaleMathExercises,
   ...terminalePhysics.annualTerminalePhysicsExercises,
+  ...terminaleSvt.annualTerminaleSvtExercises,
 ];
