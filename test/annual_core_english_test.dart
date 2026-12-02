@@ -23,6 +23,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_english.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_french.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_philosophy.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_french.dart';
+import 'package:proftogo/data/sample/annual_core_seconde_french.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -66,15 +67,36 @@ void main() {
     }
   });
 
+  test('Seconde French annual course is integrated with three exercises per lesson', () {
+    expect(annualSecondeFrenchUnits, hasLength(6));
+    expect(annualSecondeFrenchChapters, hasLength(6));
+    expect(annualSecondeFrenchLessons, hasLength(6));
+    expect(annualSecondeFrenchExercises, hasLength(18));
+    expect(annualSecondeFrenchSubject.level, SchoolLevel.seconde);
+    expect(annualCoreSubjects, contains(annualSecondeFrenchSubject));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_fr_sec_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_fr_sec_')), hasLength(18));
+    for (final lesson in annualSecondeFrenchLessons) {
+      expect(lesson.content.trim(), isNotEmpty);
+      final questions = annualSecondeFrenchExercises.where((exercise) => exercise.lessonId == lesson.id);
+      expect(questions, hasLength(3));
+      for (final question in questions) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
   test('primary science and technology lessons are part of the core catalog', () {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(56));
-    expect(annualCoreLessons, hasLength(332));
-    expect(annualCoreExercises, hasLength(996));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(332));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(996));
+    expect(annualCoreSubjects, hasLength(57));
+    expect(annualCoreLessons, hasLength(338));
+    expect(annualCoreExercises, hasLength(1014));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(338));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1014));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
