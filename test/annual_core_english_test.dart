@@ -25,6 +25,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_philosophy.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_french.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_french.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_english.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_comptabilite_g2.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -110,13 +111,40 @@ void main() {
     }
   });
 
+
+  test('Terminale G2 accounting is restricted to the technical tertiary G2 path', () {
+    expect(annualTerminaleComptabiliteG2Units, hasLength(6));
+    expect(annualTerminaleComptabiliteG2Chapters, hasLength(6));
+    expect(annualTerminaleComptabiliteG2Lessons, hasLength(6));
+    expect(annualTerminaleComptabiliteG2Exercises, hasLength(18));
+    expect(annualTerminaleComptabiliteG2Subject.level, SchoolLevel.terminale);
+    expect(annualTerminaleComptabiliteG2Subject.track, SchoolTrack.technicalTertiary);
+    expect(annualTerminaleComptabiliteG2Subject.series, 'G2');
+    expect(annualCoreSubjects, contains(annualTerminaleComptabiliteG2Subject));
+    expect(subjectMatchesPath(annualTerminaleComptabiliteG2Subject, SchoolLevel.terminale, SchoolTrack.technicalTertiary, 'G2'), isTrue);
+    expect(subjectMatchesPath(annualTerminaleComptabiliteG2Subject, SchoolLevel.terminale, SchoolTrack.technicalTertiary, 'G1'), isFalse);
+    expect(subjectMatchesPath(annualTerminaleComptabiliteG2Subject, SchoolLevel.terminale, SchoolTrack.scientific, ''), isFalse);
+    expect(annualCoreChapters.where((chapter) => chapter.subjectId == annualTerminaleComptabiliteG2Subject.id), hasLength(6));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_compta_g2_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_compta_g2_')), hasLength(18));
+    for (final unit in annualTerminaleComptabiliteG2Units) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
   test('primary science and technology lessons are part of the core catalog', () {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(58));
-    expect(annualCoreLessons, hasLength(344));
-    expect(annualCoreExercises, hasLength(1032));
+    expect(annualCoreSubjects, hasLength(59));
+    expect(annualCoreLessons, hasLength(350));
+    expect(annualCoreExercises, hasLength(1050));
     expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(344));
     expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1032));
   });
