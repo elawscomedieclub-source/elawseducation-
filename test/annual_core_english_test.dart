@@ -18,6 +18,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_math.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_physics.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_physics.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_svt.dart';
+import 'package:proftogo/data/sample/annual_core_premiere_svt.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -52,11 +53,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(51));
-    expect(annualCoreLessons, hasLength(302));
-    expect(annualCoreExercises, hasLength(906));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(302));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(906));
+    expect(annualCoreSubjects, hasLength(52));
+    expect(annualCoreLessons, hasLength(308));
+    expect(annualCoreExercises, hasLength(924));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(308));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(924));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -143,6 +144,27 @@ void main() {
     expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_svt_tle_')), hasLength(6));
     expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_svt_tle_')), hasLength(18));
     for (final unit in annualTerminaleSvtUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Première scientific SVT annual program is integrated and complete', () {
+    expect(annualPremiereSvtUnits, hasLength(6));
+    expect(annualPremiereSvtChapters, hasLength(6));
+    expect(annualPremiereSvtLessons, hasLength(6));
+    expect(annualPremiereSvtExercises, hasLength(18));
+    expect(annualPremiereSvtSubject.level, SchoolLevel.premiere);
+    expect(annualPremiereSvtSubject.track, SchoolTrack.scientific);
+    expect(annualCoreSubjects, contains(annualPremiereSvtSubject));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_svt_1ere_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_svt_1ere_')), hasLength(18));
+    for (final unit in annualPremiereSvtUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
