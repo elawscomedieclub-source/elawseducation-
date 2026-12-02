@@ -21,6 +21,7 @@ import 'annual_core_terminale_svt.dart' as terminaleSvt;
 import 'annual_core_premiere_svt.dart' as premiereSvt;
 import 'annual_core_terminale_english.dart' as terminaleEnglish;
 import 'annual_core_terminale_french.dart' as terminaleFrench;
+import 'annual_core_terminale_philosophy.dart' as terminalePhilosophy;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -44,6 +45,7 @@ final annualCoreSubjects = <Subject>[
   premiereSvt.annualPremiereSvtSubject,
   terminaleEnglish.annualTerminaleEnglishSubject,
   terminaleFrench.annualTerminaleFrenchSubject,
+  terminalePhilosophy.annualTerminalePhilosophySubject,
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
   Subject(id:'math',name:'Mathématiques — programme annuel de 6e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.sixieme,totalChapters:23),
   Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:13),
@@ -91,6 +93,7 @@ final annualCoreChapters = <Chapter>[
   ...premiereSvt.annualPremiereSvtChapters,
   ...terminaleEnglish.annualTerminaleEnglishChapters,
   ...terminaleFrench.annualTerminaleFrenchChapters,
+  ...terminalePhilosophy.annualTerminalePhilosophyChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -116,6 +119,7 @@ final annualCoreLessons = <Lesson>[
   ...premiereSvt.annualPremiereSvtLessons,
   ...terminaleEnglish.annualTerminaleEnglishLessons,
   ...terminaleFrench.annualTerminaleFrenchLessons,
+  ...terminalePhilosophy.annualTerminalePhilosophyLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -141,4 +145,5 @@ final annualCoreExercises = <Exercise>[
   ...premiereSvt.annualPremiereSvtExercises,
   ...terminaleEnglish.annualTerminaleEnglishExercises,
   ...terminaleFrench.annualTerminaleFrenchExercises,
+  ...terminalePhilosophy.annualTerminalePhilosophyExercises,
 ];
