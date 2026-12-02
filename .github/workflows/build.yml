@@ -267,10 +267,10 @@ jobs:
 
           # Identifiant Firebase et Android conservé pour toutes les versions.
           if is_kts:
-              text, count = re.subn(r'applicationId\\s*=\\s*"[^"]+"',
+              text, count = re.subn(r'applicationId\s*=\s*"[^"]+"',
                                     'applicationId = "tg.proftogo.proftogo"', text, count=1)
           else:
-              text, count = re.subn(r'applicationId\\s+["\'][^"\']+["\']',
+              text, count = re.subn(r'applicationId\s+["\'][^"\']+["\']',
                                     'applicationId "tg.proftogo.proftogo"', text, count=1)
           if count != 1:
               raise SystemExit("Impossible de verrouiller l’identifiant tg.proftogo.proftogo")
@@ -286,8 +286,8 @@ jobs:
                   }
               }
               '''
-              text = text.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
-              text, count = re.subn(r'signingConfig\\s*=\\s*signingConfigs\\.getByName\\("debug"\\)',
+              text = text.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+              text, count = re.subn(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                                     'signingConfig = signingConfigs.getByName("release")', text, count=1)
           else:
               signing = '''
@@ -300,8 +300,8 @@ jobs:
                   }
               }
               '''
-              text = text.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
-              text, count = re.subn(r'signingConfig\\s+signingConfigs\\.debug',
+              text = text.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+              text, count = re.subn(r'signingConfig\s+signingConfigs\.debug',
                                     'signingConfig signingConfigs.release', text, count=1)
           if count != 1:
               raise SystemExit("La configuration de signature release Flutter n’a pas été reconnue")
