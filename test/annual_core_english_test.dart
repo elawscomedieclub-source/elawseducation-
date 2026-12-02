@@ -19,6 +19,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_physics.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_physics.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_svt.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_svt.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_english.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -53,11 +54,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(52));
-    expect(annualCoreLessons, hasLength(308));
-    expect(annualCoreExercises, hasLength(924));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(308));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(924));
+    expect(annualCoreSubjects, hasLength(53));
+    expect(annualCoreLessons, hasLength(314));
+    expect(annualCoreExercises, hasLength(942));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(314));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(942));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -380,6 +381,29 @@ void main() {
     expect(annualSecondeSvtLessons.map((l) => l.id).toSet(), hasLength(16));
     expect(annualSecondeSvtExercises.map((e) => e.id).toSet(), hasLength(48));
     for (final unit in annualSecondeSvtUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+
+  test('Terminale scientific English annual course is complete and integrated', () {
+    expect(annualTerminaleEnglishUnits, hasLength(6));
+    expect(annualTerminaleEnglishChapters, hasLength(6));
+    expect(annualTerminaleEnglishLessons, hasLength(6));
+    expect(annualTerminaleEnglishExercises, hasLength(18));
+    expect(annualTerminaleEnglishSubject.level, SchoolLevel.terminale);
+    expect(annualTerminaleEnglishSubject.track, SchoolTrack.scientific);
+    expect(annualCoreSubjects, contains(annualTerminaleEnglishSubject));
+    expect(annualCoreChapters.where((c) => c.subjectId == annualTerminaleEnglishSubject.id), hasLength(6));
+    expect(annualCoreLessons.where((l) => l.id.startsWith('core_en_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((e) => e.id.startsWith('core_en_tle_')), hasLength(18));
+    for (final unit in annualTerminaleEnglishUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
