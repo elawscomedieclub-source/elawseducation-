@@ -16,6 +16,7 @@ import 'annual_core_seconde_math.dart' as secondeMath;
 import 'annual_core_premiere_math.dart' as premiereMath;
 import 'annual_core_terminale_math.dart' as terminaleMath;
 import 'annual_core_terminale_physics.dart' as terminalePhysics;
+import 'annual_core_premiere_physics.dart' as premierePhysics;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -32,6 +33,7 @@ final annualCoreSubjects = <Subject>[
   secondeSvt.annualSecondeCdSvtSubject,
   secondeMath.annualSecondeMathSubject,
   premiereMath.annualPremiereMathSubject,
+  premierePhysics.annualPremierePhysicsSubject,
   terminaleMath.annualTerminaleMathSubject,
   terminalePhysics.annualTerminalePhysicsSubject,
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
@@ -74,6 +76,7 @@ final annualCoreChapters = <Chapter>[
   ...secondeSvt.annualSecondeSvtChapters,
   ...secondeMath.annualSecondeMathChapters,
   ...premiereMath.annualPremiereMathChapters,
+  ...premierePhysics.annualPremierePhysicsChapters,
   ...terminaleMath.annualTerminaleMathChapters,
   ...terminalePhysics.annualTerminalePhysicsChapters,
 ];
@@ -94,6 +97,7 @@ final annualCoreLessons = <Lesson>[
   ...secondeSvt.annualSecondeSvtLessons,
   ...secondeMath.annualSecondeMathLessons,
   ...premiereMath.annualPremiereMathLessons,
+  ...premierePhysics.annualPremierePhysicsLessons,
   ...terminaleMath.annualTerminaleMathLessons,
   ...terminalePhysics.annualTerminalePhysicsLessons,
 ];
@@ -114,6 +118,7 @@ final annualCoreExercises = <Exercise>[
   ...secondeSvt.annualSecondeSvtExercises,
   ...secondeMath.annualSecondeMathExercises,
   ...premiereMath.annualPremiereMathExercises,
+  ...premierePhysics.annualPremierePhysicsExercises,
   ...terminaleMath.annualTerminaleMathExercises,
   ...terminalePhysics.annualTerminalePhysicsExercises,
 ];
