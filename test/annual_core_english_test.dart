@@ -24,6 +24,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_french.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_philosophy.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_french.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_french.dart';
+import 'package:proftogo/data/sample/annual_core_seconde_english.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -67,6 +68,27 @@ void main() {
     }
   });
 
+  test('Seconde English annual course is complete and integrated', () {
+    expect(annualSecondeEnglishUnits, hasLength(6));
+    expect(annualSecondeEnglishChapters, hasLength(6));
+    expect(annualSecondeEnglishLessons, hasLength(6));
+    expect(annualSecondeEnglishExercises, hasLength(18));
+    expect(annualSecondeEnglishSubject.level, SchoolLevel.seconde);
+    expect(annualCoreSubjects, contains(annualSecondeEnglishSubject));
+    expect(annualCoreChapters.where((chapter) => chapter.subjectId == annualSecondeEnglishSubject.id), hasLength(6));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_en_sec_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_en_sec_')), hasLength(18));
+    for (final unit in annualSecondeEnglishUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
   test('Seconde French annual course is integrated with three exercises per lesson', () {
     expect(annualSecondeFrenchUnits, hasLength(6));
     expect(annualSecondeFrenchChapters, hasLength(6));
@@ -92,9 +114,9 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(57));
-    expect(annualCoreLessons, hasLength(338));
-    expect(annualCoreExercises, hasLength(1014));
+    expect(annualCoreSubjects, hasLength(58));
+    expect(annualCoreLessons, hasLength(344));
+    expect(annualCoreExercises, hasLength(1032));
     expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(338));
     expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1014));
   });
