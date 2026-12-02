@@ -21,6 +21,7 @@ import 'package:proftogo/data/sample/annual_core_terminale_svt.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_svt.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_english.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_french.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_philosophy.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -55,11 +56,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(54));
-    expect(annualCoreLessons, hasLength(320));
-    expect(annualCoreExercises, hasLength(960));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(320));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(960));
+    expect(annualCoreSubjects, hasLength(55));
+    expect(annualCoreLessons, hasLength(326));
+    expect(annualCoreExercises, hasLength(978));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(326));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(978));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -405,6 +406,28 @@ void main() {
     expect(annualCoreLessons.where((l) => l.id.startsWith('core_en_tle_')), hasLength(6));
     expect(annualCoreExercises.where((e) => e.id.startsWith('core_en_tle_')), hasLength(18));
     for (final unit in annualTerminaleEnglishUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Terminale philosophy annual program is complete and integrated for all streams', () {
+    expect(annualTerminalePhilosophyUnits, hasLength(6));
+    expect(annualTerminalePhilosophyChapters, hasLength(6));
+    expect(annualTerminalePhilosophyLessons, hasLength(6));
+    expect(annualTerminalePhilosophyExercises, hasLength(18));
+    expect(annualTerminalePhilosophySubject.level, SchoolLevel.terminale);
+    expect(annualTerminalePhilosophySubject.track, isNull);
+    expect(annualCoreSubjects, contains(annualTerminalePhilosophySubject));
+    expect(annualCoreChapters.where((c) => c.subjectId == annualTerminalePhilosophySubject.id), hasLength(6));
+    expect(annualCoreLessons.where((l) => l.id.startsWith('core_philo_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((e) => e.id.startsWith('core_philo_tle_')), hasLength(18));
+    for (final unit in annualTerminalePhilosophyUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
