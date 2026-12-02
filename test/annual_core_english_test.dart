@@ -20,6 +20,7 @@ import 'package:proftogo/data/sample/annual_core_premiere_physics.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_svt.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_svt.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_english.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_french.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -54,11 +55,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(53));
-    expect(annualCoreLessons, hasLength(314));
-    expect(annualCoreExercises, hasLength(942));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(314));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(942));
+    expect(annualCoreSubjects, hasLength(54));
+    expect(annualCoreLessons, hasLength(320));
+    expect(annualCoreExercises, hasLength(960));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(320));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(960));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -404,6 +405,28 @@ void main() {
     expect(annualCoreLessons.where((l) => l.id.startsWith('core_en_tle_')), hasLength(6));
     expect(annualCoreExercises.where((e) => e.id.startsWith('core_en_tle_')), hasLength(18));
     for (final unit in annualTerminaleEnglishUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Terminale French annual program is complete and integrated for all streams', () {
+    expect(annualTerminaleFrenchUnits, hasLength(6));
+    expect(annualTerminaleFrenchChapters, hasLength(6));
+    expect(annualTerminaleFrenchLessons, hasLength(6));
+    expect(annualTerminaleFrenchExercises, hasLength(18));
+    expect(annualTerminaleFrenchSubject.level, SchoolLevel.terminale);
+    expect(annualTerminaleFrenchSubject.track, isNull);
+    expect(annualCoreSubjects, contains(annualTerminaleFrenchSubject));
+    expect(annualCoreChapters.where((c) => c.subjectId == annualTerminaleFrenchSubject.id), hasLength(6));
+    expect(annualCoreLessons.where((l) => l.id.startsWith('core_fr_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((e) => e.id.startsWith('core_fr_tle_')), hasLength(18));
+    for (final unit in annualTerminaleFrenchUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
