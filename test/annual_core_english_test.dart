@@ -53,7 +53,20 @@ void main() {
       }
     }
   });
-  test('Première French annual course has six complete lessons and eighteen exercises', () {\n    expect(annualPremiereFrenchUnits, hasLength(6));\n    expect(annualPremiereFrenchChapters, hasLength(6));\n    expect(annualPremiereFrenchLessons, hasLength(6));\n    expect(annualPremiereFrenchExercises, hasLength(18));\n    expect(annualPremiereFrenchLessons.map((lesson) => lesson.id).toSet(), hasLength(6));\n    expect(annualPremiereFrenchExercises.map((exercise) => exercise.id).toSet(), hasLength(18));\n    for (final lesson in annualPremiereFrenchLessons) {\n      expect(lesson.content.trim(), isNotEmpty);\n      expect(annualPremiereFrenchExercises.where((exercise) => exercise.lessonId == lesson.id), hasLength(3));\n    }\n  });\n\n  test('primary science and technology lessons are part of the core catalog', () {
+  test('Première French annual course has six complete lessons and eighteen exercises', () {
+    expect(annualPremiereFrenchUnits, hasLength(6));
+    expect(annualPremiereFrenchChapters, hasLength(6));
+    expect(annualPremiereFrenchLessons, hasLength(6));
+    expect(annualPremiereFrenchExercises, hasLength(18));
+    expect(annualPremiereFrenchLessons.map((lesson) => lesson.id).toSet(), hasLength(6));
+    expect(annualPremiereFrenchExercises.map((exercise) => exercise.id).toSet(), hasLength(18));
+    for (final lesson in annualPremiereFrenchLessons) {
+      expect(lesson.content.trim(), isNotEmpty);
+      expect(annualPremiereFrenchExercises.where((exercise) => exercise.lessonId == lesson.id), hasLength(3));
+    }
+  });
+
+  test('primary science and technology lessons are part of the core catalog', () {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
