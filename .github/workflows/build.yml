@@ -238,9 +238,80 @@ jobs:
       - name: Vérifier le projet
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
 
+      - name: Configurer la signature permanente des mises à jour Android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Secret GitHub manquant : $name. La signature permanente est obligatoire pour les mises à jour sans désinstallation."
+              exit 1
+            fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/proftogo-release.jks
+          test -s android/app/proftogo-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = (Path("android/app/build.gradle.kts"), Path("android/app/build.gradle"))
+          gradle = next((p for p in candidates if p.exists()), None)
+          if gradle is None:
+              raise SystemExit("Fichier Gradle Android introuvable")
+          text = gradle.read_text(encoding="utf-8")
+          is_kts = gradle.suffix == ".kts"
+
+          # Identifiant Firebase et Android conservé pour toutes les versions.
+          if is_kts:
+              text, count = re.subn(r'applicationId\\s*=\\s*"[^"]+"',
+                                    'applicationId = "tg.proftogo.proftogo"', text, count=1)
+          else:
+              text, count = re.subn(r'applicationId\\s+["\'][^"\']+["\']',
+                                    'applicationId "tg.proftogo.proftogo"', text, count=1)
+          if count != 1:
+              raise SystemExit("Impossible de verrouiller l’identifiant tg.proftogo.proftogo")
+
+          if is_kts:
+              signing = '''
+              signingConfigs {
+                  create("release") {
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                      storeFile = file("proftogo-release.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  }
+              }
+              '''
+              text = text.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
+              text, count = re.subn(r'signingConfig\\s*=\\s*signingConfigs\\.getByName\\("debug"\\)',
+                                    'signingConfig = signingConfigs.getByName("release")', text, count=1)
+          else:
+              signing = '''
+              signingConfigs {
+                  release {
+                      keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                      keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                      storeFile file('proftogo-release.jks')
+                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                  }
+              }
+              '''
+              text = text.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
+              text, count = re.subn(r'signingConfig\\s+signingConfigs\\.debug',
+                                    'signingConfig signingConfigs.release', text, count=1)
+          if count != 1:
+              raise SystemExit("La configuration de signature release Flutter n’a pas été reconnue")
+          gradle.write_text(text, encoding="utf-8")
+          print("Identifiant d’application stable et signature release permanente configurés.")
+          PY
+
       - name: Construire l’APK Android
         run: |
-          flutter build apk --release --build-number=${{ github.run_number }}
+          flutter build apk --release --build-name=1.0.0 --build-number=${{ github.run_number }}
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/PROFTOGO.apk
 
       - name: Conserver l’APK
