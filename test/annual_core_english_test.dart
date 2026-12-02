@@ -55,8 +55,8 @@ void main() {
     expect(annualCoreSubjects, hasLength(51));
     expect(annualCoreLessons, hasLength(302));
     expect(annualCoreExercises, hasLength(906));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(296));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(888));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(302));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(906));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
