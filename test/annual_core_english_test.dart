@@ -17,6 +17,7 @@ import 'package:proftogo/data/sample/annual_core_seconde_math.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_math.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_physics.dart';
 import 'package:proftogo/data/sample/annual_core_premiere_physics.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_svt.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -51,9 +52,9 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(50));
-    expect(annualCoreLessons, hasLength(296));
-    expect(annualCoreExercises, hasLength(888));
+    expect(annualCoreSubjects, hasLength(51));
+    expect(annualCoreLessons, hasLength(302));
+    expect(annualCoreExercises, hasLength(906));
     expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(296));
     expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(888));
   });
@@ -121,6 +122,27 @@ void main() {
     expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_math_tle_')), hasLength(8));
     expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_tle_')), hasLength(24));
     for (final unit in annualTerminaleMathUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('Terminale scientific SVT annual program is integrated and complete', () {
+    expect(annualTerminaleSvtUnits, hasLength(6));
+    expect(annualTerminaleSvtChapters, hasLength(6));
+    expect(annualTerminaleSvtLessons, hasLength(6));
+    expect(annualTerminaleSvtExercises, hasLength(18));
+    expect(annualTerminaleSvtSubject.level, SchoolLevel.terminale);
+    expect(annualTerminaleSvtSubject.track, SchoolTrack.scientific);
+    expect(annualCoreSubjects, contains(annualTerminaleSvtSubject));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_svt_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_svt_tle_')), hasLength(18));
+    for (final unit in annualTerminaleSvtUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
       for (final question in unit.exercises) {
