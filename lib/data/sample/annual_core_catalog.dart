@@ -24,6 +24,7 @@ import 'annual_core_terminale_french.dart' as terminaleFrench;
 import 'annual_core_terminale_philosophy.dart' as terminalePhilosophy;
 import 'annual_core_premiere_french.dart' as premiereFrench;
 import 'annual_core_seconde_french.dart' as secondeFrench;
+import 'annual_core_seconde_english.dart' as secondeEnglish;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -50,6 +51,7 @@ final annualCoreSubjects = <Subject>[
   terminalePhilosophy.annualTerminalePhilosophySubject,
   premiereFrench.annualPremiereFrenchSubject,
   secondeFrench.annualSecondeFrenchSubject,
+  secondeEnglish.annualSecondeEnglishSubject,
   // Les chapitres de 6e complètent les matières déjà affichées dans l’application.
   Subject(id:'math',name:'Mathématiques — programme annuel de 6e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.sixieme,totalChapters:23),
   Subject(id:'cinq_math',name:'Mathématiques — compléments annuels de 5e',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.cinquieme,totalChapters:13),
@@ -100,6 +102,7 @@ final annualCoreChapters = <Chapter>[
   ...terminalePhilosophy.annualTerminalePhilosophyChapters,
   ...premiereFrench.annualPremiereFrenchChapters,
   ...secondeFrench.annualSecondeFrenchChapters,
+  ...secondeEnglish.annualSecondeEnglishChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -128,6 +131,7 @@ final annualCoreLessons = <Lesson>[
   ...terminalePhilosophy.annualTerminalePhilosophyLessons,
   ...premiereFrench.annualPremiereFrenchLessons,
   ...secondeFrench.annualSecondeFrenchLessons,
+  ...secondeEnglish.annualSecondeEnglishLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -156,4 +160,5 @@ final annualCoreExercises = <Exercise>[
   ...terminalePhilosophy.annualTerminalePhilosophyExercises,
   ...premiereFrench.annualPremiereFrenchExercises,
   ...secondeFrench.annualSecondeFrenchExercises,
+  ...secondeEnglish.annualSecondeEnglishExercises,
 ];
