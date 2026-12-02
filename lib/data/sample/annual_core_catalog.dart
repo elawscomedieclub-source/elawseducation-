@@ -25,6 +25,7 @@ import 'annual_core_terminale_philosophy.dart' as terminalePhilosophy;
 import 'annual_core_premiere_french.dart' as premiereFrench;
 import 'annual_core_seconde_french.dart' as secondeFrench;
 import 'annual_core_seconde_english.dart' as secondeEnglish;
+import 'annual_core_terminale_comptabilite_g2.dart' as terminaleComptabiliteG2;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -103,6 +104,7 @@ final annualCoreChapters = <Chapter>[
   ...premiereFrench.annualPremiereFrenchChapters,
   ...secondeFrench.annualSecondeFrenchChapters,
   ...secondeEnglish.annualSecondeEnglishChapters,
+  ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Chapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -132,6 +134,7 @@ final annualCoreLessons = <Lesson>[
   ...premiereFrench.annualPremiereFrenchLessons,
   ...secondeFrench.annualSecondeFrenchLessons,
   ...secondeEnglish.annualSecondeEnglishLessons,
+  ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Lessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -161,4 +164,5 @@ final annualCoreExercises = <Exercise>[
   ...premiereFrench.annualPremiereFrenchExercises,
   ...secondeFrench.annualSecondeFrenchExercises,
   ...secondeEnglish.annualSecondeEnglishExercises,
+  ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Exercises,
 ];
