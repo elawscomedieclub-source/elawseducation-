@@ -26,6 +26,7 @@ import 'package:proftogo/data/sample/annual_core_premiere_french.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_french.dart';
 import 'package:proftogo/data/sample/annual_core_seconde_english.dart';
 import 'package:proftogo/data/sample/annual_core_terminale_comptabilite_g2.dart';
+import 'package:proftogo/data/sample/annual_core_terminale_g2_gestion.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
@@ -138,15 +139,40 @@ void main() {
     }
   });
 
+  test('Terminale G2 management course is integrated in the technical tertiary path', () {
+    expect(annualTerminaleG2GestionUnits, hasLength(6));
+    expect(annualTerminaleG2GestionChapters, hasLength(6));
+    expect(annualTerminaleG2GestionLessons, hasLength(6));
+    expect(annualTerminaleG2GestionExercises, hasLength(18));
+    expect(annualTerminaleG2GestionSubject.level, SchoolLevel.terminale);
+    expect(annualTerminaleG2GestionSubject.track, SchoolTrack.technicalTertiary);
+    expect(annualTerminaleG2GestionSubject.series, 'G2');
+    expect(annualCoreSubjects, contains(annualTerminaleG2GestionSubject));
+    expect(subjectMatchesPath(annualTerminaleG2GestionSubject, SchoolLevel.terminale, SchoolTrack.technicalTertiary, 'G2'), isTrue);
+    expect(subjectMatchesPath(annualTerminaleG2GestionSubject, SchoolLevel.terminale, SchoolTrack.technicalTertiary, 'G1'), isFalse);
+    expect(annualCoreChapters.where((chapter) => chapter.subjectId == annualTerminaleG2GestionSubject.id), hasLength(6));
+    expect(annualCoreLessons.where((lesson) => lesson.id.startsWith('core_gestion_g2_tle_')), hasLength(6));
+    expect(annualCoreExercises.where((exercise) => exercise.id.startsWith('core_gestion_g2_')), hasLength(18));
+    for (final unit in annualTerminaleG2GestionUnits) {
+      expect(unit.content.trim(), isNotEmpty);
+      expect(unit.exercises, hasLength(3));
+      for (final question in unit.exercises) {
+        expect(question.options.length, greaterThanOrEqualTo(3));
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1));
+        expect(question.explanation.trim(), isNotEmpty);
+      }
+    }
+  });
+
   test('primary science and technology lessons are part of the core catalog', () {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(59));
-    expect(annualCoreLessons, hasLength(350));
-    expect(annualCoreExercises, hasLength(1050));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(350));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1050));
+    expect(annualCoreSubjects, hasLength(60));
+    expect(annualCoreLessons, hasLength(356));
+    expect(annualCoreExercises, hasLength(1068));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(356));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1068));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
