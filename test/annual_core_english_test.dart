@@ -164,11 +164,28 @@ void main() {
     }
   });
 
+
+  test('5e, 4e and 3e French, English and SVT have visible annual chapters', () {
+    final secondaryUnits = [
+      ...annualSecondaryFrenchUnits,
+      ...annualSecondaryEnglishUnits,
+      ...annualSecondarySvtUnits,
+    ].where((unit) => unit.level != SchoolLevel.sixieme);
+    for (final unit in secondaryUnits) {
+      expect(annualCoreSubjects.any((subject) => subject.id == unit.subjectId && subject.level == unit.level), isTrue,
+          reason: 'La matière ${unit.subjectId} doit être proposée au bon niveau.');
+      expect(annualCoreChapters.any((chapter) => chapter.id == unit.chapterId && chapter.subjectId == unit.subjectId), isTrue,
+          reason: 'Le chapitre ${unit.chapterId} doit être rattaché à sa matière.');
+      expect(annualCoreLessons.any((lesson) => lesson.id == unit.lessonId), isTrue);
+      expect(annualCoreExercises.where((exercise) => exercise.lessonId == unit.lessonId), hasLength(3));
+    }
+  });
+
   test('primary science and technology lessons are part of the core catalog', () {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(60));
+    expect(annualCoreSubjects, hasLength(69));
     expect(annualCoreLessons, hasLength(356));
     expect(annualCoreExercises, hasLength(1068));
     expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(356));
