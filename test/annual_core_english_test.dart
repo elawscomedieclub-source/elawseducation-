@@ -646,7 +646,7 @@ void main() {
         );
         final chapterCount = [...demoChapters, ...annualCoreChapters].where((c) => c.subjectId == id).length;
         expect(subject.totalChapters, greaterThanOrEqualTo(7));
-        expect(chapterCount, subject.totalChapters);
+        expect(chapterCount, subject.totalChapters, reason: '$id: ${subject.totalChapters} déclaré(s), $chapterCount chapitre(s) trouvé(s)');
       }
     }
   });
