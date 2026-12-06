@@ -26,6 +26,7 @@ import 'annual_core_premiere_french.dart' as premiereFrench;
 import 'annual_core_seconde_french.dart' as secondeFrench;
 import 'annual_core_seconde_english.dart' as secondeEnglish;
 import 'annual_core_terminale_comptabilite_g2.dart' as terminaleComptabiliteG2;
+import 'annual_core_terminale_g2_gestion.dart' as terminaleG2Gestion;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -62,6 +63,7 @@ final annualCoreSubjects = <Subject>[
   Subject(id:'svt',name:'SVT — programme annuel de 6e',iconName:'leaf',colorHex:'558B2F',level:SchoolLevel.sixieme,totalChapters:20),
   Subject(id:'hist',name:'Histoire-Géographie — programme annuel de 6e',iconName:'globe',colorHex:'0288D1',level:SchoolLevel.sixieme,totalChapters:16),
   Subject(id:'core_compta_terminale_g2',name:'Comptabilité — Terminale G2 (tertiaire)',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.terminale,track:SchoolTrack.technicalTertiary,series:'G2',totalChapters:6),
+  terminaleG2Gestion.annualTerminaleG2GestionSubject,
 ];
 final annualCoreChapters = <Chapter>[
   ...english.annualEnglishChapters,
@@ -106,6 +108,7 @@ final annualCoreChapters = <Chapter>[
   ...secondeFrench.annualSecondeFrenchChapters,
   ...secondeEnglish.annualSecondeEnglishChapters,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Chapters,
+  ...terminaleG2Gestion.annualTerminaleG2GestionChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -136,6 +139,7 @@ final annualCoreLessons = <Lesson>[
   ...secondeFrench.annualSecondeFrenchLessons,
   ...secondeEnglish.annualSecondeEnglishLessons,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Lessons,
+  ...terminaleG2Gestion.annualTerminaleG2GestionLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -166,4 +170,5 @@ final annualCoreExercises = <Exercise>[
   ...secondeFrench.annualSecondeFrenchExercises,
   ...secondeEnglish.annualSecondeEnglishExercises,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Exercises,
+  ...terminaleG2Gestion.annualTerminaleG2GestionExercises,
 ];
