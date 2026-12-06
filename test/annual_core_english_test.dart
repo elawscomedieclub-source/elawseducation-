@@ -167,10 +167,13 @@ void main() {
 
   test('5e, 4e and 3e French, English and SVT have visible annual chapters', () {
     final secondaryUnits = [
-      ...annualSecondaryFrenchUnits,
-      ...annualSecondaryEnglishUnits,
-      ...annualSecondarySvtUnits,
-    ].where((unit) => unit.level != SchoolLevel.sixieme);
+      ...annualSecondaryFrenchUnits.where((unit) => unit.level != SchoolLevel.sixieme)
+          .map((unit) => (level: unit.level, subjectId: unit.subjectId, chapterId: unit.chapterId, lessonId: unit.lessonId)),
+      ...annualSecondaryEnglishUnits.where((unit) => unit.level != SchoolLevel.sixieme)
+          .map((unit) => (level: unit.level, subjectId: unit.subjectId, chapterId: unit.chapterId, lessonId: unit.lessonId)),
+      ...annualSecondarySvtUnits.where((unit) => unit.level != SchoolLevel.sixieme)
+          .map((unit) => (level: unit.level, subjectId: unit.subjectId, chapterId: unit.chapterId, lessonId: unit.lessonId)),
+    ];
     for (final unit in secondaryUnits) {
       expect(annualCoreSubjects.any((subject) => subject.id == unit.subjectId && subject.level == unit.level), isTrue,
           reason: 'La matière ${unit.subjectId} doit être proposée au bon niveau.');
