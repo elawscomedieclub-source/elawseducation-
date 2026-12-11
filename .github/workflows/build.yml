@@ -279,10 +279,10 @@ jobs:
               signing = '''
               signingConfigs {
                   create("release") {
-                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                      keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+                      keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
                       storeFile = file("proftogo-release.jks")
-                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
                   }
               }
               '''
@@ -293,10 +293,10 @@ jobs:
               signing = '''
               signingConfigs {
                   release {
-                      keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                      keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                      keyAlias providers.environmentVariable('ANDROID_KEY_ALIAS').get()
+                      keyPassword providers.environmentVariable('ANDROID_KEY_PASSWORD').get()
                       storeFile file('proftogo-release.jks')
-                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                      storePassword providers.environmentVariable('ANDROID_KEYSTORE_PASSWORD').get()
                   }
               }
               '''
