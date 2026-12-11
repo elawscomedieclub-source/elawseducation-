@@ -256,12 +256,20 @@ jobs:
           test -s android/app/proftogo-release.jks
           # Vérifie immédiatement le mot de passe du magasin ET celui de la clé privée.
           # Cela évite de lancer une compilation Flutter complète avec une signature invalide.
-          keytool -certreq \
-            -alias "$ANDROID_KEY_ALIAS" \
-            -keystore android/app/proftogo-release.jks \
-            -storepass:env ANDROID_KEYSTORE_PASSWORD \
-            -keypass:env ANDROID_KEY_PASSWORD \
-            -file "$RUNNER_TEMP/proftogo-signing-check.csr" >/dev/null
+          if ! keytool -list -keystore android/app/proftogo-release.jks \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Le mot de passe du keystore ou l’alias ne correspond pas au fichier de signature PROFTOGO."
+            exit 1
+          fi
+          if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" \
+              -keystore android/app/proftogo-release.jks \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -keypass "$ANDROID_KEY_PASSWORD" \
+              -file "$RUNNER_TEMP/proftogo-signing-check.csr" >/dev/null 2>&1; then
+            echo "::error::Le mot de passe de la clé privée Android est incorrect."
+            exit 1
+          fi
           rm -f "$RUNNER_TEMP/proftogo-signing-check.csr"
           echo "Clé de signature PROFTOGO vérifiée."
           python3 - <<'PY'
