@@ -130,8 +130,10 @@ class _MainScaffoldState extends State<MainScaffold> {
                 subtitle: const Text('Installer ProfTogo sur Android'),
                 onTap: () async {
                   Navigator.of(context).pop();
+                  // Ouvrir la page officielle des versions : le nom de l’APK
+                  // peut varier selon les publications GitHub.
                   final uri = Uri.parse(
-                    'https://github.com/elawscomedieclub-source/elawseducation-/releases/latest/download/PROFTOGO.apk',
+                    'https://github.com/elawscomedieclub-source/elawseducation-/releases',
                   );
                   final opened = await launchUrl(
                     uri,
