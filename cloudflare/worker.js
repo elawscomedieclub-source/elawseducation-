@@ -39,6 +39,13 @@ async function verifyToken(request, env) {
   return payload;
 }
 function dayKey(){return new Date().toISOString().slice(0,10);}
+function database(env){
+  // Le tableau de bord Cloudflare a été configuré avec le binding BD.
+  // DB reste accepté pour les déploiements qui utilisent l'ancien nom.
+  const d1 = env.BD || env.DB;
+  if(!d1) throw new Error("Base D1 introuvable : configurer le binding BD (ou DB).");
+  return d1;
+}
 async function requireUser(request,env){
   const claims=await verifyToken(request,env);
   if(!claims.sub) throw new Error("Compte invalide.");
@@ -61,27 +68,28 @@ export default {
     const sid=String(body.sessionId||"");
     if(!/^[A-Za-z0-9_-]{16,80}$/.test(sid)) return reply({error:"Session invalide."},400);
     const uid=claims.sub, day=dayKey(), now=Date.now();
-    const prior=await env.DB.prepare("SELECT uid,last_ms FROM sessions WHERE id=?").bind(sid).first();
+    const d1=database(env);
+    const prior=await d1.prepare("SELECT uid,last_ms FROM sessions WHERE id=?").bind(sid).first();
     if(!prior){
-      await env.DB.batch([
-       env.DB.prepare("INSERT OR IGNORE INTO sessions(id,uid,day_key,started_ms,last_ms,seconds) VALUES(?,?,?,?,?,0)").bind(sid,uid,day,now,now),
-       env.DB.prepare("INSERT OR IGNORE INTO daily_users(day_key,uid) VALUES(?,?)").bind(day,uid),
-       env.DB.prepare("INSERT INTO usage_daily(day_key,logins,sessions,unique_users,total_seconds) VALUES(?,1,1,changes(),0) ON CONFLICT(day_key) DO UPDATE SET logins=logins+1,sessions=sessions+1,unique_users=unique_users+excluded.unique_users").bind(day)
+      await d1.batch([
+       d1.prepare("INSERT OR IGNORE INTO sessions(id,uid,day_key,started_ms,last_ms,seconds) VALUES(?,?,?,?,?,0)").bind(sid,uid,day,now,now),
+       d1.prepare("INSERT OR IGNORE INTO daily_users(day_key,uid) VALUES(?,?)").bind(day,uid),
+       d1.prepare("INSERT INTO usage_daily(day_key,logins,sessions,unique_users,total_seconds) VALUES(?,1,1,changes(),0) ON CONFLICT(day_key) DO UPDATE SET logins=logins+1,sessions=sessions+1,unique_users=unique_users+excluded.unique_users").bind(day)
       ]);
       return reply({ok:true,newSession:true});
     }
     if(prior.uid!==uid) return reply({error:"Session non autorisée."},403);
     const elapsed=Math.floor((now-prior.last_ms)/1000);
     const added=elapsed>0 && elapsed<=120 ? Math.min(elapsed,90):0;
-    await env.DB.batch([
-      env.DB.prepare("UPDATE sessions SET last_ms=?,seconds=seconds+? WHERE id=?").bind(now,added,sid),
-      env.DB.prepare("INSERT INTO usage_daily(day_key,total_seconds) VALUES(?,?) ON CONFLICT(day_key) DO UPDATE SET total_seconds=total_seconds+excluded.total_seconds").bind(day,added)
+    await d1.batch([
+      d1.prepare("UPDATE sessions SET last_ms=?,seconds=seconds+? WHERE id=?").bind(now,added,sid),
+      d1.prepare("INSERT INTO usage_daily(day_key,total_seconds) VALUES(?,?) ON CONFLICT(day_key) DO UPDATE SET total_seconds=total_seconds+excluded.total_seconds").bind(day,added)
     ]);
     return reply({ok:true,addedSeconds:added});
    }
    if(url.pathname==="/api/admin/usage" && request.method==="GET"){
     await requireAdmin(request,env);
-    const rows=await env.DB.prepare("SELECT d.day_key, d.logins,d.sessions,d.unique_users,d.total_seconds FROM usage_daily d ORDER BY day_key DESC LIMIT 7").all();
+    const rows=await d1.prepare("SELECT d.day_key, d.logins,d.sessions,d.unique_users,d.total_seconds FROM usage_daily d ORDER BY day_key DESC LIMIT 7").all();
     const today=dayKey();
     const t=rows.results.find(r=>r.day_key===today)||{day_key:today,logins:0,sessions:0,unique_users:0,total_seconds:0};
     return reply({today:{date:today,loginCount:t.logins, sessions:t.sessions,uniqueUsers:t.unique_users,totalSeconds:t.total_seconds},days:rows.results.map(r=>({date:r.day_key,loginCount:r.logins,sessions:r.sessions,uniqueUsers:r.unique_users,totalSeconds:r.total_seconds}))});
