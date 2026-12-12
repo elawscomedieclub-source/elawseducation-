@@ -212,6 +212,33 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
               }
               return a.lesson.title.compareTo(b.lesson.title);
             });
+          // Regroupe les réponses par matière à partir des leçons réellement
+          // suivies. Une matière sans tentative n'est pas classée.
+          final subjectLessons = <String, Set<String>>{};
+          final subjectNames = <String, String>{};
+          for (final item in lessonProgress) {
+            final chapter = chapters.where((c) => c.id == item.lesson.chapterId);
+            if (chapter.isEmpty) continue;
+            final subject = subjects.where((s) => s.id == chapter.first.subjectId);
+            if (subject.isEmpty) continue;
+            subjectNames[subject.first.id] = subject.first.name;
+            subjectLessons.putIfAbsent(subject.first.id, () => <String>{})
+                .add(item.lesson.id);
+          }
+          final subjectAttempts = <String, List<ExerciseAttemptRecord>>{};
+          for (final entry in subjectLessons.entries) {
+            final records = d.attemptHistory
+                .where((attempt) => entry.value.contains(attempt.lessonId))
+                .toList();
+            if (records.isNotEmpty) subjectAttempts[entry.key] = records;
+          }
+          final orderedSubjectAttempts = subjectAttempts.entries.toList()
+            ..sort((a, b) {
+              final aRate = a.value.where((item) => item.isCorrect).length / a.value.length;
+              final bRate = b.value.where((item) => item.isCorrect).length / b.value.length;
+              final byRate = aRate.compareTo(bRate);
+              return byRate != 0 ? byRate : b.value.length.compareTo(a.value.length);
+            });
           final nextLesson = lessonProgress.isEmpty ? null : lessonProgress.first;
           return RefreshIndicator(
             onRefresh: () async { setState(() => _future = _load()); await _future; },
@@ -452,6 +479,46 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                 _GuideLine(Icons.menu_book_outlined, 'Compréhension de la leçon : ' + (d.barrierCounts['comprehension'] ?? 0).toString() + ' indication(s)'),
                 _GuideLine(Icons.psychology_outlined, 'Choix de la méthode : ' + (d.barrierCounts['methode'] ?? 0).toString() + ' indication(s)'),
               ]))),
+              const SizedBox(height: 16),
+              Text('Mes résultats par matière', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              const Text('Les matières sont classées selon tes réponses enregistrées. Quelques exercices ne suffisent pas à mesurer tout ton niveau : ces repères servent à choisir quoi réviser.'),
+              const SizedBox(height: 8),
+              if (orderedSubjectAttempts.isEmpty)
+                const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Tes résultats par matière apparaîtront après tes premières réponses aux exercices.')))
+              else
+                ...orderedSubjectAttempts.map((entry) {
+                  final total = entry.value.length;
+                  final correctInSubject = entry.value.where((item) => item.isCorrect).length;
+                  final percent = (correctInSubject * 100 / total).round();
+                  final lessonCount = subjectLessons[entry.key]?.length ?? 0;
+                  final subjectName = subjectNames[entry.key] ?? 'Matière';
+                  final recommendation = percent < 50
+                      ? 'Reprends une leçon courte et refais les questions corrigées.'
+                      : percent < 80
+                          ? 'Consolide avec quelques exercices supplémentaires.'
+                          : 'Continue et vérifie tes acquis avec une révision espacée.';
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text(subjectName, style: const TextStyle(fontWeight: FontWeight.w800))),
+                            Chip(label: Text('$percent %')),
+                          ]),
+                          const SizedBox(height: 5),
+                          Text('$correctInSubject réussite(s) sur $total tentative(s) • $lessonCount leçon(s) suivie(s)'),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(value: percent / 100),
+                          const SizedBox(height: 7),
+                          Text(recommendation, style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               const SizedBox(height: 16),
               Text('Où j’en suis dans mes leçons', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
