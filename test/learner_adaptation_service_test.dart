@@ -28,6 +28,19 @@ void main() {
       expect(advice.message, contains('Une erreur est une étape normale'));
     });
 
+    test('prioritizes the lesson with the highest recent error rate', () {
+      final advice = LearnerAdaptationService.buildAdvice([
+        attempt('broad_topic', false, 1),
+        attempt('broad_topic', false, 2),
+        attempt('broad_topic', true, 3),
+        attempt('broad_topic', true, 4),
+        attempt('broad_topic', true, 5),
+        attempt('focused_topic', false, 6),
+        attempt('focused_topic', false, 7),
+      ]);
+      expect(advice.lessonId, 'focused_topic');
+    });
+
     test('encourages a learner after a recent success streak', () {
       final advice = LearnerAdaptationService.buildAdvice([
         attempt('geometry', true, 1),
