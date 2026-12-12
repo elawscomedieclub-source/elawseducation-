@@ -62,11 +62,21 @@ class LearnerAdaptationService {
 
     String? priorityLesson;
     var priorityWrong = 0;
+    var priorityRate = 0.0;
+    var priorityLatest = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
     for (final entry in recentByLesson.entries) {
       final wrong = entry.value.where((attempt) => !attempt.isCorrect).length;
-      if (entry.value.length >= 2 && wrong >= 2 && wrong > priorityWrong) {
+      final rate = wrong / entry.value.length;
+      final latest = entry.value.first.timestamp.toUtc();
+      final isStruggling = entry.value.length >= 2 && wrong >= 2;
+      final isHigherPriority = rate > priorityRate ||
+          (rate == priorityRate && wrong > priorityWrong) ||
+          (rate == priorityRate && wrong == priorityWrong && latest.isAfter(priorityLatest));
+      if (isStruggling && isHigherPriority) {
         priorityLesson = entry.key;
         priorityWrong = wrong;
+        priorityRate = rate;
+        priorityLatest = latest;
       }
     }
     if (priorityLesson != null) {
