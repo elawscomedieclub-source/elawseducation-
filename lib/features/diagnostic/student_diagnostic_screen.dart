@@ -73,7 +73,9 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
     final level = ref.watch(schoolLevelProvider);
     final track = ref.watch(schoolTrackProvider);
     final series = ref.watch(schoolSeriesProvider);
-    final subjects = [...demoSubjects, ...annualCoreSubjects].where((s) => subjectMatchesPath(s, level, track, series)).toList();
+    final subjects = mergeSubjectsByPath(demoSubjects, annualCoreSubjects)
+        .where((s) => subjectMatchesPath(s, level, track, series))
+        .toList();
     final chapters = [...demoChapters, ...annualCoreChapters].where((c) => subjects.any((s) => s.id == c.subjectId)).toList();
     final lessons = [...demoLessons, ...annualCoreLessons].where((l) => chapters.any((c) => c.id == l.chapterId)).toList();
     return Scaffold(
