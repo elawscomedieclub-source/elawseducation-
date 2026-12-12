@@ -76,8 +76,22 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
     final subjects = mergeSubjectsByPath(demoSubjects, annualCoreSubjects)
         .where((s) => subjectMatchesPath(s, level, track, series))
         .toList();
-    final chapters = [...demoChapters, ...annualCoreChapters].where((c) => subjects.any((s) => s.id == c.subjectId)).toList();
-    final lessons = [...demoLessons, ...annualCoreLessons].where((l) => chapters.any((c) => c.id == l.chapterId)).toList();
+    // Les catalogues de démonstration et annuel peuvent partager des identifiants.
+    // On garde une seule fiche par identifiant, la fiche annuelle étant prioritaire.
+    final chaptersById = <String, Chapter>{
+      for (final chapter in demoChapters) chapter.id: chapter,
+      for (final chapter in annualCoreChapters) chapter.id: chapter,
+    };
+    final chapters = chaptersById.values
+        .where((c) => subjects.any((s) => s.id == c.subjectId))
+        .toList();
+    final lessonsById = <String, Lesson>{
+      for (final lesson in demoLessons) lesson.id: lesson,
+      for (final lesson in annualCoreLessons) lesson.id: lesson,
+    };
+    final lessons = lessonsById.values
+        .where((l) => chapters.any((c) => c.id == l.chapterId))
+        .toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Mon diagnostic intelligent'), actions: [
         IconButton(onPressed: () => setState(() => _future = _load()), icon: const Icon(Icons.refresh_rounded)),
