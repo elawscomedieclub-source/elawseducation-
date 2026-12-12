@@ -1,0 +1,53 @@
+name: PROFTOGO - Générer la clé Android permanente
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-signing-key:
+    name: Créer la clé de signature Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le mot de passe de protection
+        shell: bash
+        env:
+          BOOTSTRAP_PASSWORD: ${{ secrets.PROFTOGO_BOOTSTRAP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BOOTSTRAP_PASSWORD:-}" ]; then
+            echo "::error::Ajoute d'abord le secret PROFTOGO_BOOTSTRAP_PASSWORD dans GitHub."
+            exit 1
+          fi
+          if [ "${#BOOTSTRAP_PASSWORD}" -lt 16 ]; then
+            echo "::error::Le mot de passe doit contenir au moins 16 caractères."
+            exit 1
+          fi
+
+      - name: Générer le keystore JKS protégé
+        shell: bash
+        env:
+          BOOTSTRAP_PASSWORD: ${{ secrets.PROFTOGO_BOOTSTRAP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keytool -genkeypair -noprompt -v \
+            -keystore "${RUNNER_TEMP}/proftogo-release.jks" \
+            -storetype JKS \
+            -storepass "$BOOTSTRAP_PASSWORD" \
+            -keypass "$BOOTSTRAP_PASSWORD" \
+            -alias proftogo \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=PROFTOGO Android Release, OU=PROFTOGO, O=ELAWS, C=TG"
+          keytool -list -keystore "${RUNNER_TEMP}/proftogo-release.jks" \
+            -storetype JKS -storepass "$BOOTSTRAP_PASSWORD" -alias proftogo
+
+      - name: Publier l'archive protégée
+        uses: actions/upload-artifact@v4
+        with:
+          name: PROFTOGO-CLE-ANDROID-PRIVEE
+          path: ${{ runner.temp }}/proftogo-release.jks
+          if-no-files-found: error
+          retention-days: 7
