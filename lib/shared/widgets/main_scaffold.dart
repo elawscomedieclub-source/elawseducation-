@@ -127,13 +127,13 @@ class _MainScaffoldState extends State<MainScaffold> {
               ListTile(
                 leading: const Icon(Icons.download_rounded, color: Color(0xFF006A4E)),
                 title: const Text('Télécharger l’application APK', style: TextStyle(fontWeight: FontWeight.w900)),
-                subtitle: const Text('Installer ProfTogo sur Android'),
+                subtitle: const Text('Téléchargement direct de la dernière version Android'),
                 onTap: () async {
                   Navigator.of(context).pop();
-                  // Ouvrir la page officielle des versions : le nom de l’APK
-                  // peut varier selon les publications GitHub.
+                  // URL permanente : GitHub sert le fichier PROFTOGO.apk
+                  // de la dernière publication, sans passer par la liste des versions.
                   final uri = Uri.parse(
-                    'https://github.com/elawscomedieclub-source/elawseducation-/releases',
+                    'https://github.com/elawscomedieclub-source/elawseducation-/releases/latest/download/PROFTOGO.apk',
                   );
                   final opened = await launchUrl(
                     uri,
