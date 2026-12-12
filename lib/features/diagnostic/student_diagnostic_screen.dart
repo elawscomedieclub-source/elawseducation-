@@ -520,7 +520,14 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   final lesson = lessons.firstWhere((l) => l.id == entry.key);
                   final chapter = chapters.where((c) => c.id == lesson.chapterId);
                   final subject = chapter.isEmpty ? null : subjects.firstWhere((s) => s.id == chapter.first.subjectId);
-                  final hasExercises = [...demoExercises, ...annualCoreExercises].any((exercise) => exercise.lessonId == lesson.id);
+                  final lessonExercises = [...demoExercises, ...annualCoreExercises]
+                      .where((exercise) => exercise.lessonId == lesson.id)
+                      .toList();
+                  final reviewExercises = lessonExercises
+                      .where((exercise) => d.reviewIds.contains(exercise.id))
+                      .take(3)
+                      .toList();
+                  final hasExercises = lessonExercises.isNotEmpty;
                   return Card(
                     child: Padding(
                       padding: const EdgeInsets.all(14),
@@ -537,6 +544,33 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                           Text(subject?.name ?? 'Leçon'),
                           const SizedBox(height: 8),
                           const Text('Parcours conseillé : revoir le cours, écouter les explications si besoin, puis refaire les exercices.'),
+                          if (reviewExercises.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            const Text('Questions à reprendre en priorité', style: TextStyle(fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 6),
+                            ...reviewExercises.map((exercise) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => ExerciseScreen(
+                                      lesson: lesson,
+                                      reviewExerciseId: exercise.id,
+                                    )),
+                                  ).then((_) => setState(() => _future = _load())),
+                                  icon: const Icon(Icons.replay_rounded),
+                                  label: Text(
+                                    exercise.question,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.left,
+                                  ),
+                                ),
+                              ),
+                            )),
+                          ],
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
