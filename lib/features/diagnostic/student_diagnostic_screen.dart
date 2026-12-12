@@ -181,8 +181,13 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
 
           // État pédagogique calculé uniquement à partir des exercices réellement
           // présents et des réponses enregistrées pour le compte courant.
+          final exercisesById = <String, Exercise>{
+            for (final exercise in demoExercises) exercise.id: exercise,
+            for (final exercise in annualCoreExercises) exercise.id: exercise,
+          };
+          final allExercises = exercisesById.values.toList();
           final lessonProgress = lessons.map((lesson) {
-            final exercises = [...demoExercises, ...annualCoreExercises].where((e) => e.lessonId == lesson.id).toList();
+            final exercises = allExercises.where((e) => e.lessonId == lesson.id).toList();
             final correctCount = exercises.where((e) => d.progress.correctExerciseIds.contains(e.id)).length;
             final reviewCount = exercises.where((e) => d.reviewIds.contains(e.id)).length;
             final wrongCount = exercises.fold<int>(0, (sum, e) => sum + (d.exerciseErrors[e.id] ?? 0));
