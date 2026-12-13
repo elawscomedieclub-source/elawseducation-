@@ -223,10 +223,18 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     final childMode = ref.watch(schoolLevelProvider).index <= SchoolLevel.cm2.index;
-    final items = [
-      ...demoExercises.where((e) => e.lessonId == widget.lesson.id),
-      ...annualCoreExercises.where((e) => e.lessonId == widget.lesson.id),
-    ].where((e) => widget.reviewExerciseId == null || e.id == widget.reviewExerciseId).toList();
+    // Fusionner les catalogues par identifiant : une même question ne doit
+    // apparaître qu'une fois dans la séance, même si elle existe en démo et en annuel.
+    final exercisesById = <String, Exercise>{
+      for (final exercise in demoExercises) exercise.id: exercise,
+      for (final exercise in annualCoreExercises) exercise.id: exercise,
+    };
+    final items = exercisesById.values
+        .where((exercise) =>
+            exercise.lessonId == widget.lesson.id &&
+            (widget.reviewExerciseId == null ||
+                exercise.id == widget.reviewExerciseId))
+        .toList();
     final completedCount = items.where((e) => _correctIds.contains(e.id)).length;
     final completion = items.isEmpty ? 0.0 : completedCount / items.length;
 
