@@ -137,14 +137,11 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   : recentRate < 80
                       ? 'Alterne une courte relecture et 4 à 5 exercices. Après chaque erreur, explique pourquoi la bonne réponse est correcte.'
                       : 'Tu peux avancer vers la leçon suivante. Reviens demain sur 2 ou 3 questions pour vérifier que tu retiens bien la notion.';
-          final correct = d.progress.correctExerciseIds.length;
-          // Chaque erreur est une tentative distincte ; les réussites sont
-          // comptées une fois par exercice validé.
-          final wrongAttempts = d.exerciseErrors.values.fold<int>(
-            0,
-            (total, count) => total + count,
-          );
-          final attempts = correct + wrongAttempts;
+          // Le taux global doit compter les réponses réellement enregistrées,
+          // y compris les nouvelles tentatives d'un exercice déjà réussi.
+          // L'historique conserve les 200 tentatives les plus récentes.
+          final attempts = d.attemptHistory.length;
+          final correct = d.attemptHistory.where((item) => item.isCorrect).length;
           final rate = attempts == 0 ? 0 : (correct * 100 / attempts).round();
           // Le coach donne plus de poids aux erreurs récentes : une difficulté
           // ancienne ne doit pas enfermer l'élève dans une étiquette.
@@ -269,7 +266,7 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                 const SizedBox(height: 10),
                 Text(attempts == 0
                   ? 'Ton diagnostic commence avec tes premiers exercices. Réponds tranquillement : tes réussites et tes erreurs m’aideront à choisir les révisions utiles.'
-                  : 'J’ai observé ' + attempts.toString() + ' tentatives et ' + correct.toString() + ' réussites. Ton taux de réussite observé est de ' + rate.toString() + ' %. Je continue à apprendre de tes réponses.'),
+                  : 'Sur les ' + attempts.toString() + ' dernières tentatives enregistrées, tu as réussi ' + correct.toString() + ' fois. Ton taux de réussite observé est de ' + rate.toString() + ' %. Je continue à apprendre de tes réponses.'),
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, children: [
                   Chip(avatar: const Icon(Icons.edit_note), label: Text(attempts.toString() + ' tentatives')),
