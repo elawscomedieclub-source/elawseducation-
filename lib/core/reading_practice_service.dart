@@ -88,4 +88,34 @@ class ReadingPracticeService {
       ..add(stageIndex.toString());
     await prefs.setStringList(stageKey, completed.toList()..sort());
   }
+
+  /// Efface aussi les données de l'atelier de lecture du compte courant.
+  /// Les statistiques de compréhension peuvent avoir plusieurs clés de niveau :
+  /// elles sont donc repérées par leur préfixe et le suffixe UID.
+  static Future<void> clearCurrentAccount() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+
+    final fixedKeys = <String>[
+      _key('proftogo_reading_stages', uid),
+      _key('proftogo_reading_attempts', uid),
+      for (var stage = 0; stage < 4; stage++)
+        _key('proftogo_reading_stage_${stage}_wrong', uid),
+    ];
+    for (final key in fixedKeys) {
+      await prefs.remove(key);
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    }
+
+    final suffix = uid == null ? '_guest' : '_user_$uid';
+    final comprehensionKeys = prefs.getKeys().where((key) =>
+        key.startsWith('proftogo_reading_comprehension_') &&
+        key.endsWith(suffix)).toList();
+    for (final key in comprehensionKeys) {
+      await prefs.remove(key);
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    }
+  }
+
 }
