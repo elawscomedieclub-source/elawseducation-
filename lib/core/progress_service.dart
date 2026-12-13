@@ -335,6 +335,7 @@ class ProgressService {
     await prefs.remove(localStorageKey('proftogo_wrong_attempt_counts', uid));
     await prefs.remove(localStorageKey('proftogo_skill_difficulty_counts', uid));
     await prefs.remove(localStorageKey('proftogo_attempt_history', uid));
+    await prefs.remove(localStorageKey('proftogo_declared_learning_barriers', uid));
     await prefs.remove(localStorageKey('proftogo_last_lesson', uid));
     await prefs.remove('proftogo_answered_exercises');
     await prefs.remove('proftogo_correct_exercises');
