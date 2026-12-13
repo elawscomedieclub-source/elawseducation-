@@ -20,10 +20,15 @@ class LessonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = [
-      ...demoLessons.where((lesson) => lesson.chapterId == chapter.id),
-      ...annualCoreLessons.where((lesson) => lesson.chapterId == chapter.id),
-    ];
+    // Fusionner les catalogues par identifiant : une leçon annuelle
+    // remplace sa version de démonstration au lieu d'être affichée deux fois.
+    final lessonsById = <String, Lesson>{
+      for (final lesson in demoLessons) lesson.id: lesson,
+      for (final lesson in annualCoreLessons) lesson.id: lesson,
+    };
+    final lessons = lessonsById.values
+        .where((lesson) => lesson.chapterId == chapter.id)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(chapter.title)),
@@ -74,10 +79,13 @@ class LessonScreen extends StatelessWidget {
           ...lessons.asMap().entries.map((entry) {
             final index = entry.key;
             final lesson = entry.value;
-            final exerciseCount = [
-              ...demoExercises.where((exercise) => exercise.lessonId == lesson.id),
-              ...annualCoreExercises.where((exercise) => exercise.lessonId == lesson.id),
-            ].length;
+            final exercisesById = <String, Exercise>{
+              for (final exercise in demoExercises) exercise.id: exercise,
+              for (final exercise in annualCoreExercises) exercise.id: exercise,
+            };
+            final exerciseCount = exercisesById.values
+                .where((exercise) => exercise.lessonId == lesson.id)
+                .length;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
@@ -249,13 +257,21 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
   @override
   Widget build(BuildContext context) {
     final lesson = widget.lesson;
-    final allChapters = [...demoChapters, ...annualCoreChapters];
+    final chaptersById = <String, Chapter>{
+      for (final item in demoChapters) item.id: item,
+      for (final item in annualCoreChapters) item.id: item,
+    };
+    final allChapters = chaptersById.values.toList();
     final chapter = allChapters.firstWhere(
       (item) => item.id == lesson.chapterId,
       orElse: () => allChapters.first,
     );
     final apc = ApcLessonGuide.forLesson(lesson, chapter);
-    final allSubjects = [...demoSubjects, ...annualCoreSubjects];
+    final subjectsById = <String, Subject>{
+      for (final item in demoSubjects) item.id: item,
+      for (final item in annualCoreSubjects) item.id: item,
+    };
+    final allSubjects = subjectsById.values.toList();
     final subject = allSubjects.firstWhere(
       (item) => item.id == chapter.subjectId,
       orElse: () => allSubjects.first,
