@@ -12,20 +12,34 @@ class SubjectDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chapters = [
-      ...demoChapters.where((chapter) => chapter.subjectId == subject.id),
-      ...annualCoreChapters.where((chapter) => chapter.subjectId == subject.id),
-    ]..sort((a, b) => a.order.compareTo(b.order));
+    // Le catalogue annuel remplace la fiche de démonstration portant le
+    // même identifiant : les compteurs et les chapitres restent cohérents.
+    final chaptersById = <String, Chapter>{
+      for (final chapter in demoChapters) chapter.id: chapter,
+      for (final chapter in annualCoreChapters) chapter.id: chapter,
+    };
+    final chapters = chaptersById.values
+        .where((chapter) => chapter.subjectId == subject.id)
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
     final chapterIds = chapters.map((chapter) => chapter.id).toSet();
-    final lessons = [
-      ...demoLessons.where((lesson) => chapterIds.contains(lesson.chapterId)),
-      ...annualCoreLessons.where((lesson) => chapterIds.contains(lesson.chapterId)),
-    ];
+
+    final lessonsById = <String, Lesson>{
+      for (final lesson in demoLessons) lesson.id: lesson,
+      for (final lesson in annualCoreLessons) lesson.id: lesson,
+    };
+    final lessons = lessonsById.values
+        .where((lesson) => chapterIds.contains(lesson.chapterId))
+        .toList();
     final lessonIds = lessons.map((lesson) => lesson.id).toSet();
-    final exercises = [
-      ...demoExercises.where((exercise) => lessonIds.contains(exercise.lessonId)),
-      ...annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)),
-    ];
+
+    final exercisesById = <String, Exercise>{
+      for (final exercise in demoExercises) exercise.id: exercise,
+      for (final exercise in annualCoreExercises) exercise.id: exercise,
+    };
+    final exercises = exercisesById.values
+        .where((exercise) => lessonIds.contains(exercise.lessonId))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(subject.name)),
