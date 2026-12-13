@@ -135,14 +135,22 @@ class _MainScaffoldState extends State<MainScaffold> {
                   final uri = Uri.parse(
                     'https://github.com/elawscomedieclub-source/elawseducation-/releases/latest/download/PROFTOGO.apk',
                   );
-                  final opened = await launchUrl(
-                    uri,
-                    mode: LaunchMode.externalApplication,
-                  );
-                  if (!opened && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Impossible d’ouvrir le téléchargement. Réessaie avec ta connexion Internet.')),
+                  try {
+                    final opened = await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
                     );
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Le téléchargement n’a pas pu être ouvert. Vérifie ta connexion Internet puis réessaie.')),
+                      );
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Une erreur empêche l’ouverture du téléchargement. Réessaie dans quelques instants.')),
+                      );
+                    }
                   }
                 },
               ),
