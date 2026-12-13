@@ -140,7 +140,8 @@ class _ReadingBasicsScreenState extends ConsumerState<ReadingBasicsScreen> {
     try {
       await _tts.stop();
       await _tts.setLanguage('fr-FR');
-      await _tts.setSpeechRate(.38);
+      // Un débit un peu plus vivant, tout en restant adapté aux débutants.
+      await _tts.setSpeechRate(.45);
       await _tts.setPitch(1.0);
       await _tts.speak(text);
     } catch (_) {
