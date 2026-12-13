@@ -179,6 +179,16 @@ void main() {
       expect(advice.title, 'Une méthode pas à pas');
     });
 
+    test('does not label a lesson difficult after only one wrong answer', () {
+      final advice = LearnerAdaptationService.buildAdvice([
+        attempt('fractions', false, 1),
+        attempt('geometry', true, 2),
+        attempt('geometry', true, 3),
+      ]);
+      expect(advice.lessonId, isNull);
+      expect(advice.title, isNot('Une notion à retravailler'));
+    });
+
     test('repeated errors remain priority and receive barrier-aware guidance', () {
       final advice = LearnerAdaptationService.buildAdvice(
         [attempt('fractions', false, 1), attempt('fractions', false, 2)],
