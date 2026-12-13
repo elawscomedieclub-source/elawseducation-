@@ -608,7 +608,13 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   final lesson = lessons.firstWhere((l) => l.id == entry.key);
                   final chapter = chapters.where((c) => c.id == lesson.chapterId);
                   final subject = chapter.isEmpty ? null : subjects.firstWhere((s) => s.id == chapter.first.subjectId);
-                  final lessonExercises = [...demoExercises, ...annualCoreExercises]
+                  // Les catalogues de démonstration et annuel peuvent partager
+                  // des identifiants : l'entrée annuelle remplace la démo.
+                  final exercisesById = <String, Exercise>{
+                    for (final exercise in demoExercises) exercise.id: exercise,
+                    for (final exercise in annualCoreExercises) exercise.id: exercise,
+                  };
+                  final lessonExercises = exercisesById.values
                       .where((exercise) => exercise.lessonId == lesson.id)
                       .toList();
                   final reviewExercises = lessonExercises
