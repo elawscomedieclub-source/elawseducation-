@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cloud_progress_service.dart';
+import 'reading_practice_service.dart';
 
 class ProgressSnapshot {
   final Set<String> answeredExerciseIds;
@@ -337,6 +338,8 @@ class ProgressService {
     await prefs.remove(localStorageKey('proftogo_attempt_history', uid));
     await prefs.remove(localStorageKey('proftogo_declared_learning_barriers', uid));
     await prefs.remove(localStorageKey('proftogo_last_lesson', uid));
+    await ReadingPracticeService.clearCurrentAccount();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.remove('proftogo_answered_exercises');
     await prefs.remove('proftogo_correct_exercises');
     await prefs.remove('proftogo_total_xp');
