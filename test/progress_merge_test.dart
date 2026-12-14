@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/core/progress_service.dart';
 import 'package:proftogo/core/reading_practice_service.dart';
@@ -91,6 +93,29 @@ void main() {
       expect(first, isNot(second));
       expect(first, isNot(guest));
       expect(second, isNot(guest));
+    });
+
+    test('conserve les 200 tentatives les plus récentes et ignore les entrées invalides', () {
+      final base = DateTime.utc(2026, 1, 1);
+      final raw = List<String>.generate(205, (index) {
+        return jsonEncode({
+          'exerciseId': 'exercise-$index',
+          'lessonId': 'lesson-$index',
+          'isCorrect': index.isEven,
+          'timestamp': base.add(Duration(minutes: index)).toIso8601String(),
+        });
+      }).reversed.toList()
+        ..add('entrée-invalide');
+
+      final normalized = ProgressService.normalizeAttemptHistoryForStorage(raw);
+      final records = normalized.map((item) => ExerciseAttemptRecord.fromJson(
+        jsonDecode(item) as Map<String, dynamic>,
+      )).toList();
+
+      expect(records, hasLength(200));
+      expect(records.first.exerciseId, 'exercise-5');
+      expect(records.last.exerciseId, 'exercise-204');
+      expect(records.first.timestamp.isBefore(records.last.timestamp), isTrue);
     });
 
     test('les préférences de niveau, parcours et série restent séparées par compte', () {
