@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/progress_service.dart';
+import '../../core/learner_adaptation_service.dart';
 import '../../core/school_level_provider.dart';
 import '../../data/models/models.dart';
 import '../../core/reading_practice_service.dart';
@@ -137,6 +138,12 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   : recentRate < 80
                       ? 'Alterne une courte relecture et 4 à 5 exercices. Après chaque erreur, explique pourquoi la bonne réponse est correcte.'
                       : 'Tu peux avancer vers la leçon suivante. Reviens demain sur 2 ou 3 questions pour vérifier que tu retiens bien la notion.';
+          final coachAdvice = LearnerAdaptationService.buildAdvice(
+            d.attemptHistory,
+            lessonTitles: {for (final lesson in lessons) lesson.id: lesson.title},
+            now: now,
+            learningBarrierCounts: d.barrierCounts,
+          );
           // Le taux global doit compter les réponses réellement enregistrées,
           // y compris les nouvelles tentatives d'un exercice déjà réussi.
           // L'historique conserve les 200 tentatives les plus récentes.
@@ -295,7 +302,9 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                         const SizedBox(height: 7),
                         Text(trendLabel),
                         const SizedBox(height: 10),
-                        Text(personalizedMethod, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(coachAdvice.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 5),
+                        Text(coachAdvice.message, style: const TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 7),
                         const Text('Cette recommandation se met à jour à partir de tes réponses enregistrées, séparées par compte sur cet appareil.', style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
