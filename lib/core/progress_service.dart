@@ -89,6 +89,30 @@ class ProgressService {
     return records;
   }
 
+  /// Nettoie et conserve les 200 tentatives les plus récentes, même si
+  /// une ancienne sauvegarde contient des entrées désordonnées ou invalides.
+  static List<String> normalizeAttemptHistoryForStorage(List<String> raw) {
+    final valid = <MapEntry<DateTime, String>>[];
+    for (final encoded in raw) {
+      try {
+        final decoded = jsonDecode(encoded);
+        if (decoded is! Map<String, dynamic>) continue;
+        final record = ExerciseAttemptRecord.fromJson(decoded);
+        if (record.exerciseId.isEmpty ||
+            record.lessonId.isEmpty ||
+            record.timestamp.millisecondsSinceEpoch <= 0) {
+          continue;
+        }
+        valid.add(MapEntry(record.timestamp, encoded));
+      } catch (_) {
+        // Une entrée abîmée ne doit pas bloquer l'enregistrement des réponses.
+      }
+    }
+    valid.sort((a, b) => a.key.compareTo(b.key));
+    if (valid.length > 200) valid.removeRange(0, valid.length - 200);
+    return valid.map((entry) => entry.value).toList();
+  }
+
   static Future<void> recordAttempt({required String exerciseId, required String lessonId, required bool isCorrect}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
@@ -96,9 +120,9 @@ class ProgressService {
     final key = localStorageKey('proftogo_attempt_history', uid);
     final raw = prefs.getStringList(key) ?? <String>[];
     raw.add(jsonEncode(ExerciseAttemptRecord(exerciseId: exerciseId, lessonId: lessonId, isCorrect: isCorrect, timestamp: DateTime.now().toUtc()).toJson()));
-    if (raw.length > 200) raw.removeRange(0, raw.length - 200);
+    final normalized = normalizeAttemptHistoryForStorage(raw);
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
-    await prefs.setStringList(key, raw);
+    await prefs.setStringList(key, normalized);
   }
 
   // Les erreurs à revoir sont conservées séparément pour chaque compte.
