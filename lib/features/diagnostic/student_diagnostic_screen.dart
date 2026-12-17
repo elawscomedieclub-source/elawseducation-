@@ -116,8 +116,11 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
           }
           final weekCorrect = weekRecords.where((a) => a.isCorrect).length;
           final weekWrong = weekRecords.length - weekCorrect;
-          final recentRecords = d.attemptHistory.take(10).toList();
-          final previousRecords = d.attemptHistory.skip(10).take(10).toList();
+          // L'historique est stocké du plus ancien au plus récent :
+          // le coach doit comparer les 10 dernières réponses aux 10 précédentes.
+          final newestFirst = d.attemptHistory.reversed.toList();
+          final recentRecords = newestFirst.take(10).toList();
+          final previousRecords = newestFirst.skip(10).take(10).toList();
           final recentCorrect = recentRecords.where((a) => a.isCorrect).length;
           final recentRate = recentRecords.isEmpty ? 0 : (recentCorrect * 100 / recentRecords.length).round();
           final previousCorrect = previousRecords.where((a) => a.isCorrect).length;
