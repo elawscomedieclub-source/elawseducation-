@@ -144,6 +144,10 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
             now: now,
             learningBarrierCounts: d.barrierCounts,
           );
+          final coachLessonMatches = coachAdvice.lessonId == null
+              ? <Lesson>[]
+              : lessons.where((lesson) => lesson.id == coachAdvice.lessonId).toList();
+          final coachLesson = coachLessonMatches.isEmpty ? null : coachLessonMatches.first;
           // Le taux global doit compter les réponses réellement enregistrées,
           // y compris les nouvelles tentatives d'un exercice déjà réussi.
           // L'historique conserve les 200 tentatives les plus récentes.
@@ -305,6 +309,31 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                         Text(coachAdvice.title, style: const TextStyle(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 5),
                         Text(coachAdvice.message, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        if (coachLesson != null) ...[
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => LessonContentScreen(lesson: coachLesson)),
+                                ).then((_) => setState(() => _future = _load())),
+                                icon: const Icon(Icons.menu_book_outlined),
+                                label: const Text('Ouvrir cette leçon'),
+                              ),
+                              FilledButton.icon(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => ExerciseScreen(lesson: coachLesson)),
+                                ).then((_) => setState(() => _future = _load())),
+                                icon: const Icon(Icons.play_arrow_rounded),
+                                label: const Text('Refaire les exercices'),
+                              ),
+                            ],
+                          ),
+                        ],
                         const SizedBox(height: 7),
                         const Text('Cette recommandation se met à jour à partir de tes réponses enregistrées, séparées par compte sur cet appareil.', style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
