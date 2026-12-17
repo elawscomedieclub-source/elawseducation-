@@ -472,7 +472,7 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   const SizedBox(height: 10),
                   const Text('Chaque jour compte : une petite séance suffit. Les jours sans activité ne retirent aucun point.', style: TextStyle(fontSize: 12)),
                   const SizedBox(height: 10),
-                  ...d.attemptHistory.take(5).map((attempt) {
+                  ...d.attemptHistory.reversed.take(5).map((attempt) {
                     final lesson = lessons.where((l) => l.id == attempt.lessonId).firstOrNull;
                     final date = attempt.timestamp.toLocal();
                     final dateLabel = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
