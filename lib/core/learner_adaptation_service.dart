@@ -15,6 +15,25 @@ class LearnerCoachAdvice {
 }
 
 class LearnerAdaptationService {
+  /// Explains how much confidence to place in a subject result.
+  /// Five attempts are a minimum display threshold, not proof of mastery.
+  static String subjectResultLabel(int attempts, int percent) {
+    return attempts < 5 ? '$percent % • provisoire' : '$percent %';
+  }
+
+  static String subjectResultAdvice(int attempts, int percent) {
+    if (attempts < 5) {
+      return 'Repère encore provisoire : réponds à au moins 5 questions dans cette matière pour obtenir un conseil plus fiable.';
+    }
+    if (percent < 50) {
+      return 'Reprends une leçon courte et refais les questions corrigées.';
+    }
+    if (percent < 80) {
+      return 'Consolide avec quelques exercices supplémentaires.';
+    }
+    return 'Tes réponses sont encourageantes sur cet échantillon. Continue et vérifie tes acquis avec une révision espacée.';
+  }
+
   static const learningWindow = Duration(days: 30);
   static const maxRecentAttempts = 20;
 
