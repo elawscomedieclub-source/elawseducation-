@@ -552,13 +552,7 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   final percent = (correctInSubject * 100 / total).round();
                   final lessonCount = subjectLessons[entry.key]?.length ?? 0;
                   final subjectName = subjectNames[entry.key] ?? 'Matière';
-                  final recommendation = total < 5
-                      ? 'Repère encore provisoire : réponds à au moins 5 questions dans cette matière pour obtenir un conseil plus fiable.'
-                      : percent < 50
-                          ? 'Reprends une leçon courte et refais les questions corrigées.'
-                          : percent < 80
-                              ? 'Consolide avec quelques exercices supplémentaires.'
-                              : 'Tes réponses sont encourageantes sur cet échantillon. Continue et vérifie tes acquis avec une révision espacée.';
+                  final recommendation = LearnerAdaptationService.subjectResultAdvice(total, percent);
                   return Card(
                     child: Padding(
                       padding: const EdgeInsets.all(14),
@@ -567,7 +561,7 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                         children: [
                           Row(children: [
                             Expanded(child: Text(subjectName, style: const TextStyle(fontWeight: FontWeight.w800))),
-                            Chip(label: Text(total < 5 ? '$percent % • provisoire' : '$percent %')),
+                            Chip(label: Text(LearnerAdaptationService.subjectResultLabel(total, percent))),
                           ]),
                           const SizedBox(height: 5),
                           Text('$correctInSubject réussite(s) sur $total tentative(s) • $lessonCount leçon(s) suivie(s)'),
