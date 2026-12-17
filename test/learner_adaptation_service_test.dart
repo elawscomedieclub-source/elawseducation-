@@ -12,6 +12,19 @@ ExerciseAttemptRecord attempt(String lesson, bool correct, int minutesAgo) =>
 
 void main() {
   group('LearnerAdaptationService', () {
+    test('keeps subject results provisional until five attempts', () {
+      expect(LearnerAdaptationService.subjectResultLabel(1, 100), '100 % • provisoire');
+      expect(LearnerAdaptationService.subjectResultLabel(4, 25), '25 % • provisoire');
+      expect(LearnerAdaptationService.subjectResultLabel(5, 60), '60 %');
+      expect(LearnerAdaptationService.subjectResultAdvice(4, 0), contains('provisoire'));
+    });
+
+    test('gives subject advice according to the observed result after five attempts', () {
+      expect(LearnerAdaptationService.subjectResultAdvice(5, 49), contains('Reprends une leçon'));
+      expect(LearnerAdaptationService.subjectResultAdvice(8, 50), contains('Consolide'));
+      expect(LearnerAdaptationService.subjectResultAdvice(10, 80), contains('encourageantes'));
+    });
+
     test('welcomes a learner without history without judging them', () {
       final advice = LearnerAdaptationService.buildAdvice([]);
       expect(advice.title, 'On commence doucement');
