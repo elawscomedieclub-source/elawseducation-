@@ -552,6 +552,21 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                   final percent = (correctInSubject * 100 / total).round();
                   final lessonCount = subjectLessons[entry.key]?.length ?? 0;
                   final subjectName = subjectNames[entry.key] ?? 'Matière';
+                  final attemptsByLesson = <String, List<ExerciseAttemptRecord>>{};
+                  for (final attempt in entry.value) {
+                    attemptsByLesson.putIfAbsent(attempt.lessonId, () => <ExerciseAttemptRecord>[])
+                        .add(attempt);
+                  }
+                  final weakestLessonIds = attemptsByLesson.entries.toList()
+                    ..sort((a, b) {
+                      final aRate = a.value.where((item) => item.isCorrect).length / a.value.length;
+                      final bRate = b.value.where((item) => item.isCorrect).length / b.value.length;
+                      final byRate = aRate.compareTo(bRate);
+                      return byRate != 0 ? byRate : b.value.length.compareTo(a.value.length);
+                    });
+                  final weakestLesson = weakestLessonIds.isEmpty
+                      ? null
+                      : lessons.where((lesson) => lesson.id == weakestLessonIds.first.key).firstOrNull;
                   final recommendation = LearnerAdaptationService.subjectResultAdvice(total, percent);
                   return Card(
                     child: Padding(
@@ -569,6 +584,20 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                           LinearProgressIndicator(value: percent / 100),
                           const SizedBox(height: 7),
                           Text(recommendation, style: Theme.of(context).textTheme.bodySmall),
+                          if (weakestLesson != null) ...[
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => LessonContentScreen(lesson: weakestLesson)),
+                                ).then((_) => setState(() => _future = _load())),
+                                icon: const Icon(Icons.menu_book_outlined),
+                                label: const Text('Revoir ma leçon prioritaire'),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
