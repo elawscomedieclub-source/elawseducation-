@@ -119,6 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 _WelcomePanel(
                   levelLabel: '${level.label}${trackLabel}',
+                  childMode: childMode,
                   onRefresh: _refreshProgress,
                 ),
                 const SizedBox(height: 18),
@@ -402,9 +403,10 @@ class _DailyMissionCard extends StatelessWidget {
 
 class _WelcomePanel extends StatelessWidget {
   final String levelLabel;
+  final bool childMode;
   final VoidCallback onRefresh;
 
-  const _WelcomePanel({required this.levelLabel, required this.onRefresh});
+  const _WelcomePanel({required this.levelLabel, required this.childMode, required this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -466,19 +468,21 @@ class _WelcomePanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  const Text('BONJOUR, EXPLORATEUR !',
-                      style: TextStyle(color: Color(0xFF9CEBD6), fontWeight: FontWeight.w800,
+                  Text(childMode ? 'BONJOUR, EXPLORATEUR !' : 'BIENVENUE SUR TON CAMPUS !',
+                      style: const TextStyle(color: Color(0xFF9CEBD6), fontWeight: FontWeight.w800,
                           letterSpacing: 1.3, fontSize: 11)),
                   const SizedBox(height: 5),
-                  const Text(
-                    'Ton savoir n’a pas de limites.',
-                    style: TextStyle(color: Colors.white, fontSize: 22,
+                  Text(
+                    childMode ? 'Ton savoir n’a pas de limites.' : 'Fais grandir ton savoir.',
+                    style: const TextStyle(color: Colors.white, fontSize: 22,
                         height: 1.12, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 5),
-                  const Text(
-                    'Explore, comprends et progresse à ton rythme.',
-                    style: TextStyle(color: Color(0xFFD5F4EB), fontSize: 13, height: 1.4),
+                  Text(
+                    childMode
+                        ? 'Explore, comprends et progresse à ton rythme.'
+                        : 'Approfondis tes connaissances et avance vers tes objectifs.',
+                    style: const TextStyle(color: Color(0xFFD5F4EB), fontSize: 13, height: 1.4),
                   ),
                   const SizedBox(height: 11),
                   Container(
