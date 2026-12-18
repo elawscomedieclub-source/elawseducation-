@@ -670,7 +670,7 @@ class _WelcomePanel extends StatelessWidget {
                           letterSpacing: 1.3, fontSize: 11)),
                   const SizedBox(height: 8),
                   const Text(
-                    'Ton savoir n’a\'pas de limites.',
+                    'Ton savoir n’a pas de limites.',
                     style: TextStyle(color: Colors.white, fontSize: 25,
                         height: 1.13, fontWeight: FontWeight.w900),
                   ),
