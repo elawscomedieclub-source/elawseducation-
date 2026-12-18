@@ -52,7 +52,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _attemptHistoryFuture = ProgressService.loadAttemptHistory();
         _learningBarrierFuture = ProgressService.loadLearningBarrierCounts();
         _lastLessonFuture = ProgressService.loadLastLesson();
-      _studyDaysFuture = ProgressService.loadStudyDayCount();
         _studyDaysFuture = ProgressService.loadStudyDayCount();
         _reviewFuture = ProgressService.loadReviewExerciseIds();
       });
@@ -71,6 +70,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _attemptHistoryFuture = ProgressService.loadAttemptHistory();
       _learningBarrierFuture = ProgressService.loadLearningBarrierCounts();
       _lastLessonFuture = ProgressService.loadLastLesson();
+      _studyDaysFuture = ProgressService.loadStudyDayCount();
       _reviewFuture = ProgressService.loadReviewExerciseIds();
     });
   }
@@ -172,6 +172,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         });
                       }
                     },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FutureBuilder<List<ExerciseAttemptRecord>>(
+                  key: ValueKey('home-weekly-activity-$currentUid'),
+                  future: _attemptHistoryFuture,
+                  builder: (context, activitySnapshot) => _WeeklyLearningCard(
+                    records: activitySnapshot.data ?? const <ExerciseAttemptRecord>[],
+                    childMode: childMode,
+                    isLoading: activitySnapshot.connectionState == ConnectionState.waiting,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -633,6 +643,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
+class _WeeklyLearningCard extends StatelessWidget {
+  final List<ExerciseAttemptRecord> records;
+  final bool childMode;
+  final bool isLoading;
+
+  const _WeeklyLearningCard({
+    required this.records,
+    required this.childMode,
+    required this.isLoading,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final daily = List<int>.filled(7, 0);
+    final correct = List<int>.filled(7, 0);
+    for (final record in records) {
+      final localDate = record.timestamp.toLocal();
+      final day = DateTime(localDate.year, localDate.month, localDate.day);
+      final index = day.difference(monday).inDays;
+      if (index >= 0 && index < 7) {
+        daily[index]++;
+        if (record.isCorrect) correct[index]++;
+      }
+    }
+    final total = daily.fold<int>(0, (sum, value) => sum + value);
+    final successes = correct.fold<int>(0, (sum, value) => sum + value);
+    const labels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: colors.tertiaryContainer,
+                  child: Icon(Icons.insights_rounded, color: colors.onTertiaryContainer),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(childMode ? 'Mes progrès de la semaine' : 'Mon bilan de la semaine',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                Text('$total essais', style: TextStyle(color: colors.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (isLoading) const LinearProgressIndicator() else Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(7, (index) {
+                final height = daily[index] == 0 ? 5.0 : (12.0 + daily[index] * 9).clamp(12.0, 54.0).toDouble();
+                final isToday = index == now.weekday - 1;
+                return Expanded(child: Column(children: [
+                  Text('${daily[index]}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: colors.onSurfaceVariant)),
+                  const SizedBox(height: 5),
+                  Container(height: height, width: 17, decoration: BoxDecoration(
+                    color: daily[index] == 0 ? colors.surfaceContainerHighest : colors.primary,
+                    borderRadius: BorderRadius.circular(8))),
+                  const SizedBox(height: 6),
+                  Text(labels[index], style: TextStyle(fontSize: 11, fontWeight: isToday ? FontWeight.w900 : FontWeight.w500, color: isToday ? colors.primary : colors.onSurfaceVariant)),
+                ]));
+              }),
+            ),
+            const SizedBox(height: 12),
+            Text(isLoading ? 'Je prépare ton bilan…' : total == 0
+              ? (childMode ? 'Ta semaine commence ici. Essaie une petite question pour voir tes progrès apparaître !' : 'Aucune réponse enregistrée cette semaine. Une courte séance suffit pour commencer ton bilan.')
+              : total < 5
+                ? (childMode ? 'Bravo pour tes essais ! Continue doucement : quelques questions de plus rendront ton bilan plus précis.' : 'Tu as commencé. Avec au moins cinq réponses, ton bilan de réussite sera plus représentatif.')
+                : childMode
+                  ? 'Tu as réussi $successes question${successes > 1 ? 's' : ''} cette semaine. Chaque effort t’aide à mieux comprendre !'
+                  : '$successes bonne${successes > 1 ? 's' : ''} réponse${successes > 1 ? 's' : ''} sur $total cette semaine (${(successes * 100 / total).round()} %).',
+              style: const TextStyle(height: 1.4)),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class _DailyMissionCard extends StatelessWidget {
   final bool childMode;
   final int activeDays;
