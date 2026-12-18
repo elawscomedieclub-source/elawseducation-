@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -600,78 +601,180 @@ class _WelcomePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
-          colors: [Color(0xFF006A4E), Color(0xFF003F30)],
+          colors: [Color(0xFF071B2C), Color(0xFF073F3B), Color(0xFF075B50)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
         boxShadow: const [
-          BoxShadow(color: Color(0x1F004D35), blurRadius: 16, offset: Offset(0, 7)),
+          BoxShadow(color: Color(0x2600BFA5), blurRadius: 26, offset: Offset(0, 12)),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.waving_hand_rounded, color: Color(0xFFFFE082)),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('BONJOUR, ÉLÈVE !',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1,
-                      fontSize: 12,
-                    )),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            const Positioned(right: -42, top: -38, child: _QuantumOrb()),
+            Positioned(
+              right: 18,
+              bottom: 16,
+              child: Icon(Icons.auto_awesome_rounded,
+                  size: 22, color: Colors.white.withValues(alpha: .24)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF7CF7D4).withValues(alpha: .13),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: const Color(0xFF7CF7D4).withValues(alpha: .35)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.blur_on_rounded, color: Color(0xFF7CF7D4), size: 15),
+                            SizedBox(width: 6),
+                            Text('CAMPUS QUANTIQUE',
+                                style: TextStyle(color: Color(0xFFB7FFEA), fontSize: 10,
+                                    fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'Actualiser ma progression',
+                        onPressed: onRefresh,
+                        icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 13),
+                  const Text('BONJOUR, EXPLORATEUR !',
+                      style: TextStyle(color: Color(0xFF9CEBD6), fontWeight: FontWeight.w800,
+                          letterSpacing: 1.3, fontSize: 11)),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Ton savoir n’a\'pas de limites.',
+                    style: TextStyle(color: Colors.white, fontSize: 25,
+                        height: 1.13, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'Explore, comprends et progresse à ton rythme.',
+                    style: TextStyle(color: Color(0xFFD5F4EB), fontSize: 13, height: 1.4),
+                  ),
+                  const SizedBox(height: 17),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .10),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withValues(alpha: .18)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.school_rounded, color: Color(0xFFFFD76A), size: 18),
+                        const SizedBox(width: 8),
+                        Flexible(child: Text(levelLabel,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              IconButton(
-                tooltip: 'Actualiser',
-                onPressed: onRefresh,
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Chaque leçon te rapproche de la réussite.',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 23,
-              height: 1.18,
-              fontWeight: FontWeight.w800,
             ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.school_rounded, color: Color(0xFFFFE082), size: 18),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(levelLabel,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      )),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _QuantumOrb extends StatefulWidget {
+  const _QuantumOrb();
+
+  @override
+  State<_QuantumOrb> createState() => _QuantumOrbState();
+}
+
+class _QuantumOrbState extends State<_QuantumOrb> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 18),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Transform.rotate(
+        angle: _controller.value * 2 * math.pi,
+        child: child,
+      ),
+      child: SizedBox(
+        width: 190,
+        height: 190,
+        child: CustomPaint(painter: _QuantumOrbPainter()),
+      ),
+    );
+  }
+}
+
+class _QuantumOrbPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final glow = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0x667CF7D4), Color(0x2272CFFF), Color(0x0072CFFF)],
+      ).createShader(Rect.fromCircle(center: center, radius: 88));
+    canvas.drawCircle(center, 88, glow);
+
+    final orbit = Paint()
+      ..color = const Color(0x887CF7D4)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    for (final angle in [0.0, math.pi / 3, -math.pi / 3]) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(angle);
+      canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 158, height: 62), orbit);
+      canvas.restore();
+    }
+
+    final core = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFFFF), Color(0xFF7CF7D4), Color(0xFF2587B8)],
+      ).createShader(Rect.fromCircle(center: center, radius: 22));
+    canvas.drawCircle(center, 19, core);
+
+    final nodePaint = Paint()..color = const Color(0xFFFFD76A);
+    for (final point in [
+      Offset(center.dx + 78, center.dy),
+      Offset(center.dx - 39, center.dy - 35),
+      Offset(center.dx + 20, center.dy + 45),
+    ]) {
+      canvas.drawCircle(point, 4, nodePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QuantumOrbPainter oldDelegate) => false;
 }
 
 class _MetricCard extends StatelessWidget {
