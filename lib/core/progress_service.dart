@@ -113,9 +113,35 @@ class ProgressService {
     return valid.map((entry) => entry.value).toList();
   }
 
+  /// Enregistre un jour d'apprentissage dès qu'une activité est réellement tentée.
+  /// Les dates sont isolées par compte et les 365 dernières journées sont gardées.
+  static Future<void> recordStudyDay({DateTime? date}) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    final now = date ?? DateTime.now();
+    final day = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final key = localStorageKey('proftogo_study_days', uid);
+    final days = (prefs.getStringList(key) ?? <String>[]).toSet()..add(day);
+    final sorted = days.toList()..sort();
+    if (sorted.length > 365) sorted.removeRange(0, sorted.length - 365);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await prefs.setStringList(key, sorted);
+  }
+
+  static Future<int> loadStudyDayCount() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return 0;
+    final days = prefs.getStringList(localStorageKey('proftogo_study_days', uid)) ?? <String>[];
+    return days.toSet().length;
+  }
+
   static Future<void> recordAttempt({required String exerciseId, required String lessonId, required bool isCorrect}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await recordStudyDay();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     final key = localStorageKey('proftogo_attempt_history', uid);
     final raw = prefs.getStringList(key) ?? <String>[];
@@ -362,6 +388,7 @@ class ProgressService {
     await prefs.remove(localStorageKey('proftogo_attempt_history', uid));
     await prefs.remove(localStorageKey('proftogo_declared_learning_barriers', uid));
     await prefs.remove(localStorageKey('proftogo_last_lesson', uid));
+    await prefs.remove(localStorageKey('proftogo_study_days', uid));
     await ReadingPracticeService.clearCurrentAccount();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.remove('proftogo_answered_exercises');
