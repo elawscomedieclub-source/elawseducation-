@@ -586,16 +586,28 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                           Text(recommendation, style: Theme.of(context).textTheme.bodySmall),
                           if (weakestLesson != null) ...[
                             const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: OutlinedButton.icon(
-                                onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => LessonContentScreen(lesson: weakestLesson)),
-                                ).then((_) => setState(() => _future = _load())),
-                                icon: const Icon(Icons.menu_book_outlined),
-                                label: const Text('Revoir ma leçon prioritaire'),
-                              ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.end,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => LessonContentScreen(lesson: weakestLesson)),
+                                  ).then((_) => setState(() => _future = _load())),
+                                  icon: const Icon(Icons.menu_book_outlined),
+                                  label: const Text('Revoir le cours'),
+                                ),
+                                FilledButton.tonalIcon(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => ExerciseScreen(lesson: weakestLesson)),
+                                  ).then((_) => setState(() => _future = _load())),
+                                  icon: const Icon(Icons.fitness_center_rounded),
+                                  label: const Text('M’entraîner'),
+                                ),
+                              ],
                             ),
                           ],
                         ],
