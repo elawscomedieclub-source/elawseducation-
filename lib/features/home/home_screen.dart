@@ -672,6 +672,7 @@ class _WeeklyLearningCard extends StatelessWidget {
     }
     final total = daily.fold<int>(0, (sum, value) => sum + value);
     final successes = correct.fold<int>(0, (sum, value) => sum + value);
+    final activeDays = daily.where((count) => count > 0).length;
     const labels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
     final colors = Theme.of(context).colorScheme;
     return Card(
@@ -689,7 +690,7 @@ class _WeeklyLearningCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(child: Text(childMode ? 'Mes progrès de la semaine' : 'Mon bilan de la semaine',
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
-                Text('$total essais', style: TextStyle(color: colors.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+                Text('$activeDays/7 jours actifs', style: TextStyle(color: colors.primary, fontWeight: FontWeight.w800, fontSize: 11)),
               ],
             ),
             const SizedBox(height: 16),
@@ -716,7 +717,7 @@ class _WeeklyLearningCard extends StatelessWidget {
                 ? (childMode ? 'Bravo pour tes essais ! Continue doucement : quelques questions de plus rendront ton bilan plus précis.' : 'Tu as commencé. Avec au moins cinq réponses, ton bilan de réussite sera plus représentatif.')
                 : childMode
                   ? 'Tu as réussi $successes question${successes > 1 ? 's' : ''} cette semaine. Chaque effort t’aide à mieux comprendre !'
-                  : '$successes bonne${successes > 1 ? 's' : ''} réponse${successes > 1 ? 's' : ''} sur $total cette semaine (${(successes * 100 / total).round()} %).',
+                  : '$successes bonne${successes > 1 ? 's' : ''} réponse${successes > 1 ? 's' : ''} sur $total cette semaine (${(successes * 100 / total).round()} %). Tu as pratiqué $activeDays jour${activeDays > 1 ? 's' : ''}.',
               style: const TextStyle(height: 1.4)),
           ],
         ),
