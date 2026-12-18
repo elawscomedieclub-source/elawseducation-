@@ -425,7 +425,7 @@ class _WelcomePanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            const Positioned(right: -92, top: -82, child: _QuantumOrb()),
+            const Positioned(right: -68, top: -58, child: _QuantumOrb()),
             Positioned(
               right: 18,
               bottom: 16,
@@ -536,8 +536,8 @@ class _QuantumOrbState extends State<_QuantumOrb> with SingleTickerProviderState
         child: child,
       ),
       child: SizedBox(
-        width: 190,
-        height: 190,
+        width: 150,
+        height: 150,
         child: CustomPaint(painter: _QuantumOrbPainter()),
       ),
     );
