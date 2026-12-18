@@ -141,6 +141,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRefresh: _refreshProgress,
                 ),
                 const SizedBox(height: 12),
+                _DailyMissionCard(
+                  childMode: childMode,
+                  onStart: () {
+                    if (subjects.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SubjectDetailScreen(subject: subjects.first),
+                        ),
+                      ).then((_) {
+                        if (mounted) _refreshProgress();
+                      });
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SupplementalCurriculumScreen(),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
                 FutureBuilder<String?>(
                   key: ValueKey('home-last-lesson-$currentUid'),
                   future: _lastLessonFuture,
@@ -594,6 +617,85 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _DailyMissionCard extends StatelessWidget {
+  final bool childMode;
+  final VoidCallback onStart;
+
+  const _DailyMissionCard({required this.childMode, required this.onStart});
+
+  @override
+  Widget build(BuildContext context) {
+    final weekday = DateTime.now().weekday;
+    const dayNames = [
+      'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'
+    ];
+    final day = dayNames[weekday - 1];
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF173B72), Color(0xFF34266D), Color(0xFF542D78)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x222E2A79), blurRadius: 18, offset: Offset(0, 8)),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.bolt_rounded, color: Color(0xFFFFDF75), size: 22),
+                const SizedBox(width: 7),
+                const Expanded(
+                  child: Text('TA MISSION DU JOUR',
+                      style: TextStyle(color: Color(0xFFFFE9A8),
+                          fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 11)),
+                ),
+                Text(day.toUpperCase(),
+                    style: const TextStyle(color: Colors.white70,
+                        fontWeight: FontWeight.w800, fontSize: 10)),
+              ],
+            ),
+            const SizedBox(height: 9),
+            Text(
+              childMode
+                  ? 'Aujourd’hui, découvrons quelque chose de nouveau !'
+                  : '10 minutes aujourd’hui peuvent faire grandir ton avenir.',
+              style: const TextStyle(color: Colors.white, fontSize: 18,
+                  height: 1.25, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              '1. Comprends une idée  •  2. Essaie  •  3. Retiens ce que tu as appris.',
+              style: TextStyle(color: Color(0xFFE2E1FF), fontSize: 12, height: 1.45),
+            ),
+            const SizedBox(height: 13),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onStart,
+                icon: const Icon(Icons.rocket_launch_rounded),
+                label: const Text('Je commence ma mission'),
+                style: FilledButton.styleFrom(
+                  foregroundColor: const Color(0xFF25245B),
+                  backgroundColor: const Color(0xFFFFE28A),
+                  minimumSize: const Size.fromHeight(47),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
