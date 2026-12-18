@@ -30,6 +30,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late Future<List<ExerciseAttemptRecord>> _attemptHistoryFuture;
   late Future<Map<String, int>> _learningBarrierFuture;
   late Future<String?> _lastLessonFuture;
+  late Future<int> _studyDaysFuture;
   late Future<Set<String>> _reviewFuture;
   late final StreamSubscription<User?> _authSubscription;
 
@@ -40,6 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _attemptHistoryFuture = ProgressService.loadAttemptHistory();
     _learningBarrierFuture = ProgressService.loadLearningBarrierCounts();
     _lastLessonFuture = ProgressService.loadLastLesson();
+    _studyDaysFuture = ProgressService.loadStudyDayCount();
     _reviewFuture = ProgressService.loadReviewExerciseIds();
     // L'écran reste monté dans l'IndexedStack : recharger les données dès
     // qu'un élève se connecte ou se déconnecte sur cet appareil.
@@ -50,6 +52,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _attemptHistoryFuture = ProgressService.loadAttemptHistory();
         _learningBarrierFuture = ProgressService.loadLearningBarrierCounts();
         _lastLessonFuture = ProgressService.loadLastLesson();
+      _studyDaysFuture = ProgressService.loadStudyDayCount();
+        _studyDaysFuture = ProgressService.loadStudyDayCount();
         _reviewFuture = ProgressService.loadReviewExerciseIds();
       });
     });
@@ -141,27 +145,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRefresh: _refreshProgress,
                 ),
                 const SizedBox(height: 12),
-                _DailyMissionCard(
-                  childMode: childMode,
-                  onStart: () {
-                    if (subjects.isNotEmpty) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => SubjectDetailScreen(subject: subjects.first),
-                        ),
-                      ).then((_) {
-                        if (mounted) _refreshProgress();
-                      });
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SupplementalCurriculumScreen(),
-                        ),
-                      );
-                    }
-                  },
+                FutureBuilder<int>(
+                  key: ValueKey('home-study-days-$currentUid'),
+                  future: _studyDaysFuture,
+                  builder: (context, studySnapshot) => _DailyMissionCard(
+                    childMode: childMode,
+                    activeDays: studySnapshot.data ?? 0,
+                    onStart: () {
+                      if (subjects.isNotEmpty) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SubjectDetailScreen(subject: subjects.first),
+                          ),
+                        ).then((_) {
+                          if (mounted) _refreshProgress();
+                        });
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SupplementalCurriculumScreen(),
+                          ),
+                        ).then((_) {
+                          if (mounted) _refreshProgress();
+                        });
+                      }
+                    },
+                  ),
                 ),
                 const SizedBox(height: 12),
                 FutureBuilder<String?>(
@@ -624,9 +635,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 class _DailyMissionCard extends StatelessWidget {
   final bool childMode;
+  final int activeDays;
   final VoidCallback onStart;
 
-  const _DailyMissionCard({required this.childMode, required this.onStart});
+  const _DailyMissionCard({
+    required this.childMode,
+    required this.activeDays,
+    required this.onStart,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -695,6 +711,25 @@ class _DailyMissionCard extends StatelessWidget {
             Text(
               mission.$2,
               style: const TextStyle(color: Color(0xFFE2E1FF), fontSize: 12, height: 1.45),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.calendar_month_rounded,
+                    color: Color(0xFFFFE28A), size: 17),
+                const SizedBox(width: 7),
+                Text(
+                  '$activeDays jour${activeDays > 1 ? 's' : ''} d’apprentissage',
+                  style: const TextStyle(
+                    color: Color(0xFFFFE9A8),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Spacer(),
+                const Text('Chaque petit pas compte !',
+                    style: TextStyle(color: Colors.white70, fontSize: 10)),
+              ],
             ),
             const SizedBox(height: 13),
             SizedBox(
