@@ -332,6 +332,8 @@ class ProgressService {
     required bool isCorrect,
   }) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
+    await recordStudyDay();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return false;
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return false;
     final answeredKey = localStorageKey('proftogo_answered_exercises', uid);
