@@ -630,11 +630,30 @@ class _DailyMissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final weekday = DateTime.now().weekday;
     const dayNames = [
       'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'
     ];
+    const childMissions = [
+      ('Je découvre une idée !', 'Observe un exemple, écoute bien et trouve une chose nouvelle à retenir.'),
+      ('Je deviens professeur !', 'Explique avec tes mots une idée que tu viens de comprendre.'),
+      ('Je relève un défi !', 'Essaie trois questions et prends le temps de comprendre chaque réponse.'),
+      ('Mon erreur devient une force !', 'Reprends une question difficile et découvre pourquoi la correction est juste.'),
+      ('Je relie l’école à la vie !', 'Trouve un exemple de ta leçon dans la maison, la rue ou la nature.'),
+      ('Je m’entraîne avec courage !', 'Refais quelques exercices sans te presser. Chaque essai te fait progresser.'),
+      ('Je célèbre mes progrès !', 'Raconte ce que tu as appris cette semaine et choisis une notion à revoir.'),
+    ];
+    const olderMissions = [
+      ('Découvrir une notion', 'Lis une explication et identifie l’idée essentielle à retenir.'),
+      ('Expliquer pour comprendre', 'Reformule la notion sans regarder le cours, avec tes propres mots.'),
+      ('Tester ses acquis', 'Résous trois questions et vérifie précisément tes raisonnements.'),
+      ('Transformer une erreur en progrès', 'Reprends une réponse incorrecte et comprends l’étape qui t’a manqué.'),
+      ('Appliquer au quotidien', 'Relie une notion étudiée à une situation concrète de la vie courante.'),
+      ('Consolider ses acquis', 'Fais une courte série d’exercices en autonomie, puis vérifie tes réponses.'),
+      ('Faire le bilan', 'Résume trois choses apprises et choisis un point à renforcer la semaine prochaine.'),
+    ];
+    final weekday = DateTime.now().weekday;
     final day = dayNames[weekday - 1];
+    final mission = (childMode ? childMissions : olderMissions)[weekday - 1];
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
@@ -668,16 +687,14 @@ class _DailyMissionCard extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             Text(
-              childMode
-                  ? 'Aujourd’hui, découvrons quelque chose de nouveau !'
-                  : '10 minutes aujourd’hui peuvent faire grandir ton avenir.',
+              mission.$1,
               style: const TextStyle(color: Colors.white, fontSize: 18,
                   height: 1.25, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 7),
-            const Text(
-              '1. Comprends une idée  •  2. Essaie  •  3. Retiens ce que tu as appris.',
-              style: TextStyle(color: Color(0xFFE2E1FF), fontSize: 12, height: 1.45),
+            Text(
+              mission.$2,
+              style: const TextStyle(color: Color(0xFFE2E1FF), fontSize: 12, height: 1.45),
             ),
             const SizedBox(height: 13),
             SizedBox(
