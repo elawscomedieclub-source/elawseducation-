@@ -77,10 +77,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final childMode = level.index <= SchoolLevel.cm2.index;
     final track = ref.watch(schoolTrackProvider);
     final series = ref.watch(schoolSeriesProvider);
-    final subjects = [
-      ...demoSubjects.where((subject) => subjectMatchesPath(subject, level, track, series)),
-      ...annualCoreSubjects.where((subject) => subjectMatchesPath(subject, level, track, series)),
-    ];
+    final subjectsById = <String, Subject>{
+      for (final subject in demoSubjects.where((item) => subjectMatchesPath(item, level, track, series)))
+        subject.id: subject,
+      for (final subject in annualCoreSubjects.where((item) => subjectMatchesPath(item, level, track, series)))
+        subject.id: subject,
+    };
+    final subjects = subjectsById.values.toList();
     final chapterIds = [...demoChapters, ...annualCoreChapters]
         .where((chapter) => subjects.any((subject) => subject.id == chapter.subjectId))
         .map((chapter) => chapter.id).toSet();
@@ -494,14 +497,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         .where((chapter) => chapter.subjectId == subject.id)
                         .map((chapter) => chapter.id)
                         .toSet();
-                    final subjectLessons = [...demoLessons, ...annualCoreLessons]
-                        .where((lesson) => subjectChapterIds.contains(lesson.chapterId))
-                        .toList();
-                    final subjectLessonIds =
-                        subjectLessons.map((lesson) => lesson.id).toSet();
-                    final subjectExercises = [...demoExercises, ...annualCoreExercises]
-                        .where((exercise) => subjectLessonIds.contains(exercise.lessonId))
-                        .toList();
+                    final subjectLessonsById = {
+                      for (final lesson in [...demoLessons, ...annualCoreLessons]
+                          .where((item) => subjectChapterIds.contains(item.chapterId)))
+                        lesson.id: lesson,
+                    };
+                    final subjectLessons = subjectLessonsById.values.toList();
+                    final subjectLessonIds = subjectLessonsById.keys.toSet();
+                    final subjectExercisesById = {
+                      for (final exercise in [...demoExercises, ...annualCoreExercises]
+                          .where((item) => subjectLessonIds.contains(item.lessonId)))
+                        exercise.id: exercise,
+                    };
+                    final subjectExercises = subjectExercisesById.values.toList();
                     final done = progress == null
                         ? 0
                         : subjectExercises
