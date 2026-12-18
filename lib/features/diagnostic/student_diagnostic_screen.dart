@@ -557,7 +557,11 @@ class _StudentDiagnosticScreenState extends ConsumerState<StudentDiagnosticScree
                     attemptsByLesson.putIfAbsent(attempt.lessonId, () => <ExerciseAttemptRecord>[])
                         .add(attempt);
                   }
-                  final weakestLessonIds = attemptsByLesson.entries.toList()
+                  // Une seule réponse ne suffit pas pour désigner une leçon
+                  // prioritaire : on attend au moins deux tentatives observées.
+                  final weakestLessonIds = attemptsByLesson.entries
+                      .where((entry) => entry.value.length >= 2)
+                      .toList()
                     ..sort((a, b) {
                       final aRate = a.value.where((item) => item.isCorrect).length / a.value.length;
                       final bRate = b.value.where((item) => item.isCorrect).length / b.value.length;
