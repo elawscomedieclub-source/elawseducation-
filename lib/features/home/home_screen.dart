@@ -411,7 +411,7 @@ class _WelcomePanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
           colors: [Color(0xFF071B2C), Color(0xFF073F3B), Color(0xFF075B50)],
           begin: Alignment.topLeft,
@@ -422,10 +422,10 @@ class _WelcomePanel extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            const Positioned(right: -42, top: -38, child: _QuantumOrb()),
+            const Positioned(right: -92, top: -82, child: _QuantumOrb()),
             Positioned(
               right: 18,
               bottom: 16,
@@ -433,7 +433,7 @@ class _WelcomePanel extends StatelessWidget {
                   size: 22, color: Colors.white.withValues(alpha: .24)),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 13, 16, 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -465,24 +465,24 @@ class _WelcomePanel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 5),
                   const Text('BONJOUR, EXPLORATEUR !',
                       style: TextStyle(color: Color(0xFF9CEBD6), fontWeight: FontWeight.w800,
                           letterSpacing: 1.3, fontSize: 11)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 5),
                   const Text(
                     'Ton savoir n’a pas de limites.',
-                    style: TextStyle(color: Colors.white, fontSize: 25,
-                        height: 1.13, fontWeight: FontWeight.w900),
+                    style: TextStyle(color: Colors.white, fontSize: 22,
+                        height: 1.12, fontWeight: FontWeight.w900),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 5),
                   const Text(
                     'Explore, comprends et progresse à ton rythme.',
                     style: TextStyle(color: Color(0xFFD5F4EB), fontSize: 13, height: 1.4),
                   ),
-                  const SizedBox(height: 17),
+                  const SizedBox(height: 11),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: .10),
                       borderRadius: BorderRadius.circular(14),
