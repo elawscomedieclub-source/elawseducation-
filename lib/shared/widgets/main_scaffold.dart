@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../features/home/home_screen.dart';
@@ -162,29 +161,7 @@ class _MainScaffoldState extends State<MainScaffold> {
         ),
       ),
       body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: isDark ? AppColors.outlineVariantDark : AppColors.outlineVariant, width: 1))),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
-          elevation: 0,
-          selectedItemColor: isDark ? AppColors.primaryDark : AppColors.primary,
-          unselectedItemColor: isDark ? AppColors.onSurfaceVariantDark : const Color(0xFF7B8982),
-          selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
-          unselectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
-          selectedFontSize: 12,
-          unselectedFontSize: 11,
-          items: [
-            BottomNavigationBarItem(icon: Icon(PhosphorIconsRegular.house), activeIcon: Icon(PhosphorIconsFill.house), label: 'Accueil'),
-            BottomNavigationBarItem(icon: Icon(PhosphorIconsRegular.bookOpen), activeIcon: Icon(PhosphorIconsFill.bookOpen), label: 'Matières'),
-            BottomNavigationBarItem(icon: Icon(PhosphorIconsRegular.microphone), activeIcon: Icon(PhosphorIconsFill.microphone), label: 'Vocal'),
-            BottomNavigationBarItem(icon: Icon(PhosphorIconsRegular.chartLineUp), activeIcon: Icon(PhosphorIconsFill.chartLineUp), label: 'Progrès'),
-            BottomNavigationBarItem(icon: Icon(PhosphorIconsRegular.user), activeIcon: Icon(PhosphorIconsFill.user), label: 'Profil'),
-          ],
-        ),
-      ),
+
     );
   }
 
