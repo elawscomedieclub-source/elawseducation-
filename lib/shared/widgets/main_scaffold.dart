@@ -10,7 +10,6 @@ import '../../features/profile/profile_screen.dart';
 import '../../features/diagnostic/student_diagnostic_screen.dart';
 import '../../features/reading/reading_coach_screen.dart';
 import '../../features/reading/reading_basics_screen.dart';
-import '../../core/theme/app_colors.dart';
 import 'menu_button.dart';
 
 class MainScaffold extends StatefulWidget {
@@ -30,7 +29,6 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: profTogoScaffoldKey,
       drawer: Drawer(
@@ -73,6 +71,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                   const Text('APPRENDRE • PROGRESSER • RÉUSSIR', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5)),
                 ]),
               ),
+              _menuSection('DÉCOUVRIR'),
               _menuItem(Icons.home_outlined, 'Accueil', 0),
               _menuItem(Icons.menu_book_outlined, 'Matières et cours', 1),
               ListTile(
@@ -86,6 +85,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                   ));
                 },
               ),
+              _menuSection('S’ENTRAÎNER ET APPRENDRE'),
               _menuItem(Icons.mic_none, 'Professeur vocal', 2),
               ListTile(
                 leading: const Icon(Icons.spellcheck_rounded),
@@ -109,6 +109,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                   ));
                 },
               ),
+              _menuSection('SUIVRE MES PROGRÈS'),
               _menuItem(Icons.insights_outlined, 'Ma progression', 3),
               ListTile(
                 leading: const Icon(Icons.psychology_alt_rounded),
@@ -121,6 +122,7 @@ class _MainScaffoldState extends State<MainScaffold> {
                   ));
                 },
               ),
+              _menuSection('MON ESPACE'),
               _menuItem(Icons.person_outline, 'Mon profil', 4),
               const Divider(),
               ListTile(
@@ -155,7 +157,14 @@ class _MainScaffoldState extends State<MainScaffold> {
               ),
               const Divider(),
               const ListTile(leading: Icon(Icons.info_outline), title: Text('À propos de PROFTOGO'), subtitle: Text('Application éducative pour le Togo')),
-                            const Padding(padding: EdgeInsets.all(12), child: Text('APPRENDRE • COMPRENDRE • RÉUSSIR', style: TextStyle(color: Colors.grey, fontSize: 12))),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 18),
+                child: Text(
+                  'APPRENDRE • COMPRENDRE • RÉUSSIR',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .4),
+                ),
+              ),
             ],
           ),
         ),
@@ -164,6 +173,19 @@ class _MainScaffoldState extends State<MainScaffold> {
 
     );
   }
+
+  Widget _menuSection(String label) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 18, 16, 6),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Color(0xFF006A4E),
+        fontSize: 10,
+        fontWeight: FontWeight.w900,
+        letterSpacing: 1.1,
+      ),
+    ),
+  );
 
   Widget _menuItem(IconData icon, String label, int index) => ListTile(
     leading: Icon(icon),
