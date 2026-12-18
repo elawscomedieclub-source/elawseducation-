@@ -88,21 +88,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         subject.id: subject,
     };
     final subjects = subjectsById.values.toList();
-    final chapterIds = [...demoChapters, ...annualCoreChapters]
-        .where((chapter) => subjects.any((subject) => subject.id == chapter.subjectId))
-        .map((chapter) => chapter.id).toSet();
-    final lessonIds = [...demoLessons, ...annualCoreLessons]
-        .where((lesson) => chapterIds.contains(lesson.chapterId))
-        .map((lesson) => lesson.id).toSet();
-    final exerciseIds = {
-      ...[...demoExercises, ...annualCoreExercises]
-          .where((exercise) => lessonIds.contains(exercise.lessonId))
-          .map((exercise) => exercise.id),
-      ...supplementalLessons
-          .where((lesson) => lesson.level == level)
-          .expand((lesson) => lesson.questions)
-          .map((question) => question.id),
-    };
     final trackLabel = level.index >= SchoolLevel.seconde.index
         ? ' • ${track.label} • Série $series'
         : '';
@@ -126,14 +111,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         key: ValueKey('home-progress-$currentUid'),
         future: _progressFuture,
         builder: (context, snapshot) {
-          final progress = snapshot.data;
-          final validated = progress == null
-              ? 0
-              : exerciseIds.where(progress.correctExerciseIds.contains).length;
-          final percent = exerciseIds.isEmpty
-              ? 0
-              : (validated / exerciseIds.length * 100).round();
-
           return RefreshIndicator(
             onRefresh: () async => _refreshProgress(),
             child: ListView(
@@ -141,229 +118,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
                 _WelcomePanel(
-                  levelLabel: '${level.label}$trackLabel',
+                  levelLabel: '${level.label}${trackLabel}',
                   onRefresh: _refreshProgress,
                 ),
-                const SizedBox(height: 12),
-                FutureBuilder<int>(
-                  key: ValueKey('home-study-days-$currentUid'),
-                  future: _studyDaysFuture,
-                  builder: (context, studySnapshot) => _DailyMissionCard(
-                    childMode: childMode,
-                    activeDays: studySnapshot.data ?? 0,
-                    onStart: () {
-                      if (subjects.isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SubjectDetailScreen(subject: subjects.first),
-                          ),
-                        ).then((_) {
-                          if (mounted) _refreshProgress();
-                        });
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SupplementalCurriculumScreen(),
-                          ),
-                        ).then((_) {
-                          if (mounted) _refreshProgress();
-                        });
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<List<ExerciseAttemptRecord>>(
-                  key: ValueKey('home-weekly-activity-$currentUid'),
-                  future: _attemptHistoryFuture,
-                  builder: (context, activitySnapshot) => _WeeklyLearningCard(
-                    records: activitySnapshot.data ?? const <ExerciseAttemptRecord>[],
-                    childMode: childMode,
-                    isLoading: activitySnapshot.connectionState == ConnectionState.waiting,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<String?>(
-                  key: ValueKey('home-last-lesson-$currentUid'),
-                  future: _lastLessonFuture,
-                  builder: (context, lastSnapshot) {
-                    final lastId = lastSnapshot.data;
-                    if (lastId == null) return const SizedBox.shrink();
-                    final matchingLessons = [...demoLessons, ...annualCoreLessons].where((item) => item.id == lastId);
-                    if (matchingLessons.isEmpty) return const SizedBox.shrink();
-                    final lastLesson = matchingLessons.first;
-                    final matchingChapters = [...demoChapters, ...annualCoreChapters].where((item) => item.id == lastLesson.chapterId);
-                    if (matchingChapters.isEmpty) return const SizedBox.shrink();
-                    final lastChapter = matchingChapters.first;
-                    final matchingSubjects = [...demoSubjects, ...annualCoreSubjects].where((item) => item.id == lastChapter.subjectId);
-                    if (matchingSubjects.isEmpty ||
-                        !subjectMatchesPath(matchingSubjects.first, level, track, series)) {
-                      return const SizedBox.shrink();
-                    }
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.history_rounded)),
-                        title: const Text('Reprendre ma dernière leçon',
-                            style: TextStyle(fontWeight: FontWeight.w800)),
-                        subtitle: Text(lastLesson.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        trailing: const Icon(Icons.play_arrow_rounded),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => LessonContentScreen(lesson: lastLesson),
-                          ),
-                        ).then((_) {
-                          if (mounted) _refreshProgress();
-                        }),
-                      ),
-                    );
-                  },
-                ),
-                FutureBuilder<Set<String>>(
-                  key: ValueKey('home-review-$currentUid'),
-                  future: _reviewFuture,
-                  builder: (context, reviewSnapshot) {
-                    final pending = reviewSnapshot.data ?? <String>{};
-                    final reviewExercises = [...demoExercises, ...annualCoreExercises]
-                        .where((exercise) =>
-                            pending.contains(exercise.id) &&
-                            exerciseIds.contains(exercise.id))
-                        .toList();
-                    final nextExercise =
-                        reviewExercises.isEmpty ? null : reviewExercises.first;
-                    final matchingLessons = nextExercise == null
-                        ? <Lesson>[]
-                        : [...demoLessons, ...annualCoreLessons]
-                            .where((lesson) => lesson.id == nextExercise.lessonId)
-                            .toList();
-                    // Les erreurs des cours bonus utilisent la même liste de
-                    // révision que les exercices du programme principal.
-                    final reviewSupplementalLessons = supplementalLessons
-                        .where((lesson) =>
-                            lesson.level == level &&
-                            lesson.questions.any((question) => pending.contains(question.id)))
-                        .toList();
-                    final nextSupplementalLesson = reviewSupplementalLessons.isEmpty
-                        ? null
-                        : reviewSupplementalLessons.first;
-                    final supplementalReviewCount = reviewSupplementalLessons
-                        .fold<int>(0, (count, lesson) => count +
-                            lesson.questions.where((question) => pending.contains(question.id)).length);
-                    final reviewCount = reviewExercises.length + supplementalReviewCount;
-                    final canReview =
-                        (nextExercise != null && matchingLessons.isNotEmpty) ||
-                        nextSupplementalLesson != null;
-                    final hasStarted = progress != null &&
-                        progress.answeredExerciseIds.any(exerciseIds.contains);
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                CircleAvatar(
-                                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-                                  child: Icon(Icons.support_agent_rounded,
-                                      color: Theme.of(context).colorScheme.onSecondaryContainer),
-                                ),
-                                const SizedBox(width: 10),
-                                const Expanded(
-                                  child: Text('Mon accompagnement',
-                                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                                ),
-                                if (canReview)
-                                  Chip(label: Text('$reviewCount à revoir')),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              reviewSnapshot.connectionState == ConnectionState.waiting
-                                  ? 'Je prépare ta prochaine étape…'
-                                  : reviewSnapshot.hasError
-                                      ? 'Ta liste de révision est momentanément indisponible. Tu peux continuer tes cours.'
-                                      : canReview
-                                          ? (childMode
-                                              ? 'Ce n’est pas grave de se tromper. Reprenons une question tranquillement, avec son explication.'
-                                              : 'Une question mérite encore un peu de pratique. Revois-la, comprends la correction, puis réessaie.')
-                                          : hasStarted
-                                              ? 'Bravo pour tes efforts. Aucune erreur à reprendre pour le moment. Continue avec une petite leçon et avance à ton rythme.'
-                                              : (childMode
-                                                  ? 'Nous allons avancer doucement, étape par étape. Commence par une petite leçon et essaie les questions.'
-                                                  : 'Commençons par une leçon et quelques exercices. Tes réponses nous aideront à repérer ce qu’il faudra retravailler.'),
-                              style: const TextStyle(height: 1.4),
-                            ),
-                            if (canReview) ...[
-                              const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                child: FilledButton.icon(
-                                  onPressed: () {
-                                    final Widget reviewScreen =
-                                        nextExercise != null && matchingLessons.isNotEmpty
-                                            ? ExerciseScreen(
-                                                lesson: matchingLessons.first,
-                                                reviewExerciseId: nextExercise.id,
-                                              )
-                                            : SupplementalCurriculumScreen(
-                                                initialLessonId: nextSupplementalLesson!.id,
-                                              );
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (_) => reviewScreen),
-                                    ).then((_) {
-                                      if (mounted) _refreshProgress();
-                                    });
-                                  },
-                                  icon: const Icon(Icons.replay_rounded),
-                                  label: const Text('Retravailler une question'),
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: const Size.fromHeight(48),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 18),
                 Card(
-                  clipBehavior: Clip.antiAlias,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                              child: Icon(Icons.rocket_launch_rounded,
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer),
-                            ),
-                            const SizedBox(width: 10),
+                            Icon(Icons.lightbulb_outline_rounded,
+                                color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(width: 9),
                             const Expanded(
-                              child: Text('Ton prochain petit pas',
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              child: Text(
+                                'Ton espace pour apprendre',
+                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                              ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         Text(
                           childMode
-                              ? 'Découvre une matière, écoute une explication et réponds à quelques questions. Tu peux avancer à ton rythme.'
-                              : 'Commence simplement : une leçon, un exemple compris, puis quelques exercices. Chaque petite séance compte.',
-                          style: const TextStyle(height: 1.4),
+                              ? 'Choisis une matière, découvre une leçon et avance à ton rythme. Chaque jour, tu peux apprendre quelque chose de nouveau.'
+                              : 'Choisis une matière, comprends une leçon, puis entraîne-toi. Avance étape par étape vers la réussite.',
+                          style: const TextStyle(height: 1.45),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
+                        Text(
+                          '${snapshot.data?.answeredExerciseIds.length ?? 0} exercice(s) déjà essayé(s)',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 14),
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
@@ -383,256 +173,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   MaterialPageRoute(
                                     builder: (_) => const SupplementalCurriculumScreen(),
                                   ),
-                                );
+                                ).then((_) {
+                                  if (mounted) _refreshProgress();
+                                });
                               }
                             },
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            label: const Text('Commencer à apprendre'),
+                            icon: const Icon(Icons.menu_book_rounded),
+                            label: const Text('Commencer mes cours'),
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
-                              textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                              minimumSize: const Size.fromHeight(50),
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 18),
-                if (!childMode) Row(
-                  children: [
-                    Expanded(
-                      child: _MetricCard(
-                        icon: Icons.stars_rounded,
-                        value: progress == null ? '—' : '${progress.xp}',
-                        label: 'Points XP',
-                        tint: const Color(0xFFFFF4CC),
-                        iconColor: const Color(0xFF946500),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _MetricCard(
-                        icon: Icons.check_circle_rounded,
-                        value: '$validated',
-                        label: 'Exercices réussis',
-                        tint: const Color(0xFFE5F4EC),
-                        iconColor: const Color(0xFF087443),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _MetricCard(
-                        icon: Icons.menu_book_rounded,
-                        value: '${subjects.length}',
-                        label: 'Matières',
-                        tint: const Color(0xFFEAF1FF),
-                        iconColor: const Color(0xFF3159A5),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                if (!childMode) Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text('Mon objectif de progression',
-                                  style: TextStyle(fontWeight: FontWeight.w800)),
-                            ),
-                            Text('$percent %',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w800,
-                                )),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: LinearProgressIndicator(
-                            value: snapshot.connectionState == ConnectionState.waiting
-                                ? null
-                                : (exerciseIds.isEmpty ? 0 : validated / exerciseIds.length),
-                            minHeight: 10,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          snapshot.connectionState == ConnectionState.waiting
-                              ? 'Chargement de tes résultats…'
-                              : snapshot.hasError
-                                  ? 'Ta progression est momentanément indisponible. Tu peux continuer à apprendre.'
-                                  : exerciseIds.isEmpty
-                                      ? 'Les exercices de cette classe seront bientôt enrichis.'
-                                      : '$validated exercice(s) réussi(s) sur ${exerciseIds.length}. Continue régulièrement !',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (childMode) Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.face_rounded, size: 42),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Bienvenue ! Choisis une matière. Tu peux écouter les questions dans les exercices.',
-                            style: TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onPrimaryContainer),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Text(childMode ? 'Choisis ta matière' : 'Tes matières',
-                          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-                    ),
-                    Text('${subjects.length} disponibles',
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  childMode ? 'Touche une grande carte pour commencer.' : 'Choisis une matière pour ouvrir ses chapitres, ses leçons et ses exercices.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                if (subjects.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          Icon(Icons.auto_stories_rounded,
-                              size: 42, color: Theme.of(context).colorScheme.primary),
-                          const SizedBox(height: 10),
-                          Text('Programme en préparation',
-                              style: Theme.of(context).textTheme.titleMedium),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Les ressources de ${level.label} seront ajoutées et vérifiées progressivement.',
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  ...subjects.map((subject) {
-                    final subjectChapterIds = [...demoChapters, ...annualCoreChapters]
-                        .where((chapter) => chapter.subjectId == subject.id)
-                        .map((chapter) => chapter.id)
-                        .toSet();
-                    final subjectLessonsById = {
-                      for (final lesson in [...demoLessons, ...annualCoreLessons]
-                          .where((item) => subjectChapterIds.contains(item.chapterId)))
-                        lesson.id: lesson,
-                    };
-                    final subjectLessons = subjectLessonsById.values.toList();
-                    final subjectLessonIds = subjectLessonsById.keys.toSet();
-                    final subjectExercisesById = {
-                      for (final exercise in [...demoExercises, ...annualCoreExercises]
-                          .where((item) => subjectLessonIds.contains(item.lessonId)))
-                        exercise.id: exercise,
-                    };
-                    final subjectExercises = subjectExercisesById.values.toList();
-                    final done = progress == null
-                        ? 0
-                        : subjectExercises
-                            .where((exercise) => progress.correctExerciseIds.contains(exercise.id))
-                            .length;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _SubjectCard(
-                        subject: subject,
-                        chapterCount: subjectChapterIds.length,
-                        lessonCount: subjectLessons.length,
-                        exerciseCount: subjectExercises.length,
-                        completedCount: done,
-                        childMode: childMode,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SubjectDetailScreen(subject: subject),
-                          ),
-                        ).then((_) {
-                          if (mounted) _refreshProgress();
-                        }),
-                      ),
-                    );
-                  }),
-                const SizedBox(height: 12),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: childMode ? 12 : 6),
-                    leading: CircleAvatar(radius: childMode ? 27 : 22, child: const Icon(Icons.auto_stories_rounded)),
-                    title: Text(childMode ? 'Mes leçons bonus' : 'Cours bonus et révisions', style: TextStyle(fontWeight: FontWeight.w800, fontSize: childMode ? 19 : 16)),
-                    subtitle: Text(childMode ? 'Petites leçons, écoute et exercices faciles.' : 'Leçons et exercices supplémentaires pour ta classe.'),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 17),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupplementalCurriculumScreen())),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<List<ExerciseAttemptRecord>>(
-                  future: _attemptHistoryFuture,
-                  builder: (context, historySnapshot) {
-                    final titles = <String, String>{
-                      for (final lesson in [...demoLessons, ...annualCoreLessons])
-                        lesson.id: lesson.title,
-                      for (final lesson in supplementalLessons)
-                        lesson.id: lesson.title,
-                    };
-                    return FutureBuilder<Map<String, int>>(
-                      future: _learningBarrierFuture,
-                      builder: (context, barrierSnapshot) {
-                        final advice = LearnerAdaptationService.buildAdvice(
-                          historySnapshot.data ?? const <ExerciseAttemptRecord>[],
-                          lessonTitles: titles,
-                          learningBarrierCounts:
-                              barrierSnapshot.data ?? const <String, int>{},
-                        );
-                        final colors = Theme.of(context).colorScheme;
-                        return Card(
-                          color: colors.primaryContainer,
-                          child: ListTile(
-                            leading: Icon(Icons.lightbulb_outline_rounded,
-                                color: colors.onPrimaryContainer),
-                            title: Text(advice.title,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: colors.onPrimaryContainer,
-                                )),
-                            subtitle: Text(
-                              advice.message,
-                              style: TextStyle(
-                                color: colors.onPrimaryContainer,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
                 ),
               ],
             ),
