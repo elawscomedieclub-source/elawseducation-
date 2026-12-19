@@ -21,7 +21,10 @@ class SubjectDetailScreen extends StatelessWidget {
     final chapters = chaptersById.values
         .where((chapter) => chapter.subjectId == subject.id)
         .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+      ..sort((a, b) {
+        final byTerm = a.term.compareTo(b.term);
+        return byTerm != 0 ? byTerm : a.order.compareTo(b.order);
+      });
     final chapterIds = chapters.map((chapter) => chapter.id).toSet();
 
     final lessonsById = <String, Lesson>{
@@ -126,7 +129,7 @@ class SubjectDetailScreen extends StatelessWidget {
                 child: Text('Les chapitres de cette matière seront ajoutés progressivement.'),
               ),
             ),
-          ...chapters.asMap().entries.map((entry) {
+          ...chapters.asMap().entries.expand((entry) {
             final index = entry.key;
             final chapter = entry.value;
             final chapterLessons = lessons
@@ -137,7 +140,24 @@ class SubjectDetailScreen extends StatelessWidget {
             final chapterExerciseCount = exercises
                 .where((exercise) => chapterLessonIds.contains(exercise.lessonId))
                 .length;
-            return Padding(
+            return <Widget>[
+              if (index == 0 || chapters[index - 1].term != chapter.term)
+                Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 14, bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_view_week_rounded, size: 19),
+                      const SizedBox(width: 8),
+                      Text(
+                        'TRIMESTRE ${chapter.term}',
+                        style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                ),
+              Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
                 clipBehavior: Clip.antiAlias,
@@ -184,7 +204,8 @@ class SubjectDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            );
+            ),
+            ];
           }),
         ],
       ),
