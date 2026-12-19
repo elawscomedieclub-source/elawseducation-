@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/school_level_provider.dart';
+import '../../data/models/models.dart';
 import '../../shared/widgets/menu_button.dart';
 import '../subjects/subjects_screen.dart';
 
