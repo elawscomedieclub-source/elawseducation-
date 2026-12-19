@@ -581,6 +581,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                       DropdownMenuItem(value: 'dynamique', child: Text('Dynamique et encourageant')),
                       DropdownMenuItem(value: 'grave', child: Text('Voix plus grave')),
                       DropdownMenuItem(value: 'aigu', child: Text('Voix plus claire et aiguë')),
+                      DropdownMenuItem(value: 'personnalise', child: Text('Réglage personnalisé')),
                     ],
                     onChanged: (_speaking || _listening) ? null : (value) {
                       if (value == null) return;
