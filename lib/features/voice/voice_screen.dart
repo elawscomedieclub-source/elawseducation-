@@ -35,6 +35,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   bool _speechAvailable = false;
   bool _searched = false;
   double _speechRate = 0.72;
+  double _speechPitch = 1.0;
+  String _teacherStyle = 'naturel';
   List<Map<String, dynamic>> _availableVoices = [];
   String? _selectedVoiceKey;
   List<Lesson> _matches = [];
@@ -123,6 +125,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       final prefs = await SharedPreferences.getInstance();
       final savedLanguage = prefs.getString('proftogo_voice_language');
       final savedRate = prefs.getDouble('proftogo_voice_rate');
+      final savedPitch = prefs.getDouble('proftogo_voice_pitch');
+      final savedStyle = prefs.getString('proftogo_teacher_style');
       final savedVoiceKey = prefs.getString('proftogo_voice_key');
       final raw = await _tts.getVoices;
       if (raw is! List) return;
@@ -147,6 +151,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       setState(() {
         _language = savedLanguage ?? _language;
         _speechRate = (savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble();
+        _speechPitch = (savedPitch ?? _speechPitch).clamp(0.75, 1.30).toDouble();
+        _teacherStyle = savedStyle ?? _teacherStyle;
         _availableVoices = voices;
         final matching = _voicesForLanguage;
         _selectedVoiceKey = matching.any((voice) => _voiceKey(voice) == savedVoiceKey)
@@ -162,6 +168,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('proftogo_voice_language', _language);
     await prefs.setDouble('proftogo_voice_rate', _speechRate);
+    await prefs.setDouble('proftogo_voice_pitch', _speechPitch);
+    await prefs.setString('proftogo_teacher_style', _teacherStyle);
     if (_selectedVoiceKey != null) {
       await prefs.setString('proftogo_voice_key', _selectedVoiceKey!);
     }
@@ -199,7 +207,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       await _tts.setLanguage(_language);
       await _applySelectedVoice();
       await _tts.setSpeechRate(_speechRate);
-      await _tts.setPitch(1.0);
+      await _tts.setPitch(_speechPitch);
       await _tts.setVolume(1.0);
       await _speakNarration('Bonjour ! Je suis ton professeur. Prenons le temps de comprendre cette leçon, étape par étape.');
     } catch (_) {
@@ -404,7 +412,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       await _applySelectedVoice();
       await _tts.setSpeechRate(_speechRate);
       await _tts.setVolume(1.0);
-      await _tts.setPitch(1.0);
+      await _tts.setPitch(_speechPitch);
       await _speakNarration(text);
     } catch (_) {
       if (!mounted) return;
@@ -549,6 +557,66 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                   ),
                   const Text(
                     'Choisis un débit plus rapide ou plus posé. Une voix de meilleure qualité, si elle est installée, rendra aussi la lecture plus naturelle.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Personnalité du professeur', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: _teacherStyle,
+                    decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Style de voix'),
+                    items: const [
+                      DropdownMenuItem(value: 'naturel', child: Text('Naturel et équilibré')),
+                      DropdownMenuItem(value: 'calme', child: Text('Calme et patient')),
+                      DropdownMenuItem(value: 'dynamique', child: Text('Dynamique et encourageant')),
+                      DropdownMenuItem(value: 'grave', child: Text('Voix plus grave')),
+                      DropdownMenuItem(value: 'aigu', child: Text('Voix plus claire et aiguë')),
+                    ],
+                    onChanged: (_speaking || _listening) ? null : (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _teacherStyle = value;
+                        switch (value) {
+                          case 'calme': _speechRate = 0.60; _speechPitch = 0.92; break;
+                          case 'dynamique': _speechRate = 0.88; _speechPitch = 1.08; break;
+                          case 'grave': _speechPitch = 0.82; break;
+                          case 'aigu': _speechPitch = 1.18; break;
+                          default: _speechRate = 0.72; _speechPitch = 1.0;
+                        }
+                      });
+                      _saveVoiceSettings();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    const Icon(Icons.graphic_eq),
+                    const SizedBox(width: 8),
+                    const Expanded(child: Text('Hauteur / tonalité')),
+                    Text(_speechPitch.toStringAsFixed(2)),
+                  ]),
+                  Slider(
+                    value: _speechPitch,
+                    min: 0.75,
+                    max: 1.30,
+                    divisions: 11,
+                    label: _speechPitch.toStringAsFixed(2),
+                    onChanged: (_speaking || _listening) ? null : (value) {
+                      setState(() { _speechPitch = value; _teacherStyle = 'personnalise'; });
+                      _saveVoiceSettings();
+                    },
+                  ),
+                  const Text(
+                    'La liste des voix homme/femme dépend des voix réellement installées sur le téléphone. Choisis une voix dans « Voix du professeur », puis écoute l’exemple avant de commencer.',
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
