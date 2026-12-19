@@ -298,6 +298,37 @@ class _StudentProgressSummaryState extends State<StudentProgressSummary> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12),
                 ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        progress.correctExerciseIds.isEmpty
+                            ? Icons.rocket_launch_outlined
+                            : Icons.emoji_events_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          progress.correctExerciseIds.isEmpty
+                              ? 'Ton aventure commence ici : réalise un premier exercice pour faire grandir tes connaissances.'
+                              : progress.correctExerciseIds.length < 10
+                                  ? 'Bravo pour tes premiers exercices validés ! Continue régulièrement : chaque effort compte.'
+                                  : 'Belle progression ! Tu as déjà validé plusieurs exercices. Continue à apprendre et à relever de nouveaux défis.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Align(
                   alignment: Alignment.center,
