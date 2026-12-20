@@ -90,7 +90,10 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         }
       }
       final savedRate = prefs.getDouble('proftogo_voice_rate');
+      final savedPitch = prefs.getDouble('proftogo_voice_pitch');
       await _tts.setSpeechRate((savedRate ?? 0.70).clamp(0.50, 1.0).toDouble());
+      await _tts.setPitch((savedPitch ?? 1.0).clamp(0.75, 1.30).toDouble());
+      await _tts.setVolume(1.0);
       if (mounted) setState(() => _speaking = true);
       await _tts.speak('Question ${_currentIndex + 1}. ${exercise.question}. $choices.$explanation');
     } catch (_) {
