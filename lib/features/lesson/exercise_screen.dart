@@ -46,7 +46,10 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     _loadProgress();
     _authSubscription = FirebaseAuth.instance.authStateChanges().listen((_) {
       if (!mounted) return;
+      // Stop any narration from the previous learner before switching context.
+      unawaited(_tts.stop());
       setState(() {
+        _speaking = false;
         _selectedAnswers.clear();
         _answeredIds.clear();
         _correctIds.clear();
