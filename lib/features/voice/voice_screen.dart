@@ -174,7 +174,15 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       _language = savedLanguage ?? _language;
       _speechRate = (savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble();
       _speechPitch = (savedPitch ?? _speechPitch).clamp(0.75, 1.30).toDouble();
-      _teacherStyle = savedStyle ?? _teacherStyle;
+      // Ignore obsolete or unknown saved values so the style dropdown always
+      // restores to one of its currently supported choices.
+      const supportedTeacherStyles = {
+        'naturel', 'calme', 'dynamique', 'conteur', 'methode',
+        'bienveillant', 'grave', 'aigu', 'personnalise',
+      };
+      _teacherStyle = supportedTeacherStyles.contains(savedStyle)
+          ? savedStyle!
+          : 'naturel';
       _availableVoices = voices;
       final matching = _voicesForLanguage;
       _selectedVoiceKey = matching.any((voice) => _voiceKey(voice) == savedVoiceKey)
