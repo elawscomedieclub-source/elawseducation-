@@ -145,7 +145,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
         if (byQuality != 0) return byQuality;
         final aNetwork = a['network_required'] == true ? 1 : 0;
         final bNetwork = b['network_required'] == true ? 1 : 0;
-        return bNetwork.compareTo(aNetwork);
+        return aNetwork.compareTo(bNetwork);
       });
       if (!mounted) return;
       setState(() {
