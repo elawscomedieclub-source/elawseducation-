@@ -10,6 +10,20 @@ void main() {
       );
     });
 
+    test('reads link labels and removes web addresses and repeated punctuation', () {
+      expect(
+        NarrationText.prepare('Voir [la leçon](https://exemple.com). Bonjour!!!'),
+        'Voir la leçon. Bonjour!',
+      );
+    });
+
+    test('removes HTML tags and numbered-list markers', () {
+      expect(
+        NarrationText.prepare('<p>Étapes</p>\\n1. Observer.\\n2) Comprendre.'),
+        'Étapes. Observer. Comprendre.',
+      );
+    });
+
     test('keeps sentences together while splitting long narration', () {
       final text = List<String>.filled(100, 'Cette phrase explique une notion importante.')
           .join(' ');
