@@ -20,7 +20,7 @@ class NarrationText {
         // Les titres et paragraphes doivent être séparés par une vraie pause.
         .replaceAll(RegExp(r'[\r\n]+'), '. ')
         .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceAll(RegExp(r'([.!?;:])(?:\s*[.!?;:])+'), r'\$1')
+        .replaceAllMapped(\n          RegExp(r'([.!?;:])(?:\\s*[.!?;:])+'),\n          (match) => match.group(1) ?? '',\n        )
         .trim();
 
     // Évite une succession de pauses au début ou à la fin.
