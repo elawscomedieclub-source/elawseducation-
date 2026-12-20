@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/features/voice/narration_text.dart';
 
 void main() {
-  group('NarrationText', () {
+  group('NarrationText - lecture claire', () {
     test('removes markdown and turns line breaks into natural pauses', () {
       expect(
         NarrationText.prepare('## Les fractions\n- Une moitié.\n- Un quart.'),
