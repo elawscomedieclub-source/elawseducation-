@@ -121,47 +121,66 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   }
 
   Future<void> _loadAvailableVoices() async {
+    // Restore learner preferences even when the phone's speech engine cannot
+    // enumerate voices. Voice discovery is optional; saved settings are not.
+    String? savedLanguage;
+    double? savedRate;
+    double? savedPitch;
+    String? savedStyle;
+    String? savedVoiceKey;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedLanguage = prefs.getString('proftogo_voice_language');
-      final savedRate = prefs.getDouble('proftogo_voice_rate');
-      final savedPitch = prefs.getDouble('proftogo_voice_pitch');
-      final savedStyle = prefs.getString('proftogo_teacher_style');
-      final savedVoiceKey = prefs.getString('proftogo_voice_key');
-      final raw = await _tts.getVoices;
-      if (raw is! List) return;
-      final voices = raw.whereType<Map>().map((voice) => Map<String, dynamic>.from(voice)).where((voice) =>
-        voice['name'] != null && voice['locale'] != null).toList();
-      int quality(Map<String, dynamic> voice) => int.tryParse('${voice['quality'] ?? ''}') ?? 0;
-      int naturalScore(Map<String, dynamic> voice) {
-        final name = '${voice['name'] ?? ''}'.toLowerCase();
-        return ['neural', 'natural', 'enhanced', 'premium', 'wavenet', 'studio']
-            .where(name.contains).length;
-      }
-      voices.sort((a, b) {
-        final byNatural = naturalScore(b).compareTo(naturalScore(a));
-        if (byNatural != 0) return byNatural;
-        final byQuality = quality(b).compareTo(quality(a));
-        if (byQuality != 0) return byQuality;
-        final aNetwork = a['network_required'] == true ? 1 : 0;
-        final bNetwork = b['network_required'] == true ? 1 : 0;
-        return aNetwork.compareTo(bNetwork);
-      });
-      if (!mounted) return;
-      setState(() {
-        _language = savedLanguage ?? _language;
-        _speechRate = (savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble();
-        _speechPitch = (savedPitch ?? _speechPitch).clamp(0.75, 1.30).toDouble();
-        _teacherStyle = savedStyle ?? _teacherStyle;
-        _availableVoices = voices;
-        final matching = _voicesForLanguage;
-        _selectedVoiceKey = matching.any((voice) => _voiceKey(voice) == savedVoiceKey)
-            ? savedVoiceKey
-            : matching.isEmpty ? null : _voiceKey(matching.first);
-      });
+      savedLanguage = prefs.getString('proftogo_voice_language');
+      savedRate = prefs.getDouble('proftogo_voice_rate');
+      savedPitch = prefs.getDouble('proftogo_voice_pitch');
+      savedStyle = prefs.getString('proftogo_teacher_style');
+      savedVoiceKey = prefs.getString('proftogo_voice_key');
     } catch (_) {
-      // Certains moteurs vocaux ne permettent pas d'énumérer leurs voix.
+      // Keep safe defaults if local preferences are temporarily unavailable.
     }
+
+    var voices = <Map<String, dynamic>>[];
+    try {
+      final raw = await _tts.getVoices;
+      if (raw is List) {
+        voices = raw
+            .whereType<Map>()
+            .map((voice) => Map<String, dynamic>.from(voice))
+            .where((voice) => voice['name'] != null && voice['locale'] != null)
+            .toList();
+        int quality(Map<String, dynamic> voice) =>
+            int.tryParse('${voice['quality'] ?? ''}') ?? 0;
+        int naturalScore(Map<String, dynamic> voice) {
+          final name = '${voice['name'] ?? ''}'.toLowerCase();
+          return ['neural', 'natural', 'enhanced', 'premium', 'wavenet', 'studio']
+              .where(name.contains).length;
+        }
+        voices.sort((a, b) {
+          final byNatural = naturalScore(b).compareTo(naturalScore(a));
+          if (byNatural != 0) return byNatural;
+          final byQuality = quality(b).compareTo(quality(a));
+          if (byQuality != 0) return byQuality;
+          final aNetwork = a['network_required'] == true ? 1 : 0;
+          final bNetwork = b['network_required'] == true ? 1 : 0;
+          return aNetwork.compareTo(bNetwork);
+        });
+      }
+    } catch (_) {
+      // Some Android speech engines do not expose their installed voice list.
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _language = savedLanguage ?? _language;
+      _speechRate = (savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble();
+      _speechPitch = (savedPitch ?? _speechPitch).clamp(0.75, 1.30).toDouble();
+      _teacherStyle = savedStyle ?? _teacherStyle;
+      _availableVoices = voices;
+      final matching = _voicesForLanguage;
+      _selectedVoiceKey = matching.any((voice) => _voiceKey(voice) == savedVoiceKey)
+          ? savedVoiceKey
+          : matching.isEmpty ? null : _voiceKey(matching.first);
+    });
   }
 
   Future<void> _saveVoiceSettings() async {
