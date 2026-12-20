@@ -596,10 +596,13 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                     decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Style de voix'),
                     items: const [
                       DropdownMenuItem(value: 'naturel', child: Text('Naturel et équilibré')),
-                      DropdownMenuItem(value: 'calme', child: Text('Calme et patient')),
-                      DropdownMenuItem(value: 'dynamique', child: Text('Dynamique et encourageant')),
-                      DropdownMenuItem(value: 'grave', child: Text('Voix plus grave')),
-                      DropdownMenuItem(value: 'aigu', child: Text('Voix plus claire et aiguë')),
+                      DropdownMenuItem(value: 'calme', child: Text('Professeur calme et patient')),
+                      DropdownMenuItem(value: 'dynamique', child: Text('Coach dynamique et encourageant')),
+                      DropdownMenuItem(value: 'conteur', child: Text('Professeur conteur et expressif')),
+                      DropdownMenuItem(value: 'methode', child: Text('Professeur méthodique et posé')),
+                      DropdownMenuItem(value: 'bienveillant', child: Text('Professeur doux et bienveillant')),
+                      DropdownMenuItem(value: 'grave', child: Text('Tonalité plus grave')),
+                      DropdownMenuItem(value: 'aigu', child: Text('Tonalité plus claire et aiguë')),
                       DropdownMenuItem(value: 'personnalise', child: Text('Réglage personnalisé')),
                     ],
                     onChanged: (_speaking || _listening) ? null : (value) {
@@ -609,6 +612,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                         switch (value) {
                           case 'calme': _speechRate = 0.60; _speechPitch = 0.92; break;
                           case 'dynamique': _speechRate = 0.88; _speechPitch = 1.08; break;
+                          case 'conteur': _speechRate = 0.68; _speechPitch = 1.12; break;
+                          case 'methode': _speechRate = 0.74; _speechPitch = 0.96; break;
+                          case 'bienveillant': _speechRate = 0.62; _speechPitch = 1.02; break;
                           case 'grave': _speechPitch = 0.82; break;
                           case 'aigu': _speechPitch = 1.18; break;
                           default: _speechRate = 0.72; _speechPitch = 1.0;
