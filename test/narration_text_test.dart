@@ -19,7 +19,7 @@ void main() {
 
     test('removes HTML tags and numbered-list markers', () {
       expect(
-        NarrationText.prepare('<p>Étapes</p>\\n1. Observer.\\n2) Comprendre.'),
+        NarrationText.prepare('<p>Étapes</p>\n1. Observer.\n2) Comprendre.'),
         'Étapes. Observer. Comprendre.',
       );
     });
