@@ -390,6 +390,22 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     final selected = _selectedAnswers[exercise.id];
     final isCorrect = _correctIds.contains(exercise.id);
     final isLast = _currentIndex == items.length - 1;
+    // Les questions sont réparties en trois étapes de séance. Cela structure
+    // l'entraînement sans prétendre connaître une difficulté absente du catalogue.
+    final stageIndex = ((_currentIndex * 3) ~/ items.length).clamp(0, 2);
+    const stageTitles = ['Découverte', 'Consolidation', 'Défi'];
+    const stageDescriptions = [
+      'Je découvre la notion et je prends confiance.',
+      'Je réutilise la méthode pour mieux maîtriser.',
+      'Je mobilise mes acquis et je vérifie ce que je sais faire.',
+    ];
+    final stageStart = (items.length * stageIndex / 3).floor();
+    final stageEnd = stageIndex == 2
+        ? items.length
+        : (items.length * (stageIndex + 1) / 3).floor();
+    final stageTotal = (stageEnd - stageStart).clamp(1, items.length);
+    final stageProgress = ((_currentIndex - stageStart + 1) / stageTotal)
+        .clamp(0.0, 1.0);
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.reviewExerciseId != null
@@ -448,6 +464,40 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                   ),
                   const SizedBox(height: 7),
                   Text('$completedCount exercice(s) validé(s) sur ${items.length}.'),
+                ],
+              ),
+            ),
+          ),
+          Card(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.stairs_rounded,
+                          color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'ÉTAPE ${stageIndex + 1}/3 • ${stageTitles[stageIndex]}',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Text('${(stageProgress * 100).round()} %'),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  Text(stageDescriptions[stageIndex]),
+                  const SizedBox(height: 9),
+                  LinearProgressIndicator(value: stageProgress, minHeight: 6),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Parcours progressif : découverte, consolidation, puis défi.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
