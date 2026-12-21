@@ -125,6 +125,10 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _correctIds
           ..clear()
           ..addAll(progress.correctExerciseIds);
+        if (widget.reviewExerciseId != null) {
+          _answeredIds.remove(widget.reviewExerciseId);
+          _correctIds.remove(widget.reviewExerciseId);
+        }
         _wrongAttemptCounts
           ..clear()
           ..addAll(wrongCounts);
