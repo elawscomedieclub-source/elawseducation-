@@ -27,6 +27,8 @@ class _HomeData {
   final int attempts;
   final int correctAttempts;
   final int todayAttempts;
+  final Set<String> studyDays;
+  final int studyStreak;
 
   const _HomeData({
     required this.name,
@@ -35,6 +37,8 @@ class _HomeData {
     required this.attempts,
     required this.correctAttempts,
     required this.todayAttempts,
+    required this.studyDays,
+    required this.studyStreak,
   });
 
   double get accuracy => attempts == 0 ? 0 : correctAttempts / attempts;
@@ -87,12 +91,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final results = await Future.wait<dynamic>([
       ProgressService.load(),
       ProgressService.loadAttemptHistory(),
+      ProgressService.loadStudyDays(),
     ]);
     if (FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('Le compte a changé pendant le chargement.');
     }
     final progress = results[0] as ProgressSnapshot;
     final attempts = results[1] as List<ExerciseAttemptRecord>;
+    final studyDays = results[2] as Set<String>;
     final now = DateTime.now();
     final todayAttempts = attempts.where((attempt) {
       final date = attempt.timestamp.toLocal();
@@ -109,6 +115,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       attempts: attempts.length,
       correctAttempts: attempts.where((attempt) => attempt.isCorrect).length,
       todayAttempts: todayAttempts,
+      studyDays: studyDays,
+      studyStreak: _calculateStudyStreak(studyDays),
     );
   }
 
@@ -182,6 +190,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   _DailyGoalCard(todayAttempts: data.todayAttempts),
+                  const SizedBox(height: 12),
+                  _StudyWeekCard(studyDays: data.studyDays, streak: data.studyStreak),
                   const SizedBox(height: 16),
                   Text('Mon évolution',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -284,6 +294,63 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
+String _studyDayKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+int _calculateStudyStreak(Set<String> days) {
+  var cursor = DateTime.now();
+  if (!days.contains(_studyDayKey(cursor))) cursor = cursor.subtract(const Duration(days: 1));
+  var streak = 0;
+  while (days.contains(_studyDayKey(cursor))) {
+    streak++;
+    cursor = cursor.subtract(const Duration(days: 1));
+  }
+  return streak;
+}
+
+class _StudyWeekCard extends StatelessWidget {
+  final Set<String> studyDays;
+  final int streak;
+  const _StudyWeekCard({required this.studyDays, required this.streak});
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    const labels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF8A00)),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Mon rythme d’apprentissage', style: TextStyle(fontWeight: FontWeight.w900))),
+              Text('$streak jour${streak > 1 ? 's' : ''} de suite', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+            ]),
+            const SizedBox(height: 13),
+            Row(children: List.generate(7, (index) {
+              final date = monday.add(Duration(days: index));
+              final studied = studyDays.contains(_studyDayKey(date));
+              final isFuture = date.isAfter(DateTime(today.year, today.month, today.day));
+              return Expanded(child: Column(children: [
+                Text(labels[index], style: Theme.of(context).textTheme.labelSmall),
+                const SizedBox(height: 6),
+                Container(width: 31, height: 31, decoration: BoxDecoration(shape: BoxShape.circle, color: studied ? const Color(0xFF008A65) : Theme.of(context).colorScheme.surfaceContainerHighest, border: isFuture ? Border.all(color: Theme.of(context).colorScheme.outlineVariant) : null),
+                  child: Icon(studied ? Icons.check_rounded : Icons.circle_outlined, size: studied ? 19 : 12, color: studied ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 5),
+                Text('${date.day}', style: Theme.of(context).textTheme.labelSmall),
+              ]));
+            })),
+            const SizedBox(height: 9),
+            Text(studyDays.isEmpty ? 'Tes journées d’étude apparaîtront ici après tes premières activités.' : 'Chaque rond vert correspond à une journée où tu as réellement travaillé.', style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.3)),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class _StudentWelcomeCard extends StatelessWidget {
   final String name;
   final String? photoBase64;
