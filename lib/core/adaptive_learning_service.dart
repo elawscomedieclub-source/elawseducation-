@@ -15,6 +15,9 @@ class AdaptiveLearningService {
     for (final attempt in attempts) {
       byExercise.putIfAbsent(attempt.exerciseId, () => <ExerciseAttemptRecord>[]).add(attempt);
     }
+    for (final history in byExercise.values) {
+      history.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    }
     final due = <String>{};
     for (final id in progress.correctExerciseIds) {
       final history = byExercise[id];
@@ -22,7 +25,6 @@ class AdaptiveLearningService {
         due.add(id);
         continue;
       }
-      history.sort((a, b) => a.timestamp.compareTo(b.timestamp));
       final latest = history.last;
       if (!latest.isCorrect) {
         due.add(id);
@@ -33,7 +35,7 @@ class AdaptiveLearningService {
         if (!history[index].isCorrect) break;
         consecutiveSuccesses++;
       }
-      final intervalIndex = (consecutiveSuccesses - 1).clamp(0, _successIntervalsInDays.length - 1);
+      final intervalIndex = (consecutiveSuccesses - 1).clamp(0, _successIntervalsInDays.length - 1).toInt();
       final nextReview = latest.timestamp.add(Duration(days: _successIntervalsInDays[intervalIndex]));
       if (!nextReview.isAfter(reference)) due.add(id);
     }
