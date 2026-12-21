@@ -465,6 +465,49 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+          Card(
+            elevation: 0,
+            color: const Color(0xFFEAF6FF),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: Color(0xFFB9DDF4)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Color(0xFF176B9A),
+                        child: Icon(Icons.school_rounded, color: Colors.white),
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text('Ton professeur PROFTOGO te conseille',
+                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF124D70))),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '1. Lis d’abord le cours doucement.\n'
+                    '2. Repère les mots et les idées importantes.\n'
+                    '3. Explique la leçon avec tes propres mots.\n'
+                    '4. Fais les exercices sans regarder la correction, puis vérifie tes réponses.',
+                    style: TextStyle(fontSize: 14, height: 1.55, color: Color(0xFF17445E)),
+                  ),
+                  const SizedBox(height: 9),
+                  const Text(
+                    'Tu as le droit de te tromper : chaque erreur peut t’aider à apprendre. Avance à ton rythme !',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF176B9A), height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           Card(
             color: Theme.of(context).colorScheme.secondaryContainer,
