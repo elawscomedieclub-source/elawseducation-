@@ -204,6 +204,25 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final overall = allIds.isEmpty ? 0.0 : answered / allIds.length;
           final average = history.isEmpty ? 0.0 : history.map((r) => r.score).reduce((a, b) => a + b) / history.length;
           final best = history.isEmpty ? 0 : history.map((r) => r.score).reduce((a, b) => a > b ? a : b);
+          final lessonMastery = selectedLessons.map((lesson) {
+            final records = (attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).toList();
+            final correct = records.where((record) => record.isCorrect).length;
+            final accuracy = records.isEmpty ? 0.0 : correct / records.length;
+            final status = records.isEmpty
+                ? 'À découvrir'
+                : records.length >= 5 && accuracy >= 0.8
+                    ? 'Maîtrisée'
+                    : records.length >= 2 && (1 - accuracy) >= 0.4
+                        ? 'À renforcer'
+                        : 'En apprentissage';
+            final priority = status == 'À renforcer' ? 0 : status == 'À découvrir' ? 1 : status == 'En apprentissage' ? 2 : 3;
+            return (lesson: lesson, records: records, accuracy: accuracy, status: status, priority: priority);
+          }).toList()
+            ..sort((a, b) {
+              final priorityOrder = a.priority.compareTo(b.priority);
+              if (priorityOrder != 0) return priorityOrder;
+              return a.accuracy.compareTo(b.accuracy);
+            });
 
           return ListView(
             padding: const EdgeInsets.all(18),
@@ -291,6 +310,71 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                 );
               }),
+              const SizedBox(height: 18),
+              const Text('Bilan de compréhension par notion',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text('Ce bilan utilise tes cinq dernières tentatives au maximum. Une notion est dite maîtrisée après plusieurs réussites régulières.',
+                  style: TextStyle(height: 1.35)),
+              const SizedBox(height: 10),
+              if (lessonMastery.isEmpty)
+                const Text('Les notions de cette classe apparaîtront ici.')
+              else
+                ...lessonMastery.take(8).map((item) {
+                  final color = item.status == 'Maîtrisée'
+                      ? const Color(0xFF087443)
+                      : item.status == 'À renforcer'
+                          ? Colors.deepOrange
+                          : const Color(0xFF55708A);
+                  final ratio = item.records.isEmpty ? 0.0 : item.accuracy;
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: Text(item.lesson.title,
+                                  style: const TextStyle(fontWeight: FontWeight.w800))),
+                              Text(item.status,
+                                  style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(value: ratio, minHeight: 7, borderRadius: BorderRadius.circular(8)),
+                          const SizedBox(height: 5),
+                          Text(
+                            item.records.isEmpty
+                                ? 'Aucune tentative pour le moment.'
+                                : '${(ratio * 100).round()} % de réussite sur ${item.records.length} tentative(s) récente(s).',
+                            style: const TextStyle(fontSize: 12, color: Colors.black54),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                if (item.status == 'À découvrir') {
+                                  await Navigator.of(context).push<void>(
+                                    MaterialPageRoute(builder: (_) => LessonContentScreen(lesson: item.lesson)),
+                                  );
+                                } else {
+                                  await Navigator.of(context).push<void>(
+                                    MaterialPageRoute(builder: (_) => ExerciseScreen(lesson: item.lesson)),
+                                  );
+                                }
+                                if (context.mounted) _refresh();
+                              },
+                              icon: Icon(item.status == 'À découvrir' ? Icons.menu_book_rounded : Icons.fitness_center_rounded),
+                              label: Text(item.status == 'À découvrir' ? 'Découvrir la leçon' : item.status == 'Maîtrisée' ? 'Consolider' : 'M’entraîner'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
