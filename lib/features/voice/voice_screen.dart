@@ -578,7 +578,10 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                     onChanged: (_speaking || _listening)
                         ? null
                         : (value) {
-                            setState(() => _speechRate = value);
+                            setState(() {
+                              _speechRate = value;
+                              _teacherStyle = 'personnalise';
+                            });
                             _saveVoiceSettings();
                           },
                   ),
