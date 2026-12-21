@@ -28,6 +28,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   final Set<String> _correctIds = {};
   final Set<String> _checkingIds = {};
   final Map<String, String> _feedback = {};
+  final Set<String> _guidedExplanationVisibleIds = {};
   final Set<String> _barrierReportedIds = {};
   final Map<String, String> _selectedBarriers = {};
   final Map<String, int> _wrongAttemptCounts = {};
@@ -55,6 +56,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _correctIds.clear();
         _checkingIds.clear();
         _feedback.clear();
+        _guidedExplanationVisibleIds.clear();
         _barrierReportedIds.clear();
         _selectedBarriers.clear();
         _wrongAttemptCounts.clear();
@@ -407,6 +409,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                                 setState(() {
                                   _selectedAnswers[exercise.id] = value;
                                   _feedback.remove(exercise.id);
+                                  _guidedExplanationVisibleIds.remove(exercise.id);
                                 });
                               }
                             },
@@ -437,6 +440,67 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                       ),
                       child: Text('Explication : ${exercise.explanation}'),
                     ),
+                  ],
+                  if (_feedback.containsKey(exercise.id) && !answered) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() {
+                        if (_guidedExplanationVisibleIds.contains(exercise.id)) {
+                          _guidedExplanationVisibleIds.remove(exercise.id);
+                        } else {
+                          _guidedExplanationVisibleIds.add(exercise.id);
+                        }
+                      }),
+                      icon: Icon(_guidedExplanationVisibleIds.contains(exercise.id)
+                          ? Icons.expand_less_rounded
+                          : Icons.lightbulb_outline_rounded),
+                      label: Text(_guidedExplanationVisibleIds.contains(exercise.id)
+                          ? 'Masquer la reprise guidée'
+                          : 'Explique-moi autrement, étape par étape'),
+                    ),
+                    if (_guidedExplanationVisibleIds.contains(exercise.id))
+                      Card(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                childMode ? 'On apprend tranquillement' : 'Reprise guidée du professeur',
+                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                              ),
+                              const SizedBox(height: 10),
+                              const Text('ÉTAPE 1 — Je retrouve la leçon',
+                                  style: TextStyle(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
+                              Text(widget.lesson.summary),
+                              if (widget.lesson.keyPoints.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                const Text('ÉTAPE 2 — Je retiens ces idées',
+                                    style: TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 4),
+                                ...widget.lesson.keyPoints.map((point) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text('• $point'),
+                                )),
+                              ],
+                              const SizedBox(height: 10),
+                              const Text('ÉTAPE 3 — Je comprends la correction',
+                                  style: TextStyle(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
+                              Text(exercise.explanation),
+                              const SizedBox(height: 10),
+                              Text(
+                                childMode
+                                    ? 'Prends ton temps. Relis chaque étape, puis choisis à nouveau ta réponse.'
+                                    : 'Compare la notion du cours avec la correction. Repère l’étape qui t’a manqué, puis modifie ta réponse.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                   if ((_wrongAttemptCounts[exercise.id] ?? 0) >= 2 && !answered) ...[
                     const SizedBox(height: 12),
