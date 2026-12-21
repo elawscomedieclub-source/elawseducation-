@@ -204,6 +204,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final overall = allIds.isEmpty ? 0.0 : answered / allIds.length;
           final average = history.isEmpty ? 0.0 : history.map((r) => r.score).reduce((a, b) => a + b) / history.length;
           final best = history.isEmpty ? 0 : history.map((r) => r.score).reduce((a, b) => a > b ? a : b);
+          final dailyMissionLesson = lessonsNeedingPractice.isNotEmpty
+              ? lessonsNeedingPractice.first
+              : nextUnseenLesson ?? adaptiveLesson;
+          final dailyMissionIsNew = dailyMissionLesson != null &&
+              (attemptsByLesson[dailyMissionLesson.id] ?? const <ExerciseAttemptRecord>[]).isEmpty;
+          final dailyMissionReason = lessonsNeedingPractice.isNotEmpty
+              ? 'ProfTogo a repéré une notion à renforcer dans tes réponses récentes.'
+              : dailyMissionIsNew
+                  ? 'Découvre une notion de ton programme et avance à ton rythme.'
+                  : dailyMissionLesson != null
+                      ? 'Consolide tes acquis avec quelques exercices ciblés.'
+                      : 'Choisis une matière et commence une petite séance.';
           final lessonMastery = selectedLessons.map((lesson) {
             final records = (attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).toList();
             final correct = records.where((record) => record.isCorrect).length;
@@ -536,6 +548,53 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         child: LinearProgressIndicator(
                           value: (activityCounts.last / 3).clamp(0.0, 1.0),
                           minHeight: 10,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8F5F0),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Ta mission personnalisée',
+                                style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF006A4E))),
+                            const SizedBox(height: 5),
+                            Text(dailyMissionReason, style: const TextStyle(height: 1.35)),
+                            if (dailyMissionLesson != null) ...[
+                              const SizedBox(height: 5),
+                              Text(dailyMissionLesson.title,
+                                  style: const TextStyle(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () async {
+                                    if (dailyMissionIsNew) {
+                                      await Navigator.of(context).push<void>(
+                                        MaterialPageRoute(
+                                          builder: (_) => LessonContentScreen(lesson: dailyMissionLesson),
+                                        ),
+                                      );
+                                    } else {
+                                      await Navigator.of(context).push<void>(
+                                        MaterialPageRoute(
+                                          builder: (_) => ExerciseScreen(lesson: dailyMissionLesson),
+                                        ),
+                                      );
+                                    }
+                                    if (context.mounted) _refresh();
+                                  },
+                                  icon: Icon(dailyMissionIsNew ? Icons.menu_book_rounded : Icons.school_rounded),
+                                  label: Text(dailyMissionIsNew ? 'Ouvrir ma leçon' : 'Faire ma mission'),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ],
