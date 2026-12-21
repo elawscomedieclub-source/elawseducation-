@@ -193,6 +193,68 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               LinearProgressIndicator(value: overall, minHeight: 10, borderRadius: BorderRadius.circular(8)),
               const SizedBox(height: 6),
               Text('${(overall * 100).round()} % des exercices validés'),
+              const SizedBox(height: 20),
+              const Text('Mes parcours de maîtrise',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text(
+                'Progresse matière par matière. Les bonnes réponses te rapprochent de la maîtrise.',
+                style: TextStyle(height: 1.35),
+              ),
+              const SizedBox(height: 10),
+              ...subjects.map((subject) {
+                final ids = exercisesBySubject[subject.id] ?? const <String>[];
+                final total = ids.length;
+                final mastered = ids.where(progress.correctExerciseIds.contains).length;
+                final ratio = total == 0 ? 0.0 : mastered / total;
+                final stage = ratio >= 1
+                    ? 'Maîtrisé'
+                    : ratio >= 0.75
+                        ? 'Très bon niveau'
+                        : ratio >= 0.50
+                            ? 'En bonne voie'
+                            : ratio >= 0.25
+                                ? 'En progression'
+                                : 'À découvrir';
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(13),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(subject.name,
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ),
+                            Text(stage,
+                                style: const TextStyle(
+                                    color: Color(0xFF087443),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: ratio,
+                          minHeight: 8,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          total == 0
+                              ? 'Les exercices de cette matière arrivent bientôt.'
+                              : '$mastered bonne(s) réponse(s) sur $total exercice(s) • ${(ratio * 100).round()} %',
+                          style: const TextStyle(fontSize: 12, color: Colors.black54),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 10),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
