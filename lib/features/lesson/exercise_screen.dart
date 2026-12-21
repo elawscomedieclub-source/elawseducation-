@@ -35,6 +35,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   bool _loading = true;
   bool _progressUnavailable = false;
   int _currentIndex = 0;
+  List<String> _adaptiveExerciseOrder = const [];
   late final StreamSubscription<User?> _authSubscription;
   int _progressLoadVersion = 0;
 
@@ -61,6 +62,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _selectedBarriers.clear();
         _wrongAttemptCounts.clear();
         _currentIndex = 0;
+        _adaptiveExerciseOrder = const [];
         _progressUnavailable = false;
         _loading = true;
       });
@@ -120,20 +122,50 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       if (!mounted ||
           version != _progressLoadVersion ||
           FirebaseAuth.instance.currentUser?.uid != uid) return;
+      final answeredIds = <String>{...progress.answeredExerciseIds};
+      final correctIds = <String>{...progress.correctExerciseIds};
+      if (widget.reviewExerciseId != null) {
+        answeredIds.remove(widget.reviewExerciseId);
+        correctIds.remove(widget.reviewExerciseId);
+      }
+      final exerciseById = <String, Exercise>{
+        for (final exercise in demoExercises) exercise.id: exercise,
+        for (final exercise in annualCoreExercises) exercise.id: exercise,
+      };
+      final lessonExercises = exerciseById.values.where((exercise) =>
+        exercise.lessonId == widget.lesson.id &&
+        (widget.reviewExerciseId == null || exercise.id == widget.reviewExerciseId)
+      ).toList();
+      final originalPosition = <String, int>{
+        for (var index = 0; index < lessonExercises.length; index++)
+          lessonExercises[index].id: index,
+      };
+      lessonExercises.sort((a, b) {
+        int priority(Exercise exercise) {
+          if ((wrongCounts[exercise.id] ?? 0) > 0) return 0;
+          if (!answeredIds.contains(exercise.id) && !correctIds.contains(exercise.id)) return 1;
+          return 2;
+        }
+        final byPriority = priority(a).compareTo(priority(b));
+        if (byPriority != 0) return byPriority;
+        final byErrors = (wrongCounts[b.id] ?? 0).compareTo(wrongCounts[a.id] ?? 0);
+        if (byErrors != 0) return byErrors;
+        return originalPosition[a.id]!.compareTo(originalPosition[b.id]!);
+      });
+      if (!mounted ||
+          version != _progressLoadVersion ||
+          FirebaseAuth.instance.currentUser?.uid != uid) return;
       setState(() {
         _answeredIds
           ..clear()
-          ..addAll(progress.answeredExerciseIds);
+          ..addAll(answeredIds);
         _correctIds
           ..clear()
-          ..addAll(progress.correctExerciseIds);
-        if (widget.reviewExerciseId != null) {
-          _answeredIds.remove(widget.reviewExerciseId);
-          _correctIds.remove(widget.reviewExerciseId);
-        }
+          ..addAll(correctIds);
         _wrongAttemptCounts
           ..clear()
           ..addAll(wrongCounts);
+        _adaptiveExerciseOrder = lessonExercises.map((exercise) => exercise.id).toList();
         _loading = false;
       });
     } catch (_) {
@@ -241,12 +273,18 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       for (final exercise in demoExercises) exercise.id: exercise,
       for (final exercise in annualCoreExercises) exercise.id: exercise,
     };
-    final items = exercisesById.values
+    final matchingExercises = exercisesById.values
         .where((exercise) =>
             exercise.lessonId == widget.lesson.id &&
             (widget.reviewExerciseId == null ||
                 exercise.id == widget.reviewExerciseId))
         .toList();
+    final items = _adaptiveExerciseOrder.isEmpty
+        ? matchingExercises
+        : [
+            for (final id in _adaptiveExerciseOrder)
+              if (exercisesById[id] != null) exercisesById[id]!,
+          ];
     final completedCount = items.where((e) => _correctIds.contains(e.id)).length;
     final completion = items.isEmpty ? 0.0 : completedCount / items.length;
 
