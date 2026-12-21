@@ -288,18 +288,63 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                           const Icon(Icons.flag_rounded, color: Color(0xFF087443)),
                           const SizedBox(width: 8),
                           const Expanded(
-                            child: Text('Mon petit objectif du jour',
+                            child: Text('Mon défi du jour',
                                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                           ),
                           Text('${activityCounts.last.clamp(0, 3)}/3',
                               style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF087443))),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
+                      const Text('Trois petites étapes pour faire travailler ta mémoire chaque jour.'),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: List.generate(3, (index) {
+                          final completed = activityCounts.last > index;
+                          final labels = ['Je commence', 'Je continue', 'Je termine'];
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(right: index == 2 ? 0 : 8),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: completed ? const Color(0xFFE4F4EC) : const Color(0xFFF2F5F4),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: completed ? const Color(0xFF087443) : Colors.black12,
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      completed ? Icons.check_circle_rounded : Icons.circle_outlined,
+                                      color: completed ? const Color(0xFF087443) : Colors.black38,
+                                      size: 22,
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      labels[index],
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: completed ? const Color(0xFF087443) : Colors.black54,
+                                      ),
+                                    ),
+                                    Text('${index + 1} essai',
+                                        style: const TextStyle(fontSize: 10, color: Colors.black54)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 12),
                       Text(
                         activityCounts.last >= 3
-                            ? 'Bravo ! Ton objectif est atteint. Continue à apprendre à ton rythme !'
-                            : 'Essaie de faire 3 exercices aujourd’hui. Même quelques minutes de travail font progresser.',
+                            ? 'Défi réussi ! Bravo pour tes efforts. Tu peux continuer à explorer tes leçons.'
+                            : 'Chaque tentative te rapproche de ton objectif. Avance tranquillement, étape par étape.',
                         style: const TextStyle(height: 1.4),
                       ),
                       const SizedBox(height: 10),
