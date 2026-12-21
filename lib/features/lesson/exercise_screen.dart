@@ -319,15 +319,55 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             Text('$completedCount bonne(s) réponse(s) sur ${items.length}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(
+              '${(completion * 100).round()} % de réussite',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: 14),
             LinearProgressIndicator(value: completion, minHeight: 10),
-            const SizedBox(height: 14),
-            Text(
-              completedCount == items.length
-                  ? 'Excellent ! Tous les exercices de cette leçon sont validés.'
-                  : 'Reprends les questions non validées, relis les explications et réessaie.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(height: 1.5),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Mon bilan d’apprentissage',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Icon(Icons.check_circle_rounded, color: Colors.green),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text('$completedCount exercice(s) validé(s)')),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(Icons.refresh_rounded),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text('${items.length - completedCount} exercice(s) à consolider')),
+                      ],
+                    ),
+                    const Divider(height: 22),
+                    Text(
+                      completion == 1
+                          ? 'Objectif atteint ! Tu peux passer à la leçon suivante et refaire cette séance plus tard pour entretenir tes acquis.'
+                          : completion >= 0.7
+                              ? 'Tu avances bien. Revois les explications des questions non validées, puis refais la séance pour renforcer tes acquis.'
+                              : 'Prends le temps de relire le résumé et les points clés du cours. Reviens ensuite aux exercices : progresser étape par étape est le plus important.',
+                      style: const TextStyle(height: 1.45),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 22),
             FilledButton.icon(
