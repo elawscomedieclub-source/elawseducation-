@@ -5,6 +5,26 @@ import 'progress_service.dart';
 class AdaptiveLearningService {
   static const List<int> _successIntervalsInDays = [1, 3, 7, 14, 30];
 
+  /// Nombre de jours consécutifs avec au moins une tentative, en tolérant
+  /// une journée de pause si l'élève n'a pas encore étudié aujourd'hui.
+  static int currentStudyStreak(List<ExerciseAttemptRecord> attempts, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final studiedDays = attempts.map((attempt) {
+      final local = attempt.timestamp.toLocal();
+      return DateTime(local.year, local.month, local.day);
+    }).toSet();
+    var cursor = DateTime(reference.year, reference.month, reference.day);
+    if (!studiedDays.contains(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    var streak = 0;
+    while (studiedDays.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
   static Set<String> dueReviewExerciseIds({
     required ProgressSnapshot progress,
     required List<ExerciseAttemptRecord> attempts,
