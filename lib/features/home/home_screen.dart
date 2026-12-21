@@ -26,6 +26,7 @@ class _HomeData {
   final ProgressSnapshot progress;
   final int attempts;
   final int correctAttempts;
+  final int todayAttempts;
 
   const _HomeData({
     required this.name,
@@ -33,6 +34,7 @@ class _HomeData {
     required this.progress,
     required this.attempts,
     required this.correctAttempts,
+    required this.todayAttempts,
   });
 
   double get accuracy => attempts == 0 ? 0 : correctAttempts / attempts;
@@ -91,6 +93,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     final progress = results[0] as ProgressSnapshot;
     final attempts = results[1] as List<ExerciseAttemptRecord>;
+    final now = DateTime.now();
+    final todayAttempts = attempts.where((attempt) {
+      final date = attempt.timestamp.toLocal();
+      return date.year == now.year && date.month == now.month && date.day == now.day;
+    }).length;
     return _HomeData(
       name: name.trim().isEmpty
           ? (FirebaseAuth.instance.currentUser?.displayName?.trim().isNotEmpty == true
@@ -101,6 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       progress: progress,
       attempts: attempts.length,
       correctAttempts: attempts.where((attempt) => attempt.isCorrect).length,
+      todayAttempts: todayAttempts,
     );
   }
 
@@ -172,6 +180,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     photoBase64: data.photoBase64,
                     levelLabel: levelLabel,
                   ),
+                  const SizedBox(height: 14),
+                  _DailyGoalCard(todayAttempts: data.todayAttempts),
                   const SizedBox(height: 16),
                   Text('Mon évolution',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -316,7 +326,7 @@ class _StudentWelcomeCard extends StatelessWidget {
             ),
             child: CircleAvatar(
               radius: 34,
-              backgroundColor: Colors.white.withValues(alpha: .16),
+              backgroundColor: Colors.white.withOpacity(.16),
               backgroundImage: photo,
               child: photo == null
                   ? const Icon(Icons.person_rounded, color: Colors.white, size: 36)
@@ -348,7 +358,7 @@ class _StudentWelcomeCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .13),
+                    color: Colors.white.withOpacity(.13),
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(color: Colors.white24),
                   ),
@@ -408,6 +418,74 @@ class _ProgressTile extends StatelessWidget {
             Text(label,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _DailyGoalCard extends StatelessWidget {
+  final int todayAttempts;
+
+  const _DailyGoalCard({required this.todayAttempts});
+
+  @override
+  Widget build(BuildContext context) {
+    const target = 3;
+    final completed = todayAttempts.clamp(0, target);
+    final progress = completed / target;
+    final finished = todayAttempts >= target;
+    final message = finished
+        ? 'Bravo ! Ton objectif du jour est atteint. Continue comme ça !'
+        : todayAttempts == 0
+            ? 'Commence par trois petites questions pour faire travailler ta mémoire.'
+            : 'Très bien ! Encore ${target - completed} question(s) pour atteindre ton objectif.';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF2D1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.flag_rounded,
+                      color: Color(0xFFB97800)),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('Mon défi du jour',
+                      style: TextStyle(fontWeight: FontWeight.w900)),
+                ),
+                Text('$completed/$target',
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w900)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 10,
+                backgroundColor: const Color(0xFFE7ECEA),
+                color: finished
+                    ? const Color(0xFF008A65)
+                    : const Color(0xFFFFB300),
+              ),
+            ),
+            const SizedBox(height: 9),
+            Text(message,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      height: 1.35,
+                    )),
           ],
         ),
       ),
