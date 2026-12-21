@@ -88,6 +88,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final reviewIds = snapshot.data![2] as Set<String>;
           final attempts = snapshot.data![3] as List<ExerciseAttemptRecord>;
           final dueReviewIds = AdaptiveLearningService.dueReviewExerciseIds(progress: progress, attempts: attempts);
+          final studyStreak = AdaptiveLearningService.currentStudyStreak(attempts);
           final learningBarrierCounts = snapshot.data![4] as Map<String, int>;
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
@@ -192,6 +193,43 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               LinearProgressIndicator(value: overall, minHeight: 10, borderRadius: BorderRadius.circular(8)),
               const SizedBox(height: 6),
               Text('${(overall * 100).round()} % des exercices validés'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF1D6),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(Icons.local_fire_department_rounded, color: Color(0xFFE58A16), size: 32),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('$studyStreak jour(s) de suite', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 4),
+                            Text(
+                              studyStreak == 0
+                                  ? 'Commence une petite séance aujourd’hui. Chaque effort compte.'
+                                  : studyStreak == 1
+                                      ? 'Belle reprise ! Reviens demain pour continuer ta série.'
+                                      : 'Bravo ! Tu construis une belle habitude d’apprentissage.',
+                              style: const TextStyle(height: 1.35),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               const SizedBox(height: 18),
               Card(
                 child: Padding(
