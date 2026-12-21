@@ -177,6 +177,9 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
   bool _speaking = false;
   bool _paused = false;
   double _speechRate = 0.74;
+  bool _showUnderstandingCheck = false;
+  bool _needsLessonReview = false;
+  bool _understandingConfirmed = false;
 
   double _defaultSpeechRateForLesson() {
     final chapter = [...demoChapters, ...annualCoreChapters].where((item) => item.id == widget.lesson.chapterId);
@@ -597,6 +600,95 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => ApcMissionScreen(lesson: lesson)),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            color: Theme.of(context).colorScheme.tertiaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.psychology_alt_rounded),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Je vérifie si j’ai compris',
+                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  const Text('Avant les exercices, essaie d’expliquer avec tes propres mots ce que tu viens d’apprendre.'),
+                  const SizedBox(height: 10),
+                  if (!_showUnderstandingCheck)
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() {
+                          _showUnderstandingCheck = true;
+                          _needsLessonReview = false;
+                          _understandingConfirmed = false;
+                        }),
+                        icon: const Icon(Icons.checklist_rounded),
+                        label: const Text('Faire mon petit bilan'),
+                      ),
+                    )
+                  else ...[
+                    const Text('Peux-tu expliquer l’idée principale de cette leçon sans regarder le cours ?',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 9),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() {
+                            _understandingConfirmed = true;
+                            _needsLessonReview = false;
+                          }),
+                          icon: const Icon(Icons.thumb_up_alt_outlined),
+                          label: const Text('Oui, je peux expliquer'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() {
+                            _needsLessonReview = true;
+                            _understandingConfirmed = false;
+                          }),
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: const Text('Je veux revoir'),
+                        ),
+                      ],
+                    ),
+                    if (_understandingConfirmed) ...[
+                      const SizedBox(height: 8),
+                      const Text('Bravo ! Tu as pris le temps de vérifier ta compréhension. Passe aux exercices pour t’entraîner.',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                    ],
+                    if (_needsLessonReview) ...[
+                      const Divider(height: 20),
+                      const Text('Reprenons doucement : relis ce résumé et les idées importantes.',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text(lesson.summary),
+                      if (lesson.keyPoints.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        ...lesson.keyPoints.map((point) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text('• $point'),
+                        )),
+                      ],
+                      TextButton.icon(
+                        onPressed: _startReading,
+                        icon: const Icon(Icons.volume_up_rounded),
+                        label: const Text('Écouter encore le cours'),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
