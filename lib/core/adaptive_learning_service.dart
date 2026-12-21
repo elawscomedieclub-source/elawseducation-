@@ -25,6 +25,47 @@ class AdaptiveLearningService {
     return streak;
   }
 
+  /// Répartit les prochaines révisions réussies dans les échéances
+  /// pédagogiques 1, 3, 7 et 30 jours.
+  static Map<int, int> upcomingReviewCounts({
+    required ProgressSnapshot progress,
+    required List<ExerciseAttemptRecord> attempts,
+    DateTime? now,
+  }) {
+    final reference = (now ?? DateTime.now()).toUtc();
+    final byExercise = <String, List<ExerciseAttemptRecord>>{};
+    for (final attempt in attempts) {
+      byExercise.putIfAbsent(attempt.exerciseId, () => <ExerciseAttemptRecord>[]).add(attempt);
+    }
+    for (final history in byExercise.values) {
+      history.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    }
+    final counts = <int, int>{1: 0, 3: 0, 7: 0, 30: 0};
+    for (final id in progress.correctExerciseIds) {
+      final history = byExercise[id];
+      if (history == null || history.isEmpty || !history.last.isCorrect) continue;
+      var consecutiveSuccesses = 0;
+      for (var index = history.length - 1; index >= 0; index--) {
+        if (!history[index].isCorrect) break;
+        consecutiveSuccesses++;
+      }
+      final intervalIndex = (consecutiveSuccesses - 1)
+          .clamp(0, _successIntervalsInDays.length - 1).toInt();
+      final nextReview = history.last.timestamp.add(
+        Duration(days: _successIntervalsInDays[intervalIndex]),
+      );
+      final remaining = nextReview.difference(reference);
+      if (remaining <= Duration.zero) continue;
+      final daysUntil = (remaining.inHours + 23) ~/ 24;
+      final bucket = _successIntervalsInDays.firstWhere(
+        (days) => days >= daysUntil,
+        orElse: () => 30,
+      );
+      counts[bucket] = (counts[bucket] ?? 0) + 1;
+    }
+    return counts;
+  }
+
   static Set<String> dueReviewExerciseIds({
     required ProgressSnapshot progress,
     required List<ExerciseAttemptRecord> attempts,
