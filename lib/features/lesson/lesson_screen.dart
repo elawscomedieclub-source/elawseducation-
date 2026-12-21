@@ -36,32 +36,51 @@ class LessonScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF075B42), Color(0xFF0B8A62), Color(0xFF123B65)],
+              ),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 14, offset: Offset(0, 7))],
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(Icons.menu_book_rounded,
-                    size: 30,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer),
-                const SizedBox(width: 12),
+                Container(
+                  width: 66,
+                  height: 82,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: Colors.white.withOpacity(0.55), width: 1.3),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.auto_stories_rounded, color: Colors.white, size: 32),
+                      SizedBox(height: 5),
+                      Text('MON LIVRE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${lessons.length} leçon(s) dans ce chapitre',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          )),
+                      const Text('MON LIVRE DE CLASSE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                      const SizedBox(height: 5),
+                      Text(chapter.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.15)),
+                      const SizedBox(height: 7),
+                      Text('${lessons.length} leçon(s) à découvrir',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
-                      Text('Lis chaque leçon, observe les exemples puis entraîne-toi.',
-                          style: TextStyle(
-                            height: 1.3,
-                            color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          )),
+                      const Text('Lis • Écoute • Comprends • Entraîne-toi',
+                          style: TextStyle(color: Colors.white70, fontSize: 11, height: 1.3)),
                     ],
                   ),
                 ),
