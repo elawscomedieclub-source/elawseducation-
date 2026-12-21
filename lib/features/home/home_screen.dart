@@ -1,22 +1,124 @@
-import 'dart:math' as math;
+import 'dart:async';
+import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/progress_service.dart';
 import '../../core/school_level_provider.dart';
+import '../../core/student_profile_cloud_service.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/menu_button.dart';
 import '../subjects/subjects_screen.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeData {
+  final String name;
+  final String? photoBase64;
+  final ProgressSnapshot progress;
+  final int attempts;
+  final int correctAttempts;
+
+  const _HomeData({
+    required this.name,
+    required this.photoBase64,
+    required this.progress,
+    required this.attempts,
+    required this.correctAttempts,
+  });
+
+  double get accuracy => attempts == 0 ? 0 : correctAttempts / attempts;
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late Future<_HomeData> _homeFuture;
+  late final StreamSubscription<User?> _authSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _homeFuture = _loadHomeData();
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((_) {
+      if (mounted) setState(() => _homeFuture = _loadHomeData());
+    });
+  }
+
+  Future<_HomeData> _loadHomeData() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Le compte a changé pendant le chargement.');
+    }
+
+    var name = prefs.getString(studentPreferenceKeyForUid('student_name', uid)) ?? '';
+    var photo = prefs.getString(uid == null ? 'student_photo_local' : 'student_photo_$uid');
+
+    if (uid != null) {
+      try {
+        final profile = await StudentProfileCloudService.load();
+        if (FirebaseAuth.instance.currentUser?.uid != uid) {
+          throw StateError('Le compte a changé pendant le chargement.');
+        }
+        final cloudName = profile?['name'];
+        final cloudPhoto = profile?['photoBase64'];
+        if (cloudName is String && cloudName.trim().isNotEmpty) {
+          name = cloudName.trim();
+          await prefs.setString(studentPreferenceKeyForUid('student_name', uid), name);
+        }
+        if (cloudPhoto is String && cloudPhoto.isNotEmpty) {
+          photo = cloudPhoto;
+          await prefs.setString('student_photo_$uid', photo);
+        }
+      } catch (_) {
+        // Le profil local propre à cet UID reste disponible hors connexion.
+      }
+    }
+
+    final results = await Future.wait<dynamic>([
+      ProgressService.load(),
+      ProgressService.loadAttemptHistory(),
+    ]);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Le compte a changé pendant le chargement.');
+    }
+    final progress = results[0] as ProgressSnapshot;
+    final attempts = results[1] as List<ExerciseAttemptRecord>;
+    return _HomeData(
+      name: name.trim().isEmpty
+          ? (FirebaseAuth.instance.currentUser?.displayName?.trim().isNotEmpty == true
+              ? FirebaseAuth.instance.currentUser!.displayName!.trim()
+              : 'Élève ProfTogo')
+          : name.trim(),
+      photoBase64: photo,
+      progress: progress,
+      attempts: attempts.length,
+      correctAttempts: attempts.where((attempt) => attempt.isCorrect).length,
+    );
+  }
+
+  void _refresh() {
+    setState(() => _homeFuture = _loadHomeData());
+  }
+
+  @override
+  void dispose() {
+    _authSubscription.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final level = ref.watch(schoolLevelProvider);
     final track = ref.watch(schoolTrackProvider);
     final series = ref.watch(schoolSeriesProvider);
-    final isPrimary = level.index <= SchoolLevel.cm2.index;
     final levelLabel = level.index >= SchoolLevel.seconde.index
         ? '${level.label} • ${track.label} • Série $series'
         : level.label;
@@ -24,63 +126,145 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const ProfTogoMenuButton(),
-        title: const Text(
-          'PROFTOGO',
-          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: .7),
-        ),
-        centerTitle: false,
+        title: const Text('PROFTOGO',
+            style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: .7)),
+        actions: [
+          IconButton(
+            tooltip: 'Actualiser mon espace',
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight - 36),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _QuantumWelcome(
-                      levelLabel: levelLabel,
-                      isPrimary: isPrimary,
-                    ),
-                    const SizedBox(height: 22),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SubjectsScreen(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.menu_book_rounded),
-                        label: const Text('Explorer mes matières'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(54),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
+        child: FutureBuilder<_HomeData>(
+          future: _homeFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_rounded, size: 38),
+                      const SizedBox(height: 10),
+                      const Text('Ton espace est momentanément indisponible.',
+                          textAlign: TextAlign.center),
+                      TextButton(onPressed: _refresh, child: const Text('Réessayer')),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final data = snapshot.data!;
+            return RefreshIndicator(
+              onRefresh: () async => _refresh(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+                children: [
+                  _StudentWelcomeCard(
+                    name: data.name,
+                    photoBase64: data.photoBase64,
+                    levelLabel: levelLabel,
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Mon évolution',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w900,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(17),
-                          ),
+                          )),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ProgressTile(
+                          icon: Icons.stars_rounded,
+                          value: '${data.progress.xp}',
+                          label: 'XP gagnés',
+                          color: const Color(0xFFFFB300),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 13),
-                    Text(
-                      'Tes cours, exercices et outils sont rangés dans le menu ☰.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            height: 1.45,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ProgressTile(
+                          icon: Icons.task_alt_rounded,
+                          value: '${data.progress.correctExerciseIds.length}',
+                          label: 'Exercices validés',
+                          color: const Color(0xFF008A65),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('Réussite aux entraînements',
+                                  style: TextStyle(fontWeight: FontWeight.w800)),
+                              Text('${(data.accuracy * 100).round()}%',
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 18,
+                                  )),
+                            ],
                           ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: LinearProgressIndicator(
+                              value: data.accuracy,
+                              minHeight: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${data.attempts} réponses effectuées • ${data.correctAttempts} bonnes réponses',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const SubjectsScreen(),
+                      ));
+                    },
+                    icon: const Icon(Icons.menu_book_rounded),
+                    label: const Text('Reprendre mes cours et exercices'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(54),
+                      textStyle: const TextStyle(fontWeight: FontWeight.w900),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Tes cours, tes outils et toutes les matières restent accessibles dans le menu ☰.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                  ),
+                ],
               ),
             );
           },
@@ -90,252 +274,143 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _QuantumWelcome extends StatelessWidget {
+class _StudentWelcomeCard extends StatelessWidget {
+  final String name;
+  final String? photoBase64;
   final String levelLabel;
-  final bool isPrimary;
 
-  const _QuantumWelcome({
+  const _StudentWelcomeCard({
+    required this.name,
+    required this.photoBase64,
     required this.levelLabel,
-    required this.isPrimary,
   });
 
   @override
   Widget build(BuildContext context) {
+    ImageProvider? photo;
+    if (photoBase64 != null && photoBase64!.isNotEmpty) {
+      try {
+        photo = MemoryImage(base64Decode(photoBase64!));
+      } catch (_) {}
+    }
     return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 270),
+      padding: const EdgeInsets.all(19),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
           colors: [Color(0xFF071B2C), Color(0xFF075447), Color(0xFF087B68)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: const [
-          BoxShadow(
-            color: Color(0x2600BFA5),
-            blurRadius: 26,
-            offset: Offset(0, 12),
-          ),
+          BoxShadow(color: Color(0x2200A98B), blurRadius: 20, offset: Offset(0, 9)),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Stack(
-          children: [
-            const Positioned(right: -48, top: -42, child: _QuantumOrb()),
-            Positioned(
-              right: 20,
-              bottom: 18,
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                size: 25,
-                color: Colors.white.withValues(alpha: .28),
-              ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFFFD76A), width: 2),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 25, 22, 25),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF7CF7D4).withValues(alpha: .14),
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(
-                        color: const Color(0xFF7CF7D4).withValues(alpha: .4),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.blur_on_rounded,
-                          color: Color(0xFF7CF7D4),
-                          size: 15,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'TON CAMPUS QUANTIQUE',
-                          style: TextStyle(
-                            color: Color(0xFFB7FFEA),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 25),
-                  Text(
-                    isPrimary ? 'BONJOUR, EXPLORATEUR !' : 'BIENVENUE SUR TON CAMPUS !',
-                    style: const TextStyle(
-                      color: Color(0xFF9CEBD6),
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.1,
-                      fontSize: 11,
-                    ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    isPrimary
-                        ? 'Apprendre devient une aventure.'
-                        : 'Ton avenir commence ici.',
+            child: CircleAvatar(
+              radius: 34,
+              backgroundColor: Colors.white.withValues(alpha: .16),
+              backgroundImage: photo,
+              child: photo == null
+                  ? const Icon(Icons.person_rounded, color: Colors.white, size: 36)
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('HEUREUX DE TE RETROUVER !',
+                    style: TextStyle(
+                      color: Color(0xFFB7FFEA),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: .7,
+                    )),
+                const SizedBox(height: 5),
+                Text(name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 25,
-                      height: 1.13,
+                      fontSize: 20,
                       fontWeight: FontWeight.w900,
-                    ),
+                    )),
+                const SizedBox(height: 9),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .13),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.white24),
                   ),
-                  const SizedBox(height: 9),
-                  Text(
-                    isPrimary
-                        ? 'Découvre, comprends et progresse chaque jour.'
-                        : 'Comprends tes cours, entraîne-toi et avance vers la réussite.',
-                    style: const TextStyle(
-                      color: Color(0xFFD5F4EB),
-                      fontSize: 13,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .11),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: .2),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.school_rounded,
-                          color: Color(0xFFFFD76A),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            levelLabel,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.school_rounded,
+                          color: Color(0xFFFFD76A), size: 16),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(levelLabel,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                              fontSize: 12,
+                            )),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressTile extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+
+  const _ProgressTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 27),
+            const SizedBox(height: 7),
+            Text(value,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),
     );
   }
-}
-
-class _QuantumOrb extends StatefulWidget {
-  const _QuantumOrb();
-
-  @override
-  State<_QuantumOrb> createState() => _QuantumOrbState();
-}
-
-class _QuantumOrbState extends State<_QuantumOrb>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 18),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => Transform.rotate(
-        angle: _controller.value * 2 * math.pi,
-        child: child,
-      ),
-      child: SizedBox(
-        width: 150,
-        height: 150,
-        child: CustomPaint(painter: _QuantumOrbPainter()),
-      ),
-    );
-  }
-}
-
-class _QuantumOrbPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final glow = Paint()
-      ..shader = const RadialGradient(
-        colors: [
-          Color(0x667CF7D4),
-          Color(0x2272CFFF),
-          Color(0x0072CFFF),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: 88));
-    canvas.drawCircle(center, 88, glow);
-
-    final orbit = Paint()
-      ..color = const Color(0x887CF7D4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-
-    for (final angle in [0.0, math.pi / 3, -math.pi / 3]) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(angle);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: 158, height: 62),
-        orbit,
-      );
-      canvas.restore();
-    }
-
-    final core = Paint()
-      ..shader = const RadialGradient(
-        colors: [
-          Color(0xFFFFFFFF),
-          Color(0xFF7CF7D4),
-          Color(0xFF2587B8),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: 22));
-    canvas.drawCircle(center, 19, core);
-
-    final nodePaint = Paint()..color = const Color(0xFFFFD76A);
-    for (final point in [
-      Offset(center.dx + 78, center.dy),
-      Offset(center.dx - 39, center.dy - 35),
-      Offset(center.dx + 20, center.dy + 45),
-    ]) {
-      canvas.drawCircle(point, 4, nodePaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _QuantumOrbPainter oldDelegate) => false;
 }
