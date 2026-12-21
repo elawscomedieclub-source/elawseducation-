@@ -147,6 +147,14 @@ class ProgressService {
     await prefs.setStringList(key, sorted);
   }
 
+  /// Retourne uniquement les dates réellement enregistrées pour le compte courant.
+  static Future<Set<String>> loadStudyDays() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return <String>{};
+    return (prefs.getStringList(localStorageKey('proftogo_study_days', uid)) ?? <String>[]).toSet();
+  }
+
   static Future<int> loadStudyDayCount() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
