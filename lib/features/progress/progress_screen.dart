@@ -145,6 +145,41 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             lessonTitles: {for (final lesson in selectedLessons) lesson.id: lesson.title},
             learningBarrierCounts: learningBarrierCounts,
           );
+          final attemptsByLesson = <String, List<ExerciseAttemptRecord>>{};
+          for (final attempt in selectedAttempts) {
+            attemptsByLesson.putIfAbsent(attempt.lessonId, () => []).add(attempt);
+          }
+          final lessonsNeedingPractice = selectedLessons.where((lesson) {
+            final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
+            if (records.length < 2) return false;
+            final recent = records.take(5).toList();
+            final errors = recent.where((record) => !record.isCorrect).length;
+            return errors >= 2 || errors / recent.length >= 0.5;
+          }).toList()
+            ..sort((a, b) {
+              final aRecords = (attemptsByLesson[a.id] ?? []).take(5).toList();
+              final bRecords = (attemptsByLesson[b.id] ?? []).take(5).toList();
+              final aRate = aRecords.isEmpty ? 0.0 : aRecords.where((r) => !r.isCorrect).length / aRecords.length;
+              final bRate = bRecords.isEmpty ? 0.0 : bRecords.where((r) => !r.isCorrect).length / bRecords.length;
+              return bRate.compareTo(aRate);
+            });
+          final nextUnseenLesson = selectedLessons.cast<Lesson?>().firstWhere(
+            (lesson) => (attemptsByLesson[lesson!.id] ?? const <ExerciseAttemptRecord>[]).isEmpty,
+            orElse: () => null,
+          );
+          final strongLessons = selectedLessons.where((lesson) {
+            final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
+            if (records.length < 5) return false;
+            final recent = records.take(5).toList();
+            return recent.where((record) => record.isCorrect).length / recent.length >= 0.8;
+          }).toList();
+          final adaptiveLesson = lessonsNeedingPractice.isNotEmpty
+              ? lessonsNeedingPractice.first
+              : nextUnseenLesson ?? (strongLessons.isNotEmpty ? strongLessons.first : null);
+          final adaptiveLessonIsWeak = lessonsNeedingPractice.isNotEmpty;
+          final adaptiveLessonIsNew = !adaptiveLessonIsWeak &&
+              adaptiveLesson != null &&
+              (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).isEmpty;
           final history = allHistory.where((r) => r.level == selectedLevel.label && (subjectIds.contains(r.subjectId) || r.subjectId.startsWith('composition_${selectedLevel.name}_${selectedTrack.name}_${selectedSeries}_'))).toList();
           final exercisesBySubject = <String, List<String>>{};
           for (final subject in subjects) {
@@ -479,6 +514,50 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                 ),
               ),
+              if (adaptiveLesson != null) ...[
+                const SizedBox(height: 14),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(children: [
+                          Icon(Icons.psychology_alt_rounded, color: Color(0xFF087443)),
+                          SizedBox(width: 8),
+                          Expanded(child: Text('Ma prochaine étape', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(
+                          adaptiveLessonIsWeak
+                              ? 'On reprend cette notion : tes dernières réponses montrent qu’un entraînement supplémentaire peut t’aider.'
+                              : adaptiveLessonIsNew
+                                  ? 'Découvrons une nouvelle notion de ton programme, étape par étape.'
+                                  : 'Tes réponses récentes sont encourageantes. Tu peux consolider tes acquis avec un nouvel entraînement.',
+                        ),
+                        const SizedBox(height: 6),
+                        Text(adaptiveLesson.title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF006A4E))),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              await Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => ExerciseScreen(lesson: adaptiveLesson),
+                                ),
+                              );
+                              if (context.mounted) _refresh();
+                            },
+                            icon: const Icon(Icons.fitness_center_rounded),
+                            label: Text(adaptiveLessonIsWeak ? 'M’entraîner encore' : 'Commencer les exercices'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               Card(
                 child: Padding(
