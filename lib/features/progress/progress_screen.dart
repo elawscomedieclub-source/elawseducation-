@@ -89,6 +89,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final reviewIds = snapshot.data![2] as Set<String>;
           final attempts = snapshot.data![3] as List<ExerciseAttemptRecord>;
           final dueReviewIds = AdaptiveLearningService.dueReviewExerciseIds(progress: progress, attempts: attempts);
+          final upcomingReviewCounts = AdaptiveLearningService.upcomingReviewCounts(progress: progress, attempts: attempts);
           final studyStreak = AdaptiveLearningService.currentStudyStreak(attempts);
           final learningBarrierCounts = snapshot.data![4] as Map<String, int>;
           final now = DateTime.now();
@@ -602,6 +603,38 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(children: [
+                        Icon(Icons.calendar_month_rounded, color: Color(0xFF087443)),
+                        SizedBox(width: 8),
+                        Expanded(child: Text('Mon calendrier de mémorisation',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                      ]),
+                      const SizedBox(height: 6),
+                      const Text('Après tes réussites, PROFTOGO programme des rappels pour t’aider à garder les notions en mémoire.'),
+                      const SizedBox(height: 12),
+                      Row(children: [
+                        _reviewDateTile('Demain', upcomingReviewCounts[1] ?? 0),
+                        const SizedBox(width: 6),
+                        _reviewDateTile('3 jours', upcomingReviewCounts[3] ?? 0),
+                        const SizedBox(width: 6),
+                        _reviewDateTile('7 jours', upcomingReviewCounts[7] ?? 0),
+                        const SizedBox(width: 6),
+                        _reviewDateTile('30 jours', upcomingReviewCounts[30] ?? 0),
+                      ]),
+                      const SizedBox(height: 8),
+                      const Text('Les révisions déjà arrivées à échéance apparaissent dans « Révisions intelligentes ». ',
+                          style: TextStyle(fontSize: 11, color: Colors.black54)),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -786,6 +819,23 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ),
     );
   }
+
+  Widget _reviewDateTile(String label, int count) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F5F0),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(children: [
+        Text('$count', style: const TextStyle(
+          fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF006A4E))),
+        const SizedBox(height: 3),
+        Text(label, textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+      ]),
+    ),
+  );
 
   Widget _statCard(String label, String value, IconData icon) => Container(
     padding: const EdgeInsets.all(14),
