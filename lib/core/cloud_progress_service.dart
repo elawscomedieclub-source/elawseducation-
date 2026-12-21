@@ -118,6 +118,65 @@ class CloudProgressService {
     );
   }
 
+  /// Fusionne les tentatives de l'élève connecté entre ses appareils.
+  /// Une tentative est identifiée par exercice, date et résultat ; seules les
+  /// 200 plus récentes sont conservées pour limiter la taille du document.
+  static Future<List<Map<String, dynamic>>?> mergeAttemptHistoryForCurrentUser({
+    required List<Map<String, dynamic>> attempts,
+  }) async {
+    final document = _progressDocument();
+    if (document == null) return null;
+
+    return FirebaseFirestore.instance.runTransaction<List<Map<String, dynamic>>>(
+      (transaction) async {
+        final snapshot = await transaction.get(document);
+        final data = snapshot.data() ?? <String, dynamic>{};
+        final stored = data['attemptHistory'];
+        final combined = <String, Map<String, dynamic>>{};
+
+        void addAttempt(dynamic value) {
+          if (value is! Map) return;
+          final attempt = Map<String, dynamic>.from(value);
+          final exerciseId = attempt['exerciseId'];
+          final lessonId = attempt['lessonId'];
+          final timestamp = attempt['timestamp'];
+          final isCorrect = attempt['isCorrect'];
+          if (exerciseId is! String || exerciseId.isEmpty ||
+              lessonId is! String || lessonId.isEmpty ||
+              timestamp is! String || DateTime.tryParse(timestamp) == null ||
+              isCorrect is! bool) return;
+          final key = '$exerciseId|$timestamp|$isCorrect';
+          combined[key] = {
+            'exerciseId': exerciseId,
+            'lessonId': lessonId,
+            'timestamp': timestamp,
+            'isCorrect': isCorrect,
+          };
+        }
+
+        if (stored is List) {
+          for (final attempt in stored) {
+            addAttempt(attempt);
+          }
+        }
+        for (final attempt in attempts) {
+          addAttempt(attempt);
+        }
+
+        final merged = combined.values.toList()
+          ..sort((a, b) => DateTime.parse(b['timestamp'] as String)
+              .compareTo(DateTime.parse(a['timestamp'] as String)));
+        if (merged.length > 200) merged.removeRange(200, merged.length);
+
+        transaction.set(document, {
+          'attemptHistory': merged,
+          'attemptHistoryUpdatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        return merged;
+      },
+    );
+  }
+
   /// Enregistre uniquement les données pédagogiques de progression.
   static Future<void> saveForCurrentUser({
     required Set<String> answeredExerciseIds,
