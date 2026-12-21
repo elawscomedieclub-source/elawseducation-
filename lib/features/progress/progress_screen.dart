@@ -240,6 +240,44 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.flag_rounded, color: Color(0xFF087443)),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text('Mon petit objectif du jour',
+                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                          ),
+                          Text('${activityCounts.last.clamp(0, 3)}/3',
+                              style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF087443))),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        activityCounts.last >= 3
+                            ? 'Bravo ! Ton objectif est atteint. Continue à apprendre à ton rythme !'
+                            : 'Essaie de faire 3 exercices aujourd’hui. Même quelques minutes de travail font progresser.',
+                        style: const TextStyle(height: 1.4),
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: (activityCounts.last / 3).clamp(0.0, 1.0),
+                          minHeight: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
