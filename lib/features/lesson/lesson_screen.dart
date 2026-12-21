@@ -180,6 +180,7 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
   bool _showUnderstandingCheck = false;
   bool _needsLessonReview = false;
   bool _understandingConfirmed = false;
+  final Set<int> _recalledKeyPointIndices = <int>{};
 
   double _defaultSpeechRateForLesson() {
     final chapter = [...demoChapters, ...annualCoreChapters].where((item) => item.id == widget.lesson.chapterId);
@@ -650,7 +651,38 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
                       ),
                     )
                   else ...[
-                    const Text('Peux-tu expliquer l’idée principale de cette leçon sans regarder le cours ?',
+                    const Text('Petit défi de mémoire : sans regarder le cours, vérifie les idées que tu arrives à expliquer avec tes propres mots.',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    if (lesson.keyPoints.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      ...lesson.keyPoints.asMap().entries.map((entry) =>
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _recalledKeyPointIndices.contains(entry.key),
+                          title: Text(entry.value),
+                          subtitle: const Text('Je peux expliquer cette idée'),
+                          onChanged: (checked) => setState(() {
+                            if (checked == true) {
+                              _recalledKeyPointIndices.add(entry.key);
+                            } else {
+                              _recalledKeyPointIndices.remove(entry.key);
+                            }
+                            _understandingConfirmed = false;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: _recalledKeyPointIndices.length / lesson.keyPoints.length,
+                        minHeight: 7,
+                      ),
+                      const SizedBox(height: 5),
+                      Text('${_recalledKeyPointIndices.length} idée(s) maîtrisée(s) sur ${lesson.keyPoints.length}'),
+                    ],
+                    const SizedBox(height: 12),
+                    const Text('Maintenant, peux-tu expliquer l’idée principale de cette leçon sans regarder le cours ?',
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 9),
                     Wrap(
