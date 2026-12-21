@@ -43,6 +43,54 @@ class SubjectsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF087443), Color(0xFF034D35)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF034D35).withValues(alpha: 0.16),
+                  blurRadius: 16,
+                  offset: const Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.school_rounded, color: Colors.white70, size: 18),
+                    SizedBox(width: 7),
+                    Text('MON CARTABLE SCOLAIRE',
+                        style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  selectedLevel.label +
+                      (selectedLevel.index >= SchoolLevel.seconde.index
+                          ? ' • ${selectedTrack.label} • Série ${selectedSeries}'
+                          : ''),
+                  style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text('${subjects.length} matière(s) dans ton cartable',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 5),
+                const Text(
+                  'Ouvre une matière pour retrouver tes chapitres, tes leçons et tes exercices corrigés. Avance à ton rythme !',
+                  style: TextStyle(color: Colors.white70, height: 1.35),
+                ),
+              ],
+            ),
+          ),
           if (selectedLevel == SchoolLevel.cp2)
             Card(
               color: const Color(0xFFE8F5EF),
@@ -225,12 +273,9 @@ class SubjectsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 12),
-            child: Text(
-              'Classe : ${selectedLevel.label}${selectedLevel.index >= SchoolLevel.seconde.index ? ' • ${selectedTrack.label} • Série ${selectedSeries}' : ''}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+          const Padding(
+            padding: EdgeInsets.only(top: 4, bottom: 12),
+            child: Text('Mes matières', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           ),
           if (subjects.isEmpty)
             Card(
