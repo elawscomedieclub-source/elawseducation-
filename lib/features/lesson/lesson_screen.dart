@@ -197,6 +197,7 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
   void initState() {
     super.initState();
     _speechRate = _defaultSpeechRateForLesson();
+    _loadSavedSpeechRate();
     ProgressService.saveLastLesson(widget.lesson.id);
     _tts.setStartHandler(() {
       if (mounted) setState(() { _speaking = true; _paused = false; });
@@ -211,6 +212,19 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
       if (mounted) setState(() => _speaking = false);
     });
     _tts.awaitSpeakCompletion(true);
+  }
+
+  Future<void> _loadSavedSpeechRate() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedRate = prefs.getDouble('proftogo_voice_rate');
+    if (!mounted || savedRate == null) return;
+    setState(() => _speechRate = savedRate.clamp(0.50, 1.0).toDouble());
+  }
+
+  Future<void> _changeSpeechRate(double value) async {
+    setState(() => _speechRate = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('proftogo_voice_rate', value);
   }
 
   String get _lessonText {
@@ -234,8 +248,7 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
           await _tts.setVoice({'name': voiceName, 'locale': voiceLocale});
         }
       }
-      final savedRate = prefs.getDouble('proftogo_voice_rate');
-      await _tts.setSpeechRate((savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble());
+      await _tts.setSpeechRate(_speechRate.clamp(0.50, 1.0).toDouble());
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
       if (mounted) setState(() { _speaking = true; _paused = false; });
@@ -531,11 +544,11 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
                     Expanded(
                       child: Slider(
                         value: _speechRate,
-                        min: 0.30,
-                        max: 0.75,
-                        divisions: 9,
+                        min: 0.50,
+                        max: 1.0,
+                        divisions: 10,
                         label: _speechRate.toStringAsFixed(2),
-                        onChanged: (value) => setState(() => _speechRate = value),
+                        onChanged: _changeSpeechRate,
                       ),
                     ),
                     const Text('Rapide'),
