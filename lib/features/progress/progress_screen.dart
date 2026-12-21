@@ -13,6 +13,7 @@ import '../../data/sample/supplemental_curriculum.dart';
 import '../../data/sample/annual_core_catalog.dart';
 import '../../data/models/models.dart';
 import '../lesson/exercise_screen.dart';
+import '../lesson/lesson_screen.dart';
 import '../lesson/supplemental_curriculum_screen.dart';
 import '../../shared/widgets/menu_button.dart';
 
@@ -441,10 +442,32 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                                 style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF006A4E))),
                             const SizedBox(height: 4),
                             Text(learnerAdvice.message),
-                            if (learnerAdvice.lessonId != null) ...[
+                            if (learnerAdvice.lessonId != null &&
+                                selectedLessons.any((lesson) => lesson.id == learnerAdvice.lessonId)) ...[
                               const SizedBox(height: 6),
-                              Text('Leçon à revoir : ${selectedLessons.firstWhere((lesson) => lesson.id == learnerAdvice.lessonId).title}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                              Text(
+                                'Leçon à revoir : ${selectedLessons.firstWhere((lesson) => lesson.id == learnerAdvice.lessonId).title}',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 4),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: OutlinedButton.icon(
+                                  onPressed: () async {
+                                    final lesson = selectedLessons.firstWhere(
+                                      (item) => item.id == learnerAdvice.lessonId,
+                                    );
+                                    await Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (_) => LessonContentScreen(lesson: lesson),
+                                      ),
+                                    );
+                                    if (context.mounted) _refresh();
+                                  },
+                                  icon: const Icon(Icons.menu_book_rounded),
+                                  label: const Text('Reprendre cette leçon'),
+                                ),
+                              ),
                             ],
                             const SizedBox(height: 6),
                             const Text('Ce conseil se base sur tes réponses récentes dans cette classe et ces matières.',
