@@ -75,7 +75,7 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return <ExerciseAttemptRecord>[];
     final raw = prefs.getStringList(localStorageKey('proftogo_attempt_history', uid)) ?? <String>[];
-    final records = <ExerciseAttemptRecord>[];
+    var records = <ExerciseAttemptRecord>[];
     for (final item in raw) {
       try {
         final decoded = jsonDecode(item);
@@ -86,6 +86,24 @@ class ProgressService {
       } catch (_) {}
     }
     records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    if (uid != null) {
+      try {
+        final merged = await CloudProgressService.mergeAttemptHistoryForCurrentUser(
+          attempts: records.map((record) => record.toJson()).toList(),
+        );
+        if (FirebaseAuth.instance.currentUser?.uid != uid) return <ExerciseAttemptRecord>[];
+        if (merged != null) {
+          records = merged.map(ExerciseAttemptRecord.fromJson).toList()
+            ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+          await prefs.setStringList(
+            localStorageKey('proftogo_attempt_history', uid),
+            records.map((record) => jsonEncode(record.toJson())).toList(),
+          );
+        }
+      } catch (_) {
+        // L'historique local reste disponible si le réseau est indisponible.
+      }
+    }
     return records;
   }
 
@@ -149,6 +167,16 @@ class ProgressService {
     final normalized = normalizeAttemptHistoryForStorage(raw);
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.setStringList(key, normalized);
+    if (uid != null) {
+      try {
+        final records = normalized.map((item) =>
+          ExerciseAttemptRecord.fromJson(jsonDecode(item) as Map<String, dynamic>).toJson()
+        ).toList();
+        await CloudProgressService.mergeAttemptHistoryForCurrentUser(attempts: records);
+      } catch (_) {
+        // La tentative reste enregistrée localement si le cloud est indisponible.
+      }
+    }
   }
 
   // Les erreurs à revoir sont conservées séparément pour chaque compte.
