@@ -541,12 +541,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
               },
             ),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: (_speaking || _listening) ? null : _previewVoice,
-              icon: const Icon(Icons.record_voice_over_outlined),
-              label: const Text('Écouter un exemple de cette voix'),
-            ),
-          ] else const Text('Les voix proposées dépendent du moteur vocal installé sur ton téléphone.'),
+          ] else const Text('Aucune voix détaillée n’est fournie par le moteur vocal. Tu peux tout de même tester la voix par défaut du téléphone avec le style de professeur choisi.'),
+          OutlinedButton.icon(
+            onPressed: (_speaking || _listening) ? null : _previewVoice,
+            icon: const Icon(Icons.record_voice_over_outlined),
+            label: const Text('Écouter le professeur choisi'),
+          ),
           if (_voicesForLanguage.isNotEmpty)
             const Padding(
               padding: EdgeInsets.only(bottom: 10),
