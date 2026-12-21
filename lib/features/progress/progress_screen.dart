@@ -288,51 +288,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                        Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        const Icon(Icons.auto_awesome_rounded, color: Color(0xFF087443)),
-                        const SizedBox(width: 8),
-                        const Expanded(child: Text('Révisions intelligentes', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
-                        Chip(label: Text('${dueReviewIds.length} à revoir')),
-                      ]),
-                      const SizedBox(height: 6),
-                      const Text('ProfTogo te repropose les notions au bon moment : rapidement après une difficulté, puis à intervalles plus espacés lorsque tu réussis.'),
-                      if (dueReviewIds.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Builder(builder: (context) {
-                          final exerciseMap = <String, Exercise>{
-                            for (final item in [...demoExercises, ...annualCoreExercises]) item.id: item,
-                          };
-                          final dueExercise = dueReviewIds.map((id) => exerciseMap[id]).whereType<Exercise>().firstOrNull;
-                          final lesson = dueExercise == null ? null : [...demoLessons, ...annualCoreLessons].where((item) => item.id == dueExercise.lessonId).firstOrNull;
-                          if (dueExercise == null || lesson == null) return const SizedBox.shrink();
-                          return SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () async {
-                                await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ExerciseScreen(lesson: lesson, reviewExerciseId: dueExercise.id)));
-                                if (context.mounted) _refresh();
-                              },
-                              icon: const Icon(Icons.replay_circle_filled_rounded),
-                              label: const Text('Commencer ma révision'),
-                            ),
-                          );
-                        }),
-                      ] else ...[
-                        const SizedBox(height: 8),
-                        const Text('Aucune révision urgente. Continue tes nouvelles leçons : ProfTogo te proposera les rappels lorsqu’ils seront utiles.', style: TextStyle(color: Color(0xFF087443), fontWeight: FontWeight.w600)),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-                children: [
+                          children: [
                             const Text('Mon conseil personnalisé',
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 6),
@@ -356,6 +312,50 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 ),
               ),
               const SizedBox(height: 22),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.auto_awesome_rounded, color: Color(0xFF087443)),
+                        const SizedBox(width: 8),
+                        const Expanded(child: Text('Révisions intelligentes', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                        Chip(label: Text('${dueReviewIds.length} à revoir')),
+                      ]),
+                      const SizedBox(height: 6),
+                      const Text('ProfTogo te repropose les notions au bon moment : rapidement après une difficulté, puis à intervalles plus espacés lorsque tu réussis.'),
+                      if (dueReviewIds.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Builder(builder: (context) {
+                          final exerciseMap = <String, Exercise>{for (final item in [...demoExercises, ...annualCoreExercises]) item.id: item};
+                          final dueExercises = dueReviewIds.map((id) => exerciseMap[id]).whereType<Exercise>().toList();
+                          final dueExercise = dueExercises.isEmpty ? null : dueExercises.first;
+                          final matchingLessons = dueExercise == null ? <Lesson>[] : [...demoLessons, ...annualCoreLessons].where((item) => item.id == dueExercise.lessonId).toList();
+                          final lesson = matchingLessons.isEmpty ? null : matchingLessons.first;
+                          if (dueExercise == null || lesson == null) return const SizedBox.shrink();
+                          return SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () async {
+                                await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ExerciseScreen(lesson: lesson, reviewExerciseId: dueExercise.id)));
+                                if (context.mounted) _refresh();
+                              },
+                              icon: const Icon(Icons.replay_circle_filled_rounded),
+                              label: const Text('Commencer ma révision'),
+                            ),
+                          );
+                        }),
+                      ] else ...[
+                        const SizedBox(height: 8),
+                        const Text('Aucune révision urgente. Continue tes nouvelles leçons : ProfTogo te proposera les rappels lorsqu’ils seront utiles.', style: TextStyle(color: Color(0xFF087443), fontWeight: FontWeight.w600)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   const Expanded(
