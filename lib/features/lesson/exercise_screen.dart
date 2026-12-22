@@ -17,11 +17,14 @@ class ExerciseScreen extends ConsumerStatefulWidget {
   final String? reviewExerciseId;
   /// When set, opens a focused remediation session with only these questions.
   final List<String>? focusExerciseIds;
+  /// Marks the one follow-up practice session, preventing an endless loop.
+  final bool isRemediation;
   const ExerciseScreen({
     super.key,
     required this.lesson,
     this.reviewExerciseId,
     this.focusExerciseIds,
+    this.isRemediation = false,
   });
 
   @override
@@ -320,6 +323,17 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     final evaluatedCount = _sessionAnsweredIds.length;
     final completion = evaluatedCount == 0 ? 0.0 : completedCount / evaluatedCount;
     final missedExercises = items.where((e) => _sessionAnsweredIds.contains(e.id) && !_sessionCorrectIds.contains(e.id)).toList();
+    // Prefer fresh questions from the same lesson for remediation. If the
+    // lesson has no unused alternatives, fall back to the missed questions.
+    final alternativeRemediationExercises = exercisesById.values.where((exercise) =>
+      exercise.lessonId == widget.lesson.id &&
+      !_sessionAnsweredIds.contains(exercise.id) &&
+      !missedExercises.any((missed) => missed.id == exercise.id)
+    ).toList()
+      ..sort((a, b) => a.difficulty.index.compareTo(b.difficulty.index));
+    final remediationExercises = alternativeRemediationExercises.isNotEmpty
+        ? alternativeRemediationExercises
+        : missedExercises;
     final masteryLabel = evaluatedCount == 0
         ? 'Non évalué'
         : completion < 0.5
@@ -494,22 +508,34 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
               ),
             ],
             const SizedBox(height: 22),
-            if (missedExercises.isNotEmpty) ...[
+            if (missedExercises.isNotEmpty && !widget.isRemediation) ...[
               FilledButton.icon(
                 onPressed: () {
                   Navigator.of(context).pushReplacement<void, void>(
                     MaterialPageRoute(
                       builder: (_) => ExerciseScreen(
                         lesson: widget.lesson,
-                        focusExerciseIds: missedExercises.map((exercise) => exercise.id).toList(),
+                        focusExerciseIds: remediationExercises.map((exercise) => exercise.id).toList(),
+                        isRemediation: true,
                       ),
                     ),
                   );
                 },
                 icon: const Icon(Icons.track_changes_rounded),
-                label: Text('Remédiation ciblée (${missedExercises.length} question(s))'),
+                label: Text(alternativeRemediationExercises.isNotEmpty
+                    ? 'M’entraîner avec d’autres questions (${remediationExercises.length})'
+                    : 'Reprendre les questions manquées (${remediationExercises.length})'),
               ),
               const SizedBox(height: 6),
+            ],
+            if (missedExercises.isNotEmpty && widget.isRemediation) ...[
+              const Padding(
+                padding: EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Tu as terminé cette reprise. Relis les points clés avec le professeur avant de refaire toute la leçon.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ],
             FilledButton.icon(
               onPressed: () => setState(() => _currentIndex = 0),
