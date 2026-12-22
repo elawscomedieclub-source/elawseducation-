@@ -155,6 +155,60 @@ class ProgressService {
     return (prefs.getStringList(localStorageKey('proftogo_study_days', uid)) ?? <String>[]).toSet();
   }
 
+  /// Progression du professeur vocal, séparée par UID et par partie de leçon.
+  static Future<Map<String, Map<String, dynamic>>> loadVocalPartProgress() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
+    final raw = prefs.getString(localStorageKey('proftogo_vocal_part_progress', uid));
+    if (raw == null) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return {};
+      return decoded.map((key, value) => MapEntry(
+        key,
+        value is Map<String, dynamic> ? value : <String, dynamic>{},
+      ));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Enregistre une récitation reconnue. Deux bons résultats (>=85 %) sur
+  /// deux jours distincts sont nécessaires avant de déclarer une partie acquise.
+  static Future<void> recordVocalRecitation({
+    required String lessonId,
+    required int partIndex,
+    required int score,
+  }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    final all = await loadVocalPartProgress();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    final id = '$lessonId::$partIndex';
+    final current = Map<String, dynamic>.from(all[id] ?? {});
+    final attempts = (current['attempts'] is List)
+        ? List<dynamic>.from(current['attempts'] as List)
+        : <dynamic>[];
+    final now = DateTime.now();
+    final day = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    attempts.add({'score': score.clamp(0, 100), 'day': day, 'at': now.toUtc().toIso8601String()});
+    if (attempts.length > 20) attempts.removeRange(0, attempts.length - 20);
+    final strongDays = attempts.where((item) =>
+      item is Map && (item['score'] as num? ?? 0) >= 85
+    ).map((item) => item['day']?.toString() ?? '').where((value) => value.isNotEmpty).toSet();
+    all[id] = {
+      'attempts': attempts,
+      'lastScore': score.clamp(0, 100),
+      'bestScore': attempts.map((item) => item is Map ? (item['score'] as num? ?? 0).toInt() : 0).fold<int>(0, (a, b) => a > b ? a : b),
+      'mastered': strongDays.length >= 2,
+      'updatedAt': now.toUtc().toIso8601String(),
+    };
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await prefs.setString(localStorageKey('proftogo_vocal_part_progress', uid), jsonEncode(all));
+  }
+
   static Future<int> loadStudyDayCount() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
