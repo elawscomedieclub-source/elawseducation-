@@ -181,6 +181,8 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
   bool _needsLessonReview = false;
   bool _understandingConfirmed = false;
   final Set<int> _recalledKeyPointIndices = <int>{};
+  int _memorizationIndex = 0;
+  final Set<int> _memorizedSectionIndices = <int>{};
 
   double _defaultSpeechRateForLesson() {
     final chapter = [...demoChapters, ...annualCoreChapters].where((item) => item.id == widget.lesson.chapterId);
@@ -233,6 +235,67 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
         ? ''
         : ' À retenir : ${widget.lesson.keyPoints.join('. ')}.';
     return '${widget.lesson.title}. ${widget.lesson.summary}. ${widget.lesson.content}.$points';
+  }
+
+  List<String> get _memorizationSections {
+    final paragraphs = widget.lesson.content
+        .split(RegExp(r'\\n\\s*\\n'))
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    final sections = <String>[
+      widget.lesson.summary.trim(),
+      ...paragraphs,
+      ...widget.lesson.keyPoints.map((point) => 'À retenir : $point'),
+    ].where((part) => part.isNotEmpty).toList();
+    return sections.isEmpty ? [widget.lesson.title] : sections;
+  }
+
+  Future<void> _readMemorizationSection() async {
+    final sections = _memorizationSections;
+    if (_memorizationIndex >= sections.length) return;
+    try {
+      await _tts.stop();
+      final prefs = await SharedPreferences.getInstance();
+      await _tts.setLanguage(prefs.getString('proftogo_voice_language') ?? 'fr-FR');
+      final savedVoiceKey = prefs.getString('proftogo_voice_key');
+      if (savedVoiceKey != null) {
+        final separator = savedVoiceKey.lastIndexOf('|');
+        if (separator > 0) {
+          await _tts.setVoice({
+            'name': savedVoiceKey.substring(0, separator),
+            'locale': savedVoiceKey.substring(separator + 1),
+          });
+        }
+      }
+      await _tts.setSpeechRate(_speechRate.clamp(0.50, 1.0).toDouble());
+      await _tts.setPitch(1.0);
+      await _tts.setVolume(1.0);
+      if (mounted) setState(() { _speaking = true; _paused = false; });
+      await _tts.speak(sections[_memorizationIndex]);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { _speaking = false; _paused = false; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('La lecture vocale est indisponible sur cet appareil.')),
+      );
+    }
+  }
+
+  void _confirmMemorizedSection() {
+    final total = _memorizationSections.length;
+    setState(() {
+      _memorizedSectionIndices.add(_memorizationIndex);
+      if (_memorizationIndex < total - 1) {
+        _memorizationIndex++;
+      }
+    });
+    if (_memorizationIndex == total - 1 &&
+        _memorizedSectionIndices.length == total) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bravo ! Tu as parcouru toutes les parties du cours. Reviens les réciter sans regarder pour vérifier ta mémoire.')),
+      );
+    }
   }
 
   Future<void> _startReading() async {
@@ -592,6 +655,86 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
+          Card(
+            elevation: 2,
+            color: Theme.of(context).colorScheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Builder(builder: (context) {
+                final sections = _memorizationSections;
+                final finished = _memorizedSectionIndices.length == sections.length;
+                final current = _memorizationIndex.clamp(0, sections.length - 1);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      const Icon(Icons.record_voice_over_rounded, size: 26),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text('Mon professeur vocal — je lis et je mémorise',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                    ]),
+                    const SizedBox(height: 7),
+                    const Text('Écoute une petite partie, lis-la à ton tour à voix haute, puis répète-la avec tes propres mots. Quand tu la connais, valide pour passer à la suivante.'),
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(
+                      value: _memorizedSectionIndices.length / sections.length,
+                      minHeight: 8,
+                    ),
+                    const SizedBox(height: 6),
+                    Text('${_memorizedSectionIndices.length} partie(s) mémorisée(s) sur ${sections.length}'),
+                    const SizedBox(height: 12),
+                    if (!finished) ...[
+                      Text('ÉTAPE ${current + 1} / ${sections.length}',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(sections[current],
+                            style: const TextStyle(fontSize: 16, height: 1.55)),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: _readMemorizationSection,
+                          icon: const Icon(Icons.volume_up_rounded),
+                          label: const Text('Le professeur lit cette partie'),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('À toi : lis le passage à haute voix, puis répète-le une deuxième fois sans regarder si possible. Tu peux réécouter autant que nécessaire.',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _confirmMemorizedSection,
+                          icon: const Icon(Icons.check_circle_outline_rounded),
+                          label: const Text('J’ai lu et répété, je passe à la suite'),
+                        ),
+                      ),
+                    ] else ...[
+                      const Text('Félicitations ! Tu as travaillé toutes les parties. Ferme le cours quelques instants et essaie de le réciter de mémoire. Si tu bloques, reviens écouter la partie concernée.',
+                          style: TextStyle(fontWeight: FontWeight.w700, height: 1.4)),
+                      OutlinedButton.icon(
+                        onPressed: () => setState(() {
+                          _memorizationIndex = 0;
+                          _memorizedSectionIndices.clear();
+                        }),
+                        icon: const Icon(Icons.replay_rounded),
+                        label: const Text('Recommencer la mémorisation'),
+                      ),
+                    ],
+                  ],
+                );
+              }),
+            ),
+          ),
           ..._buildCourseBlocks(context, lesson.content),
           LessonVisualSupport(lesson: lesson),
           ExtendedLessonVisualSupport(lesson: lesson),
