@@ -292,6 +292,30 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 final ids = exercisesBySubject[subject.id] ?? const <String>[];
                 final total = ids.length;
                 final mastered = ids.where(progress.correctExerciseIds.contains).length;
+                final chapterIds = [...demoChapters, ...annualCoreChapters]
+                    .where((chapter) => chapter.subjectId == subject.id)
+                    .map((chapter) => chapter.id)
+                    .toSet();
+                final lessonIds = [...demoLessons, ...annualCoreLessons]
+                    .where((lesson) => chapterIds.contains(lesson.chapterId))
+                    .map((lesson) => lesson.id)
+                    .toSet();
+                final subjectAttempts = selectedAttempts
+                    .where((attempt) => lessonIds.contains(attempt.lessonId))
+                    .toList();
+                final subjectCorrect = subjectAttempts.where((attempt) => attempt.isCorrect).length;
+                final subjectAccuracy = subjectAttempts.isEmpty
+                    ? 0
+                    : (subjectCorrect / subjectAttempts.length * 100).round();
+                final subjectAdvice = subjectAttempts.isEmpty
+                    ? 'Commence par une courte leçon pour établir ton niveau.'
+                    : subjectAttempts.length < 5
+                        ? 'Bilan provisoire : réalise encore ${5 - subjectAttempts.length} tentative(s) pour affiner le conseil.'
+                        : subjectAccuracy < 50
+                            ? 'Priorité : reprends une leçon et refais les exercices corrigés.'
+                            : subjectAccuracy < 80
+                                ? 'Continue avec des exercices ciblés pour consolider.'
+                                : 'Bon résultat récent : programme une révision pour retenir durablement.';
                 final ratio = total == 0 ? 0.0 : mastered / total;
                 final stage = ratio >= 1
                     ? 'Maîtrisé'
@@ -335,6 +359,16 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                               : '$mastered bonne(s) réponse(s) sur $total exercice(s) • ${(ratio * 100).round()} %',
                           style: const TextStyle(fontSize: 12, color: Colors.black54),
                         ),
+                        const SizedBox(height: 5),
+                        Text(
+                          subjectAttempts.isEmpty
+                              ? 'Aucune tentative récente dans cette matière.'
+                              : 'Résultats récents : $subjectCorrect/${subjectAttempts.length} • $subjectAccuracy %',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(subjectAdvice,
+                            style: const TextStyle(fontSize: 12, height: 1.3, color: Colors.black87)),
                       ],
                     ),
                   ),
