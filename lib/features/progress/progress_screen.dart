@@ -152,10 +152,13 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           }
           final lessonsNeedingPractice = selectedLessons.where((lesson) {
             final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
-            if (records.length < 2) return false;
+            // Trois réponses récentes au minimum évitent de classer une leçon
+            // sur une seule erreur isolée. Les cinq dernières tentatives sont
+            // utilisées dès qu'elles sont disponibles.
+            if (records.length < 3) return false;
             final recent = records.take(5).toList();
             final errors = recent.where((record) => !record.isCorrect).length;
-            return errors >= 2 || errors / recent.length >= 0.5;
+            return errors >= 2 && errors / recent.length >= 0.4;
           }).toList()
             ..sort((a, b) {
               final aRecords = (attemptsByLesson[a.id] ?? []).take(5).toList();
@@ -181,6 +184,13 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final adaptiveLessonIsNew = !adaptiveLessonIsWeak &&
               adaptiveLesson != null &&
               (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).isEmpty;
+          final adaptiveLessonIsStrong = !adaptiveLessonIsWeak &&
+              !adaptiveLessonIsNew &&
+              adaptiveLesson != null &&
+              (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).length >= 5 &&
+              (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[])
+                  .take(5).where((record) => record.isCorrect).length /
+                  (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).length >= 0.8;
           final history = allHistory.where((r) => r.level == selectedLevel.label && (subjectIds.contains(r.subjectId) || r.subjectId.startsWith('composition_${selectedLevel.name}_${selectedTrack.name}_${selectedSeries}_'))).toList();
           final exercisesBySubject = <String, List<String>>{};
           for (final subject in subjects) {
@@ -674,10 +684,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         const SizedBox(height: 8),
                         Text(
                           adaptiveLessonIsWeak
-                              ? 'On reprend cette notion : tes dernières réponses montrent qu’un entraînement supplémentaire peut t’aider.'
+                              ? 'Renforcement ciblé : plusieurs réponses récentes montrent que cette notion mérite un nouvel entraînement.'
                               : adaptiveLessonIsNew
-                                  ? 'Découvrons une nouvelle notion de ton programme, étape par étape.'
-                                  : 'Tes réponses récentes sont encourageantes. Tu peux consolider tes acquis avec un nouvel entraînement.',
+                                  ? 'Découverte : commence cette notion progressivement, avec des explications et des exercices guidés.'
+                                  : adaptiveLessonIsStrong
+                                      ? 'Défi : tes cinq dernières réponses montrent de bons acquis. Essaie maintenant de les mobiliser dans un nouvel entraînement.'
+                                      : 'Consolidation : poursuis les exercices pour confirmer tes acquis et progresser régulièrement.',
                         ),
                         const SizedBox(height: 6),
                         Text(adaptiveLesson.title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF006A4E))),
@@ -694,7 +706,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                               if (context.mounted) _refresh();
                             },
                             icon: const Icon(Icons.fitness_center_rounded),
-                            label: Text(adaptiveLessonIsWeak ? 'M’entraîner encore' : 'Commencer les exercices'),
+                            label: Text(
+                              adaptiveLessonIsWeak
+                                  ? 'Renforcer cette notion'
+                                  : adaptiveLessonIsNew
+                                      ? 'Découvrir cette notion'
+                                      : adaptiveLessonIsStrong
+                                          ? 'Relever le défi'
+                                          : 'Consolider mes acquis',
+                            ),
                           ),
                         ),
                       ],
