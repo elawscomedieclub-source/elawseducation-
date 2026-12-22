@@ -36,10 +36,34 @@ class Lesson extends Equatable {
   const Lesson({required this.id, required this.chapterId, required this.title, required this.content, required this.summary, this.durationMinutes = 15, this.isCompleted = false, this.keyPoints = const []});
   @override List<Object?> get props => [id, chapterId, title];
 }
+enum ExerciseDifficulty { easy, medium, hard }
+
+extension ExerciseDifficultyX on ExerciseDifficulty {
+  String get label => switch (this) {
+    ExerciseDifficulty.easy => 'Facile',
+    ExerciseDifficulty.medium => 'Moyen',
+    ExerciseDifficulty.hard => 'Difficile',
+  };
+}
+
 class Exercise extends Equatable {
-  final String id, lessonId, question; final List<String> options; final int correctIndex; final String explanation;
-  const Exercise({required this.id, required this.lessonId, required this.question, required this.options, required this.correctIndex, required this.explanation});
-  @override List<Object?> get props => [id, lessonId];
+  final String id, lessonId, question;
+  final List<String> options;
+  final int correctIndex;
+  final String explanation;
+  /// Niveau éditorial de la question. Les anciens exercices restent moyens
+  /// tant qu'ils n'ont pas été explicitement classés dans le catalogue.
+  final ExerciseDifficulty difficulty;
+  const Exercise({
+    required this.id,
+    required this.lessonId,
+    required this.question,
+    required this.options,
+    required this.correctIndex,
+    required this.explanation,
+    this.difficulty = ExerciseDifficulty.medium,
+  });
+  @override List<Object?> get props => [id, lessonId, difficulty];
 }
 class UserProgress extends Equatable {
   final String userId; final SchoolLevel level; final int totalXp, currentStreak, longestStreak; final Map<String, double> subjectProgress;
