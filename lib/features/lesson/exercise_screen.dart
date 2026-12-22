@@ -603,12 +603,32 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                     const SizedBox(height: 8),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text('Explication : ${exercise.explanation}'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Correction du professeur',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 8),
+                          Text(
+                            '1. Je repère la notion : ${widget.lesson.title}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 5),
+                          Text('2. Je retrouve la bonne réponse : ${exercise.options[exercise.correctIndex]}'),
+                          const SizedBox(height: 5),
+                          Text('3. Je comprends pourquoi : ${exercise.explanation}'),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Conseil : relis cette correction, puis essaie d’expliquer avec tes propres mots pourquoi cette réponse est juste.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                   if (_feedback.containsKey(exercise.id) && !answered) ...[
