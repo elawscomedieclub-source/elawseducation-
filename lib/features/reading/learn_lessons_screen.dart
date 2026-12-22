@@ -265,7 +265,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         }
       }
     });
-    if (result.finalResult) unawaited(_saveCurrentRecitation());
+    if (result.finalResult && !_oralMode) unawaited(_saveCurrentRecitation());
   }
 
   String _normal(String s) => s.toLowerCase()
@@ -295,7 +295,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       if (_oralMode && _oralAnswer.isNotEmpty) _oralFeedback = _oralEvaluation(_oralAnswer);
       else if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
     });
-    unawaited(_saveCurrentRecitation());
+    if (!_oralMode) unawaited(_saveCurrentRecitation());
   }
 
   Future<void> _backToList() async {
