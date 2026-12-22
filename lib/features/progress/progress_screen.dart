@@ -150,6 +150,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           for (final attempt in selectedAttempts) {
             attemptsByLesson.putIfAbsent(attempt.lessonId, () => []).add(attempt);
           }
+          // Une réussite durable doit être confirmée sur plusieurs jours,
+          // et non déduite d'une seule séance intensive.
+          bool hasStableMastery(List<ExerciseAttemptRecord> records) {
+            final recent = records.take(5).toList();
+            if (recent.length < 5) return false;
+            final correct = recent.where((record) => record.isCorrect).length;
+            final studyDays = recent.map((record) {
+              final date = record.timestamp.toLocal();
+              return '${date.year}-${date.month}-${date.day}';
+            }).toSet();
+            return correct / recent.length >= 0.8 && studyDays.length >= 2;
+          }
           final lessonsNeedingPractice = selectedLessons.where((lesson) {
             final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
             // Trois réponses récentes au minimum évitent de classer une leçon
@@ -173,9 +185,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           );
           final strongLessons = selectedLessons.where((lesson) {
             final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
-            if (records.length < 5) return false;
-            final recent = records.take(5).toList();
-            return recent.where((record) => record.isCorrect).length / recent.length >= 0.8;
+            return hasStableMastery(records);
           }).toList();
           final adaptiveLesson = lessonsNeedingPractice.isNotEmpty
               ? lessonsNeedingPractice.first
@@ -188,9 +198,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               !adaptiveLessonIsNew &&
               adaptiveLesson != null &&
               (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).length >= 5 &&
-              (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[])
-                  .take(5).where((record) => record.isCorrect).length /
-                  (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).length >= 0.8;
+              hasStableMastery(attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]);
           final history = allHistory.where((r) => r.level == selectedLevel.label && (subjectIds.contains(r.subjectId) || r.subjectId.startsWith('composition_${selectedLevel.name}_${selectedTrack.name}_${selectedSeries}_'))).toList();
           final exercisesBySubject = <String, List<String>>{};
           for (final subject in subjects) {
@@ -232,7 +240,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             final accuracy = records.isEmpty ? 0.0 : correct / records.length;
             final status = records.isEmpty
                 ? 'À découvrir'
-                : records.length >= 5 && accuracy >= 0.8
+                : hasStableMastery(attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[])
                     ? 'Maîtrisée'
                     : records.length >= 2 && (1 - accuracy) >= 0.4
                         ? 'À renforcer'
@@ -336,7 +344,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               const Text('Bilan de compréhension par notion',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
-              const Text('Ce bilan utilise tes cinq dernières tentatives au maximum. Une notion est dite maîtrisée après plusieurs réussites régulières.',
+              const Text('Une notion est considérée comme maîtrisée après au moins 5 tentatives récentes, avec 80 % de réussite ou plus, réparties sur au moins 2 jours différents.',
                   style: TextStyle(height: 1.35)),
               const SizedBox(height: 10),
               if (lessonMastery.isEmpty)
