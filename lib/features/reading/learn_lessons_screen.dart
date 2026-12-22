@@ -1,0 +1,236 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/school_level_provider.dart';
+import '../../data/models/models.dart';
+import '../../data/sample/sample_data.dart';
+import '../../data/sample/annual_core_catalog.dart';
+import '../../shared/widgets/menu_button.dart';
+
+/// Espace autonome pour apprendre les leçons avec un accompagnement vocal.
+class LearnLessonsScreen extends ConsumerStatefulWidget {
+  const LearnLessonsScreen({super.key});
+  @override
+  ConsumerState<LearnLessonsScreen> createState() => _LearnLessonsScreenState();
+}
+
+class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
+  final FlutterTts _tts = FlutterTts();
+  final SpeechToText _speech = SpeechToText();
+  Lesson? _lesson;
+  List<String> _parts = [];
+  int _part = 0;
+  bool _speaking = false, _listening = false;
+  String _recognized = '';
+  String? _feedback;
+
+  @override
+  void initState() {
+    super.initState();
+    _tts.awaitSpeakCompletion(true);
+    _tts.setStartHandler(() { if (mounted) setState(() => _speaking = true); });
+    _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
+    _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
+    _tts.setErrorHandler((_) { if (mounted) setState(() => _speaking = false); });
+  }
+
+  List<Lesson> _lessons(SchoolLevel level, SchoolTrack track, String series) {
+    final subjects = mergeSubjectsByPath(
+      demoSubjects.where((s) => subjectMatchesPath(s, level, track, series)),
+      annualCoreSubjects.where((s) => subjectMatchesPath(s, level, track, series)),
+    );
+    final ids = subjects.map((s) => s.id).toSet();
+    final chapterIds = [...demoChapters, ...annualCoreChapters]
+        .where((c) => ids.contains(c.subjectId)).map((c) => c.id).toSet();
+    final unique = <String, Lesson>{};
+    for (final l in [...demoLessons.whereType<Lesson>(), ...annualCoreLessons]) {
+      if (chapterIds.contains(l.chapterId)) unique.putIfAbsent(l.id, () => l);
+    }
+    return unique.values.toList();
+  }
+
+  List<String> _splitLesson(Lesson lesson) {
+    final result = <String>[];
+    if (lesson.summary.trim().isNotEmpty) result.add('Résumé : ${lesson.summary}');
+    result.addAll(lesson.content
+        .split(RegExp(r'\n\s*\n|(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])'))
+        .map((s) => s.trim()).where((s) => s.length > 12));
+    if (lesson.keyPoints.isNotEmpty) result.add('À retenir : ${lesson.keyPoints.join('. ')}.');
+    if (result.isEmpty) result.add(lesson.content.trim().isEmpty ? lesson.title : lesson.content.trim());
+    return result;
+  }
+
+  Future<void> _choose(Lesson lesson) async {
+    await _tts.stop();
+    await _speech.stop();
+    setState(() {
+      _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
+      _recognized = ''; _feedback = null; _speaking = false; _listening = false;
+    });
+  }
+
+  Future<void> _speak() async {
+    if (_parts.isEmpty) return;
+    try {
+      await _speech.stop();
+      await _tts.stop();
+      final prefs = await SharedPreferences.getInstance();
+      await _tts.setLanguage('fr-FR');
+      final key = prefs.getString('proftogo_voice_key');
+      if (key != null && key.contains('|')) {
+        final i = key.lastIndexOf('|');
+        await _tts.setVoice({'name': key.substring(0, i), 'locale': key.substring(i + 1)});
+      }
+      await _tts.setSpeechRate((prefs.getDouble('proftogo_voice_rate') ?? .72).clamp(.5, 1.0).toDouble());
+      await _tts.setPitch((prefs.getDouble('proftogo_voice_pitch') ?? 1.0).clamp(.75, 1.3).toDouble());
+      await _tts.speak(_parts[_part]);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lecture vocale indisponible sur cet appareil.')));
+    }
+  }
+
+  Future<void> _listen() async {
+    await _tts.stop();
+    setState(() { _recognized = ''; _feedback = null; });
+    try {
+      final available = await _speech.initialize(
+        onStatus: (s) { if (mounted) setState(() => _listening = s == 'listening'); },
+        onError: (e) {
+          if (!mounted) return;
+          setState(() => _listening = false);
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Microphone : ${e.errorMsg}')));
+        },
+      );
+      if (!available) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reconnaissance vocale indisponible. Vérifie le microphone et le service vocal du téléphone.')));
+        return;
+      }
+      await _speech.listen(
+        localeId: 'fr-FR',
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 5),
+        onResult: _onResult,
+      );
+      if (mounted) setState(() => _listening = _speech.isListening);
+    } catch (_) {
+      if (mounted) setState(() => _listening = false);
+    }
+  }
+
+  void _onResult(SpeechRecognitionResult result) {
+    if (!mounted) return;
+    setState(() {
+      _recognized = result.recognizedWords;
+      if (result.finalResult) {
+        _listening = false;
+        _feedback = _compare(_parts[_part], _recognized);
+      }
+    });
+  }
+
+  String _normal(String s) => s.toLowerCase()
+      .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  String _compare(String expected, String actual) {
+    final wanted = _normal(expected).split(' ').where((w) => w.length > 2).toSet();
+    final said = _normal(actual).split(' ').where((w) => w.length > 2).toSet();
+    if (wanted.isEmpty || said.isEmpty) return 'Je n’ai pas reçu assez de mots. Réessaie doucement.';
+    final score = (wanted.intersection(said).length / wanted.length * 100).round();
+    if (score >= 85) return 'Très bonne répétition : environ $score % des mots importants ont été reconnus. Répète encore une fois pour mémoriser.';
+    if (score >= 55) return 'Bon effort : environ $score % des mots importants ont été reconnus. Reprends le passage et réessaie.';
+    return 'On recommence tranquillement : environ $score % des mots importants ont été reconnus. Écoute le professeur, puis lis phrase par phrase.';
+  }
+
+  Future<void> _stopListening() async {
+    await _speech.stop();
+    if (!mounted) return;
+    setState(() {
+      _listening = false;
+      if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
+    });
+  }
+
+  Future<void> _backToList() async {
+    await _tts.stop(); await _speech.stop();
+    if (!mounted) return;
+    setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_speech.cancel()); unawaited(_tts.stop()); super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final level = ref.watch(schoolLevelProvider);
+    final track = ref.watch(schoolTrackProvider);
+    final series = ref.watch(schoolSeriesProvider);
+    final lessons = _lessons(level, track, series);
+    return Scaffold(
+      appBar: AppBar(
+        leading: const ProfTogoMenuButton(),
+        title: const Text('Apprendre mes cours'),
+        actions: [_lesson == null ? const SizedBox.shrink() : IconButton(onPressed: _backToList, icon: const Icon(Icons.library_books_outlined), tooltip: 'Toutes les leçons')],
+      ),
+      body: _lesson == null
+          ? ListView(padding: const EdgeInsets.all(16), children: [
+              Card(color: const Color(0xFFE8F5EF), child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Row(children: [Icon(Icons.record_voice_over_rounded, size: 32, color: Color(0xFF006A4E)), SizedBox(width: 10), Expanded(child: Text('Ton professeur personnel', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)))]),
+                  const SizedBox(height: 8),
+                  Text('Choisis une leçon de ${level.label}. Écoute le professeur, lis à voix haute et répète les passages pour mieux mémoriser.'),
+                ]),
+              )),
+              const SizedBox(height: 12),
+              Text('${lessons.length} leçon(s) · ${level.label}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (lessons.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Aucune leçon disponible pour cette classe et cette série pour le moment.'))),
+              ...lessons.map((lesson) => Card(child: ListTile(
+                leading: const CircleAvatar(backgroundColor: Color(0xFFE8F5EF), child: Icon(Icons.menu_book_rounded, color: Color(0xFF006A4E))),
+                title: Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(lesson.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _choose(lesson),
+              ))),
+              const Text('Les leçons correspondent à la classe, à la filière et à la série choisies dans ton profil.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            ])
+          : ListView(padding: const EdgeInsets.all(16), children: [
+              Text(_lesson!.title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 10),
+              LinearProgressIndicator(value: (_part + 1) / _parts.length, minHeight: 7),
+              const SizedBox(height: 6),
+              Text('Partie ${_part + 1} sur ${_parts.length}', style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 12),
+              Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(_parts[_part], style: const TextStyle(fontSize: 18, height: 1.55)))),
+              FilledButton.icon(
+                onPressed: _listening ? null : (_speaking ? () => _tts.stop() : _speak),
+                icon: Icon(_speaking ? Icons.stop_circle : Icons.volume_up_rounded),
+                label: Text(_speaking ? 'Arrêter le professeur' : '1. Écouter le professeur'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _listening ? _stopListening : _listen,
+                icon: Icon(_listening ? Icons.stop_circle : Icons.mic),
+                label: Text(_listening ? 'Arrêter ma lecture' : '2. Lire à voix haute'),
+              ),
+              if (_listening) const Padding(padding: EdgeInsets.all(10), child: Text('Je t’écoute… lis clairement, sans te presser.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF006A4E), fontWeight: FontWeight.bold))),
+              if (_recognized.isNotEmpty) Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Ce que le téléphone a reconnu', style: TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 6), Text(_recognized)]))),
+              if (_feedback != null) Card(color: const Color(0xFFE8F5EF), child: Padding(padding: const EdgeInsets.all(14), child: Text(_feedback!, style: const TextStyle(fontWeight: FontWeight.w600)))),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: OutlinedButton(onPressed: _part == 0 ? null : () => setState(() { _part--; _recognized = ''; _feedback = null; }), child: const Text('Précédent'))),
+                const SizedBox(width: 10),
+                Expanded(child: FilledButton(onPressed: () => setState(() { _part = (_part + 1) % _parts.length; _recognized = ''; _feedback = null; }), child: Text(_part + 1 < _parts.length ? 'Partie suivante' : 'Recommencer'))),
+              ]),
+              TextButton.icon(onPressed: _backToList, icon: const Icon(Icons.list_alt), label: const Text('Choisir une autre leçon')),
+              const Text('La comparaison porte sur les mots reconnus par le service vocal du téléphone. Elle ne mesure pas parfaitement la prononciation.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey)),
+            ]),
+    );
+  }
+}
