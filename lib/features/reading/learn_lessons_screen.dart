@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/school_level_provider.dart';
+import '../../core/progress_service.dart';
 import '../../data/models/models.dart';
 import '../../data/sample/sample_data.dart';
 import '../../data/sample/annual_core_catalog.dart';
@@ -28,6 +29,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   String _recognized = '';
   String? _feedback;
   bool _hideTextForRecitation = false;
+  Map<String, Map<String, dynamic>> _vocalProgress = {};
+  String? _lastSavedRecitation;
 
   @override
   void initState() {
@@ -68,7 +71,11 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   Future<void> _choose(Lesson lesson) async {
     await _tts.stop();
     await _speech.stop();
+    final savedProgress = await ProgressService.loadVocalPartProgress();
+    if (!mounted) return;
     setState(() {
+      _vocalProgress = savedProgress;
+      _lastSavedRecitation = null;
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
       _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false;
     });
@@ -122,6 +129,20 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     }
   }
 
+  Future<void> _saveCurrentRecitation() async {
+    if (_lesson == null || _recognized.isEmpty) return;
+    final score = _recitationScore(_parts[_part], _recognized);
+    if (score == null) return;
+    final fingerprint = '${_lesson!.id}::$_part::$_recognized';
+    if (_lastSavedRecitation == fingerprint) return;
+    _lastSavedRecitation = fingerprint;
+    await ProgressService.recordVocalRecitation(
+      lessonId: _lesson!.id, partIndex: _part, score: score,
+    );
+    final updated = await ProgressService.loadVocalPartProgress();
+    if (mounted) setState(() => _vocalProgress = updated);
+  }
+
   void _onResult(SpeechRecognitionResult result) {
     if (!mounted) return;
     setState(() {
@@ -131,6 +152,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         _feedback = _compare(_parts[_part], _recognized);
       }
     });
+    if (result.finalResult) unawaited(_saveCurrentRecitation());
   }
 
   String _normal(String s) => s.toLowerCase()
@@ -159,6 +181,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       _listening = false;
       if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
     });
+    unawaited(_saveCurrentRecitation());
   }
 
   Future<void> _backToList() async {
@@ -212,6 +235,25 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               LinearProgressIndicator(value: (_part + 1) / _parts.length, minHeight: 7),
               const SizedBox(height: 6),
               Text('Partie ${_part + 1} sur ${_parts.length}', style: const TextStyle(color: Colors.grey)),
+              Builder(builder: (context) {
+                final saved = _vocalProgress['${_lesson!.id}::$_part'];
+                final mastered = saved?['mastered'] == true;
+                final lastScore = (saved?['lastScore'] as num?)?.toInt();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(children: [
+                    Icon(mastered ? Icons.verified_rounded : Icons.replay_circle_filled_rounded,
+                      size: 18, color: mastered ? Colors.green : Colors.orange.shade800),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(
+                      mastered ? 'Partie maîtrisée : deux bonnes récitations sur des jours différents.'
+                        : lastScore == null ? 'Pas encore évaluée : récite pour suivre tes progrès.'
+                        : 'Dernier résultat : $lastScore % · à revoir pour consolider.',
+                      style: TextStyle(fontSize: 12, color: mastered ? Colors.green.shade800 : Colors.grey.shade700),
+                    )),
+                  ]),
+                );
+              }),
               const SizedBox(height: 12),
               Card(
                 color: _hideTextForRecitation ? const Color(0xFFF3F4F6) : null,
@@ -265,7 +307,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: _part == 0 ? null : () => setState(() { _part--; _recognized = ''; _feedback = null; }), child: const Text('Précédent'))),
                 const SizedBox(width: 10),
-                Expanded(child: FilledButton(onPressed: () => setState(() { _part = (_part + 1) % _parts.length; _recognized = ''; _feedback = null; }), child: Text(_part + 1 < _parts.length ? 'Partie suivante' : 'Recommencer'))),
+                Expanded(child: FilledButton(onPressed: () => setState(() { _part = (_part + 1) % _parts.length; _recognized = ''; _feedback = null; _lastSavedRecitation = null; }), child: Text(_part + 1 < _parts.length ? 'Partie suivante' : 'Recommencer'))),
               ]),
               TextButton.icon(onPressed: _backToList, icon: const Icon(Icons.list_alt), label: const Text('Choisir une autre leçon')),
               const Text('La comparaison porte sur les mots reconnus par le service vocal du téléphone. Elle ne mesure pas parfaitement la prononciation.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey)),
