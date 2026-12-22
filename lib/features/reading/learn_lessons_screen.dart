@@ -36,10 +36,46 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   void initState() {
     super.initState();
     _tts.awaitSpeakCompletion(true);
+    unawaited(_loadVocalProgress());
     _tts.setStartHandler(() { if (mounted) setState(() => _speaking = true); });
     _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setErrorHandler((_) { if (mounted) setState(() => _speaking = false); });
+  }
+
+  Future<void> _loadVocalProgress() async {
+    final progress = await ProgressService.loadVocalPartProgress();
+    if (mounted) setState(() => _vocalProgress = progress);
+  }
+
+  int _lessonWeakPartCount(Lesson lesson) {
+    final parts = _splitLesson(lesson);
+    var count = 0;
+    for (var i = 0; i < parts.length; i++) {
+      final saved = _vocalProgress['${lesson.id}::$i'];
+      if (saved != null && saved['mastered'] != true) count++;
+    }
+    return count;
+  }
+
+  int _lessonMasteredPartCount(Lesson lesson) {
+    final parts = _splitLesson(lesson);
+    var count = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (_vocalProgress['${lesson.id}::$i']?['mastered'] == true) count++;
+    }
+    return count;
+  }
+
+  List<Lesson> _prioritizedLessons(List<Lesson> lessons) {
+    final ordered = [...lessons];
+    ordered.sort((a, b) {
+      final weak = _lessonWeakPartCount(b).compareTo(_lessonWeakPartCount(a));
+      if (weak != 0) return weak;
+      final mastered = _lessonMasteredPartCount(a).compareTo(_lessonMasteredPartCount(b));
+      return mastered;
+    });
+    return ordered;
   }
 
   List<Lesson> _lessons(SchoolLevel level, SchoolTrack track, String series) {
@@ -219,11 +255,33 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               )),
               const SizedBox(height: 12),
               Text('${lessons.length} leçon(s) · ${level.label}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (_vocalProgress.isNotEmpty && lessons.isNotEmpty)
+                Builder(builder: (context) {
+                  final prioritized = _prioritizedLessons(lessons);
+                  final recommended = prioritized.first;
+                  final weakCount = _lessonWeakPartCount(recommended);
+                  return Card(
+                    color: const Color(0xFFFFF4DF),
+                    child: ListTile(
+                      leading: const Icon(Icons.lightbulb_outline_rounded, color: Color(0xFF9A5B00)),
+                      title: const Text('Conseil de ton professeur', style: TextStyle(fontWeight: FontWeight.w900)),
+                      subtitle: Text(weakCount > 0
+                        ? 'Reprends « ${recommended.title} » : $weakCount partie(s) restent à consolider.'
+                        : 'Continue tes leçons. Les passages difficiles seront proposés ici après tes récitations.'),
+                      trailing: const Icon(Icons.play_arrow_rounded),
+                      onTap: weakCount > 0 ? () => _choose(recommended) : null,
+                    ),
+                  );
+                }),
               if (lessons.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Aucune leçon disponible pour cette classe et cette série pour le moment.'))),
-              ...lessons.map((lesson) => Card(child: ListTile(
+              ..._prioritizedLessons(lessons).map((lesson) => Card(child: ListTile(
                 leading: const CircleAvatar(backgroundColor: Color(0xFFE8F5EF), child: Icon(Icons.menu_book_rounded, color: Color(0xFF006A4E))),
                 title: Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text(lesson.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(_lessonWeakPartCount(lesson) > 0
+                  ? '${lesson.summary} · ${_lessonWeakPartCount(lesson)} partie(s) à revoir'
+                  : _lessonMasteredPartCount(lesson) > 0
+                    ? '${lesson.summary} · ${_lessonMasteredPartCount(lesson)} partie(s) maîtrisée(s)'
+                    : lesson.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _choose(lesson),
               ))),
