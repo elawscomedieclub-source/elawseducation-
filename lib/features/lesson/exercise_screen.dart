@@ -26,6 +26,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   final Map<String, int> _selectedAnswers = {};
   final Set<String> _answeredIds = {};
   final Set<String> _correctIds = {};
+  // Résultats de cette séance uniquement, distincts des acquis historiques.
+  final Set<String> _sessionAnsweredIds = {};
+  final Set<String> _sessionCorrectIds = {};
   final Set<String> _checkingIds = {};
   final Map<String, String> _feedback = {};
   final Set<String> _guidedExplanationVisibleIds = {};
@@ -56,6 +59,8 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _selectedAnswers.clear();
         _answeredIds.clear();
         _correctIds.clear();
+        _sessionAnsweredIds.clear();
+        _sessionCorrectIds.clear();
         _checkingIds.clear();
         _feedback.clear();
         _guidedExplanationVisibleIds.clear();
@@ -242,7 +247,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
       setState(() {
         _checkingIds.remove(exercise.id);
+        _sessionAnsweredIds.add(exercise.id);
         if (isCorrect) {
+          _sessionCorrectIds.add(exercise.id);
           _answeredIds.add(exercise.id);
           _correctIds.add(exercise.id);
         } else {
@@ -287,8 +294,10 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             for (final id in _adaptiveExerciseOrder)
               if (exercisesById[id] != null) exercisesById[id]!,
           ];
-    final completedCount = items.where((e) => _correctIds.contains(e.id)).length;
-    final completion = items.isEmpty ? 0.0 : completedCount / items.length;
+    final completedCount = _sessionCorrectIds.length;
+    final evaluatedCount = _sessionAnsweredIds.length;
+    final completion = evaluatedCount == 0 ? 0.0 : completedCount / evaluatedCount;
+    final missedExercises = items.where((e) => _sessionAnsweredIds.contains(e.id) && !_sessionCorrectIds.contains(e.id)).toList();
 
     if (_loading) {
       return Scaffold(
@@ -318,7 +327,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('$completedCount bonne(s) réponse(s) sur ${items.length}',
+            Text('$completedCount bonne(s) réponse(s) sur $evaluatedCount question(s) évaluée(s)',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
@@ -355,22 +364,66 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                       children: [
                         const Icon(Icons.refresh_rounded),
                         const SizedBox(width: 8),
-                        Expanded(child: Text('${items.length - completedCount} exercice(s) à consolider')),
+                        Expanded(child: Text('${missedExercises.length} notion(s) à consolider')),
                       ],
                     ),
                     const Divider(height: 22),
                     Text(
-                      completion == 1
-                          ? 'Objectif atteint ! Tu peux passer à la leçon suivante et refaire cette séance plus tard pour entretenir tes acquis.'
-                          : completion >= 0.7
-                              ? 'Tu avances bien. Revois les explications des questions non validées, puis refais la séance pour renforcer tes acquis.'
-                              : 'Prends le temps de relire le résumé et les points clés du cours. Reviens ensuite aux exercices : progresser étape par étape est le plus important.',
+                      evaluatedCount == 0
+                          ? 'Tu as terminé le parcours sans réponse enregistrée. Reviens aux questions pour obtenir une évaluation de tes acquis.'
+                          : completion == 1
+                              ? 'Excellent travail ! Toutes tes réponses évaluées sont justes. Tu peux passer à la suite et refaire cette séance plus tard pour entretenir tes acquis.'
+                              : completion >= 0.7
+                                  ? 'Bon travail : les bases sont là. Revois les explications des questions manquées, puis refais un petit entraînement.'
+                                  : 'Ne te décourage pas. Relis le cours et ses points clés, puis reprends les notions une par une. Chaque erreur indique ce qu’il faut travailler.',
                       style: const TextStyle(height: 1.45),
                     ),
                   ],
                 ),
               ),
             ),
+            if (missedExercises.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Plan de révision conseillé',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      const Text('Le professeur te conseille de reprendre ces questions :'),
+                      const SizedBox(height: 8),
+                      for (final missed in missedExercises.take(5))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.lightbulb_outline_rounded, size: 19),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(missed.question)),
+                            ],
+                          ),
+                        ),
+                      if (missedExercises.length > 5)
+                        Text('Et ${missedExercises.length - 5} autre(s) question(s) à revoir.'),
+                      if (widget.lesson.keyPoints.isNotEmpty) ...[
+                        const Divider(height: 20),
+                        const Text('À relire dans le cours :',
+                            style: TextStyle(fontWeight: FontWeight.w700)),
+                        ...widget.lesson.keyPoints.take(3).map((point) =>
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text('• $point'),
+                          )),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 22),
             FilledButton.icon(
               onPressed: () => setState(() => _currentIndex = 0),
