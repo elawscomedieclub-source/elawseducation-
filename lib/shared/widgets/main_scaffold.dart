@@ -9,6 +9,7 @@ import '../../features/voice/voice_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/diagnostic/student_diagnostic_screen.dart';
 import '../../features/reading/reading_coach_screen.dart';
+import '../../features/reading/learn_lessons_screen.dart';
 import '../../features/reading/reading_basics_screen.dart';
 import 'menu_button.dart';
 
@@ -86,6 +87,17 @@ class _MainScaffoldState extends State<MainScaffold> {
                 },
               ),
               _menuSection('S’ENTRAÎNER ET APPRENDRE'),
+              ListTile(
+                leading: const Icon(Icons.auto_stories_rounded, color: Color(0xFF006A4E)),
+                title: const Text('Apprendre mes cours', style: TextStyle(fontWeight: FontWeight.w900)),
+                subtitle: const Text('Le professeur lit, t’écoute et t’aide à mémoriser'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const LearnLessonsScreen(),
+                  ));
+                },
+              ),
               _menuItem(Icons.mic_none, 'Professeur vocal', 2),
               ListTile(
                 leading: const Icon(Icons.spellcheck_rounded),
