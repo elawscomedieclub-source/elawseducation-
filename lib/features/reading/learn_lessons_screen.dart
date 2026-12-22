@@ -27,6 +27,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   bool _speaking = false, _listening = false;
   String _recognized = '';
   String? _feedback;
+  bool _hideTextForRecitation = false;
 
   @override
   void initState() {
@@ -69,7 +70,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     await _speech.stop();
     setState(() {
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
-      _recognized = ''; _feedback = null; _speaking = false; _listening = false;
+      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false;
     });
   }
 
@@ -136,11 +137,16 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  String _compare(String expected, String actual) {
+  int? _recitationScore(String expected, String actual) {
     final wanted = _normal(expected).split(' ').where((w) => w.length > 2).toSet();
     final said = _normal(actual).split(' ').where((w) => w.length > 2).toSet();
-    if (wanted.isEmpty || said.isEmpty) return 'Je n’ai pas reçu assez de mots. Réessaie doucement.';
-    final score = (wanted.intersection(said).length / wanted.length * 100).round();
+    if (wanted.isEmpty || said.isEmpty) return null;
+    return (wanted.intersection(said).length / wanted.length * 100).round();
+  }
+
+  String _compare(String expected, String actual) {
+    final score = _recitationScore(expected, actual);
+    if (score == null) return 'Je n’ai pas reçu assez de mots. Réessaie doucement.';
     if (score >= 85) return 'Très bonne répétition : environ $score % des mots importants ont été reconnus. Répète encore une fois pour mémoriser.';
     if (score >= 55) return 'Bon effort : environ $score % des mots importants ont été reconnus. Reprends le passage et réessaie.';
     return 'On recommence tranquillement : environ $score % des mots importants ont été reconnus. Écoute le professeur, puis lis phrase par phrase.';
@@ -158,7 +164,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   Future<void> _backToList() async {
     await _tts.stop(); await _speech.stop();
     if (!mounted) return;
-    setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; });
+    setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; });
   }
 
   @override
@@ -207,7 +213,40 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               const SizedBox(height: 6),
               Text('Partie ${_part + 1} sur ${_parts.length}', style: const TextStyle(color: Colors.grey)),
               const SizedBox(height: 12),
-              Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(_parts[_part], style: const TextStyle(fontSize: 18, height: 1.55)))),
+              Card(
+                color: _hideTextForRecitation ? const Color(0xFFF3F4F6) : null,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: _hideTextForRecitation
+                      ? const Column(children: [
+                          Icon(Icons.visibility_off_rounded, size: 34, color: Colors.grey),
+                          SizedBox(height: 8),
+                          Text('Le cours est caché. Essaie de réciter cette partie de mémoire.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        ])
+                      : Text(_parts[_part], style: const TextStyle(fontSize: 18, height: 1.55)),
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.psychology_alt_rounded, color: Color(0xFF006A4E)),
+                title: const Text('Mode mémorisation', style: TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(_hideTextForRecitation ? 'Récite sans regarder le texte.' : 'Cache le texte pour tester ta mémoire.'),
+                value: _hideTextForRecitation,
+                onChanged: (value) => setState(() {
+                  _hideTextForRecitation = value;
+                  _recognized = '';
+                  _feedback = null;
+                }),
+              ),
+              if (_recognized.isNotEmpty && _recitationScore(_parts[_part], _recognized) != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(children: [
+                    const Icon(Icons.assessment_outlined, color: Color(0xFF006A4E)),
+                    const SizedBox(width: 8),
+                    Text('Mots-clés retrouvés : ${_recitationScore(_parts[_part], _recognized)} %', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  ]),
+                ),
               FilledButton.icon(
                 onPressed: _listening ? null : (_speaking ? () => _tts.stop() : _speak),
                 icon: Icon(_speaking ? Icons.stop_circle : Icons.volume_up_rounded),
