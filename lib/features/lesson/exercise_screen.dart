@@ -15,7 +15,14 @@ class ExerciseScreen extends ConsumerStatefulWidget {
   final Lesson lesson;
   /// When set, opens only this exercise from the review list.
   final String? reviewExerciseId;
-  const ExerciseScreen({super.key, required this.lesson, this.reviewExerciseId});
+  /// When set, opens a focused remediation session with only these questions.
+  final List<String>? focusExerciseIds;
+  const ExerciseScreen({
+    super.key,
+    required this.lesson,
+    this.reviewExerciseId,
+    this.focusExerciseIds,
+  });
 
   @override
   ConsumerState<ExerciseScreen> createState() => _ExerciseScreenState();
@@ -145,9 +152,11 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         for (final exercise in demoExercises) exercise.id: exercise,
         for (final exercise in annualCoreExercises) exercise.id: exercise,
       };
+      final focusIds = widget.focusExerciseIds?.toSet();
       final lessonExercises = exerciseById.values.where((exercise) =>
         exercise.lessonId == widget.lesson.id &&
-        (widget.reviewExerciseId == null || exercise.id == widget.reviewExerciseId)
+        (widget.reviewExerciseId == null || exercise.id == widget.reviewExerciseId) &&
+        (focusIds == null || focusIds.contains(exercise.id))
       ).toList();
       final originalPosition = <String, int>{
         for (var index = 0; index < lessonExercises.length; index++)
@@ -293,11 +302,13 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       for (final exercise in demoExercises) exercise.id: exercise,
       for (final exercise in annualCoreExercises) exercise.id: exercise,
     };
+    final focusIds = widget.focusExerciseIds?.toSet();
     final matchingExercises = exercisesById.values
         .where((exercise) =>
             exercise.lessonId == widget.lesson.id &&
             (widget.reviewExerciseId == null ||
-                exercise.id == widget.reviewExerciseId))
+                exercise.id == widget.reviewExerciseId) &&
+            (focusIds == null || focusIds.contains(exercise.id)))
         .toList();
     final items = _adaptiveExerciseOrder.isEmpty
         ? matchingExercises
@@ -483,6 +494,23 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
               ),
             ],
             const SizedBox(height: 22),
+            if (missedExercises.isNotEmpty) ...[
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(context).pushReplacement<void, void>(
+                    MaterialPageRoute(
+                      builder: (_) => ExerciseScreen(
+                        lesson: widget.lesson,
+                        focusExerciseIds: missedExercises.map((exercise) => exercise.id).toList(),
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.track_changes_rounded),
+                label: Text('Remédiation ciblée (${missedExercises.length} question(s))'),
+              ),
+              const SizedBox(height: 6),
+            ],
             FilledButton.icon(
               onPressed: () => setState(() => _currentIndex = 0),
               icon: const Icon(Icons.replay_rounded),
