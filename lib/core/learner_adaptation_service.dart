@@ -73,6 +73,45 @@ class LearnerAdaptationService {
     }
 
     final boundedRecent = recent.take(maxRecentAttempts).toList();
+
+    // Une même question ratée à plusieurs jours différents révèle parfois
+    // une difficulté persistante, contrairement à une erreur isolée.
+    final recentByExercise = <String, List<ExerciseAttemptRecord>>{};
+    for (final attempt in boundedRecent) {
+      recentByExercise.putIfAbsent(attempt.exerciseId, () => []).add(attempt);
+    }
+    String? recurringErrorLesson;
+    var recurringErrorDays = 0;
+    var recurringErrorLatest = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    for (final entry in recentByExercise.entries) {
+      final records = entry.value;
+      if (records.length < 2 || records.first.isCorrect) continue;
+      final wrongRecords = records.where((record) => !record.isCorrect).toList();
+      final wrongDays = wrongRecords.map((record) {
+        final date = record.timestamp.toLocal();
+        return '${date.year}-${date.month}-${date.day}';
+      }).toSet();
+      if (wrongDays.length < 2) continue;
+      final latest = records.first.timestamp.toUtc();
+      if (wrongDays.length > recurringErrorDays ||
+          (wrongDays.length == recurringErrorDays && latest.isAfter(recurringErrorLatest))) {
+        recurringErrorLesson = records.first.lessonId;
+        recurringErrorDays = wrongDays.length;
+        recurringErrorLatest = latest;
+      }
+    }
+    if (recurringErrorLesson != null) {
+      final title = lessonTitles[recurringErrorLesson];
+      final lessonName = title == null || title.trim().isEmpty
+          ? 'cette notion'
+          : '« ${title.trim()} »';
+      return LearnerCoachAdvice(
+        title: 'Une difficulté qui revient',
+        message: 'Tu as rencontré une erreur sur une même question à plusieurs jours différents. Pour mieux comprendre $lessonName, reprends la règle, observe un exemple corrigé, puis essaie une question différente du même type. ProfTogo t’encourage : tu peux progresser étape par étape.' + (_barrierHint(barrier) ?? ''),
+        lessonId: recurringErrorLesson,
+      );
+    }
+
     final recentByLesson = <String, List<ExerciseAttemptRecord>>{};
     for (final attempt in boundedRecent) {
       final list = recentByLesson.putIfAbsent(attempt.lessonId, () => []);
