@@ -600,7 +600,16 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                   ),
                   const SizedBox(height: 7),
                   Text(stageDescriptions[stageIndex]),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Chip(
+                      avatar: const Icon(Icons.signal_cellular_alt_rounded, size: 17),
+                      label: Text('Difficulté : ${exercise.difficulty.label}'),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
                   LinearProgressIndicator(value: stageProgress, minHeight: 6),
                   const SizedBox(height: 5),
                   Text(
