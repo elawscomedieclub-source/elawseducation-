@@ -29,6 +29,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   final Set<String> _checkingIds = {};
   final Map<String, String> _feedback = {};
   final Set<String> _guidedExplanationVisibleIds = {};
+  final Set<String> _hintVisibleIds = {};
   final Set<String> _barrierReportedIds = {};
   final Map<String, String> _selectedBarriers = {};
   final Map<String, int> _wrongAttemptCounts = {};
@@ -58,6 +59,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _checkingIds.clear();
         _feedback.clear();
         _guidedExplanationVisibleIds.clear();
+        _hintVisibleIds.clear();
         _barrierReportedIds.clear();
         _selectedBarriers.clear();
         _wrongAttemptCounts.clear();
@@ -523,6 +525,46 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, height: 1.35),
                   ),
                   const SizedBox(height: 12),
+                  if (!_hintVisibleIds.contains(exercise.id) && !answered) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => _hintVisibleIds.add(exercise.id)),
+                        icon: const Icon(Icons.lightbulb_outline_rounded),
+                        label: const Text('Obtenir un indice du professeur'),
+                      ),
+                    ),
+                  ],
+                  if (_hintVisibleIds.contains(exercise.id) && !answered) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Indice pour réfléchir',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.lesson.keyPoints.isNotEmpty
+                                ? widget.lesson.keyPoints.first
+                                : widget.lesson.summary,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            'Cet indice aide à retrouver la notion. Il ne donne pas directement la bonne réponse.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   ...List.generate(exercise.options.length, (index) {
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
