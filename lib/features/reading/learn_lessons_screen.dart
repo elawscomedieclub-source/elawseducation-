@@ -183,6 +183,26 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (mounted) setState(() => _vocalProgress = updated);
   }
 
+  String _simpleExplanation() {
+    final summary = _lesson?.summary.trim() ?? '';
+    if (summary.isNotEmpty) return summary;
+    final firstParagraph = _lesson?.content
+        .split(RegExp(r'\n\s*\n|(?<=[.!?])\s+'))
+        .map((part) => part.trim())
+        .firstWhere((part) => part.length > 12, orElse: () => '') ?? '';
+    return firstParagraph.isNotEmpty ? firstParagraph : (_lesson?.title ?? '');
+  }
+
+  String _examplePrompt(SchoolLevel level) {
+    if (level.index <= SchoolLevel.cm2.index) {
+      return 'Exemple : cherche un objet, une personne ou une situation autour de toi qui te fait penser à cette idée. Explique le lien en une phrase.';
+    }
+    if (level.index <= SchoolLevel.troisieme.index) {
+      return 'Exemple : relie cette notion à une situation de la maison, de l’école ou de ton quartier. Dis ce qui se passe et pourquoi cette notion aide à l’expliquer.';
+    }
+    return 'Exemple : imagine une situation concrète où cette notion serait utile. Présente le contexte, applique la notion, puis explique le résultat.';
+  }
+
   List<String> _oralQuestions() {
     final points = _lesson?.keyPoints.where((p) => p.trim().isNotEmpty).toList() ?? [];
     if (points.isEmpty) {
@@ -390,6 +410,26 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                   ]),
                 );
               }),
+              const SizedBox(height: 12),
+              Card(
+                color: const Color(0xFFF0F5FF),
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Row(children: [
+                      Icon(Icons.auto_awesome_rounded, color: Color(0xFF315B9A)),
+                      SizedBox(width: 8),
+                      Expanded(child: Text('Comprendre avec des mots simples', style: TextStyle(fontWeight: FontWeight.w900))),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(_simpleExplanation(), style: const TextStyle(fontSize: 15, height: 1.45)),
+                    const SizedBox(height: 10),
+                    const Text('À toi de trouver un exemple', style: TextStyle(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(_examplePrompt(level), style: const TextStyle(height: 1.4)),
+                  ]),
+                ),
+              ),
               const SizedBox(height: 12),
               Card(
                 color: _hideTextForRecitation ? const Color(0xFFF3F4F6) : null,
