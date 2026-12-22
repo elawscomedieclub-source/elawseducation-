@@ -239,7 +239,7 @@ class _LessonContentScreenState extends State<LessonContentScreen> {
 
   List<String> get _memorizationSections {
     final paragraphs = widget.lesson.content
-        .split(RegExp(r'\\n\\s*\\n'))
+        .split(RegExp(r'\n\s*\n'))
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty)
         .toList();
