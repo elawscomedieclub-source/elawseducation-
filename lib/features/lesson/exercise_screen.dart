@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../../core/school_level_provider.dart';
 import '../../core/progress_service.dart';
+import '../../core/adaptive_learning_service.dart';
 import '../../data/models/models.dart';
 import '../../data/sample/sample_data.dart';
 import '../../data/sample/annual_core_catalog.dart';
@@ -126,6 +127,11 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     try {
       final progress = await ProgressService.load();
       final wrongCounts = await ProgressService.loadWrongAttemptCounts();
+      final attempts = await ProgressService.loadAttemptHistory();
+      final dueReviewIds = AdaptiveLearningService.dueReviewExerciseIds(
+        progress: progress,
+        attempts: attempts,
+      );
       if (!mounted ||
           version != _progressLoadVersion ||
           FirebaseAuth.instance.currentUser?.uid != uid) return;
@@ -150,8 +156,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       lessonExercises.sort((a, b) {
         int priority(Exercise exercise) {
           if ((wrongCounts[exercise.id] ?? 0) > 0) return 0;
-          if (!answeredIds.contains(exercise.id) && !correctIds.contains(exercise.id)) return 1;
-          return 2;
+          if (dueReviewIds.contains(exercise.id)) return 1;
+          if (!answeredIds.contains(exercise.id) && !correctIds.contains(exercise.id)) return 2;
+          return 3;
         }
         final byPriority = priority(a).compareTo(priority(b));
         if (byPriority != 0) return byPriority;
