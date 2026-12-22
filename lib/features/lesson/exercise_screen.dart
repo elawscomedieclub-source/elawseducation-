@@ -164,6 +164,10 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         if (byPriority != 0) return byPriority;
         final byErrors = (wrongCounts[b.id] ?? 0).compareTo(wrongCounts[a.id] ?? 0);
         if (byErrors != 0) return byErrors;
+        // À priorité et nombre d'erreurs égaux, proposer d'abord les questions
+        // les plus accessibles, puis augmenter progressivement la difficulté.
+        final byDifficulty = a.difficulty.index.compareTo(b.difficulty.index);
+        if (byDifficulty != 0) return byDifficulty;
         return originalPosition[a.id]!.compareTo(originalPosition[b.id]!);
       });
       if (!mounted ||
