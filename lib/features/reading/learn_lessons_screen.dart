@@ -31,6 +31,10 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   bool _hideTextForRecitation = false;
   Map<String, Map<String, dynamic>> _vocalProgress = {};
   String? _lastSavedRecitation;
+  int _oralQuestionIndex = 0;
+  String _oralAnswer = '';
+  String? _oralFeedback;
+  bool _oralMode = false;
 
   @override
   void initState() {
@@ -113,7 +117,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       _vocalProgress = savedProgress;
       _lastSavedRecitation = null;
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
-      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false;
+      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null;
     });
   }
 
@@ -179,13 +183,86 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (mounted) setState(() => _vocalProgress = updated);
   }
 
+  List<String> _oralQuestions() {
+    final points = _lesson?.keyPoints.where((p) => p.trim().isNotEmpty).toList() ?? [];
+    if (points.isEmpty) {
+      return ['Explique avec tes propres mots l’idée principale de cette leçon : \${_lesson?.title ?? ''}.'];
+    }
+    return points.map((point) => 'Peux-tu expliquer avec tes propres mots : $point ?').toList();
+  }
+
+  Future<void> _askOralQuestion() async {
+    if (_lesson == null) return;
+    await _speech.stop();
+    await _tts.stop();
+    final questions = _oralQuestions();
+    setState(() {
+      _oralMode = true;
+      _oralQuestionIndex = _oralQuestionIndex % questions.length;
+      _oralAnswer = '';
+      _oralFeedback = null;
+      _recognized = '';
+      _listening = false;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await _tts.setLanguage('fr-FR');
+      await _tts.setSpeechRate((prefs.getDouble('proftogo_voice_rate') ?? .72).clamp(.5, 1.0).toDouble());
+      await _tts.setPitch((prefs.getDouble('proftogo_voice_pitch') ?? 1.0).clamp(.75, 1.3).toDouble());
+      await _tts.speak(questions[_oralQuestionIndex]);
+    } catch (_) {}
+  }
+
+  Future<void> _listenToOralAnswer() async {
+    await _tts.stop();
+    setState(() { _oralMode = true; _oralAnswer = ''; _oralFeedback = null; });
+    try {
+      final available = await _speech.initialize(
+        onStatus: (s) { if (mounted) setState(() => _listening = s == 'listening'); },
+        onError: (_) { if (mounted) setState(() => _listening = false); },
+      );
+      if (!available) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reconnaissance vocale indisponible sur ce téléphone.')));
+        return;
+      }
+      await _speech.listen(
+        localeId: 'fr-FR',
+        listenFor: const Duration(seconds: 35),
+        pauseFor: const Duration(seconds: 5),
+        onResult: _onResult,
+      );
+    } catch (_) {
+      if (mounted) setState(() => _listening = false);
+    }
+  }
+
+  String _oralEvaluation(String answer) {
+    final points = _lesson?.keyPoints ?? [];
+    final target = points.isNotEmpty
+        ? points[_oralQuestionIndex % points.length]
+        : (_lesson?.summary ?? _lesson?.title ?? '');
+    final score = _recitationScore(target, answer);
+    if (answer.trim().isEmpty || score == null) {
+      return 'Je n’ai pas assez entendu ta réponse. Essaie de répondre avec une phrase complète.';
+    }
+    if (score >= 65) {
+      return 'Bonne réponse ! Tu as repris plusieurs mots importants. Essaie maintenant d’expliquer cette idée sans réciter le texte.';
+    }
+    return 'Merci pour ta réponse. Relis le passage, puis explique l’idée avec un exemple de la vie quotidienne. Le professeur ne note pas ton accent : il t’aide à vérifier les idées retenues.';
+  }
+
   void _onResult(SpeechRecognitionResult result) {
     if (!mounted) return;
     setState(() {
       _recognized = result.recognizedWords;
+      if (_oralMode) _oralAnswer = result.recognizedWords;
       if (result.finalResult) {
         _listening = false;
-        _feedback = _compare(_parts[_part], _recognized);
+        if (_oralMode) {
+          _oralFeedback = _oralEvaluation(_oralAnswer);
+        } else {
+          _feedback = _compare(_parts[_part], _recognized);
+        }
       }
     });
     if (result.finalResult) unawaited(_saveCurrentRecitation());
@@ -215,7 +292,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (!mounted) return;
     setState(() {
       _listening = false;
-      if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
+      if (_oralMode && _oralAnswer.isNotEmpty) _oralFeedback = _oralEvaluation(_oralAnswer);
+      else if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
     });
     unawaited(_saveCurrentRecitation());
   }
@@ -223,7 +301,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   Future<void> _backToList() async {
     await _tts.stop(); await _speech.stop();
     if (!mounted) return;
-    setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; });
+    setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; });
   }
 
   @override
@@ -361,6 +439,54 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               if (_listening) const Padding(padding: EdgeInsets.all(10), child: Text('Je t’écoute… lis clairement, sans te presser.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF006A4E), fontWeight: FontWeight.bold))),
               if (_recognized.isNotEmpty) Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Ce que le téléphone a reconnu', style: TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 6), Text(_recognized)]))),
               if (_feedback != null) Card(color: const Color(0xFFE8F5EF), child: Padding(padding: const EdgeInsets.all(14), child: Text(_feedback!, style: const TextStyle(fontWeight: FontWeight.w600)))),
+              const SizedBox(height: 16),
+              Card(
+                color: const Color(0xFFEAF1FF),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Row(children: [
+                      Icon(Icons.record_voice_over_rounded, color: Color(0xFF254F91)),
+                      SizedBox(width: 8),
+                      Expanded(child: Text('Le professeur vérifie ta compréhension', style: TextStyle(fontWeight: FontWeight.w900))),
+                    ]),
+                    const SizedBox(height: 8),
+                    const Text('Après avoir étudié le cours, réponds oralement à une question. Essaie d’expliquer l’idée avec tes propres mots.'),
+                    const SizedBox(height: 10),
+                    Text(_oralQuestions()[_oralQuestionIndex % _oralQuestions().length],
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: _askOralQuestion,
+                      icon: const Icon(Icons.volume_up_rounded),
+                      label: const Text('Écouter la question'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _listening ? _stopListening : _listenToOralAnswer,
+                      icon: Icon(_listening && _oralMode ? Icons.stop_circle : Icons.mic),
+                      label: Text(_listening && _oralMode ? 'Arrêter ma réponse' : 'Répondre au professeur'),
+                    ),
+                    if (_oralAnswer.isNotEmpty) Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('Ta réponse reconnue : $_oralAnswer'),
+                    ),
+                    if (_oralFeedback != null) Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(_oralFeedback!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => setState(() {
+                        _oralQuestionIndex = (_oralQuestionIndex + 1) % _oralQuestions().length;
+                        _oralAnswer = '';
+                        _oralFeedback = null;
+                        _oralMode = false;
+                      }),
+                      icon: const Icon(Icons.navigate_next_rounded),
+                      label: const Text('Question suivante'),
+                    ),
+                  ]),
+                ),
+              ),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: _part == 0 ? null : () => setState(() { _part--; _recognized = ''; _feedback = null; }), child: const Text('Précédent'))),
