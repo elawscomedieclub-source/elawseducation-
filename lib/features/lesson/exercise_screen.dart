@@ -298,6 +298,26 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     final evaluatedCount = _sessionAnsweredIds.length;
     final completion = evaluatedCount == 0 ? 0.0 : completedCount / evaluatedCount;
     final missedExercises = items.where((e) => _sessionAnsweredIds.contains(e.id) && !_sessionCorrectIds.contains(e.id)).toList();
+    final masteryLabel = evaluatedCount == 0
+        ? 'Non évalué'
+        : completion < 0.5
+            ? 'Non acquis'
+            : completion < 0.7
+                ? 'En cours d’acquisition'
+                : completion < 0.9
+                    ? 'Acquis'
+                    : 'Très bien maîtrisé';
+    final masteryAdvice = evaluatedCount == 0
+        ? 'Réponds aux questions pour mesurer tes acquis.'
+        : evaluatedCount < items.length
+            ? 'Évaluation partielle : réponds aux questions restantes pour confirmer ton niveau.'
+            : completion < 0.5
+                ? 'Reprends la leçon avec le professeur, puis refais les exercices de découverte.'
+                : completion < 0.7
+                    ? 'Relis les points clés et entraîne-toi encore sur les notions difficiles.'
+                    : completion < 0.9
+                        ? 'Tu peux poursuivre, puis refaire les questions manquées pour consolider.'
+                        : 'Bravo ! Tu maîtrises très bien cette leçon. Entretiens tes acquis avec une révision espacée.';
 
     if (_loading) {
       return Scaffold(
@@ -342,6 +362,33 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             ),
             const SizedBox(height: 14),
             LinearProgressIndicator(value: completion, minHeight: 10),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Niveau de maîtrise',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 7),
+                    Text(masteryLabel,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: Theme.of(context).colorScheme.primary,
+                        )),
+                    const SizedBox(height: 6),
+                    Text(masteryAdvice, style: const TextStyle(height: 1.4)),
+                    if (evaluatedCount < items.length && evaluatedCount > 0) ...[
+                      const SizedBox(height: 6),
+                      Text('$evaluatedCount question(s) évaluée(s) sur ${items.length}.',
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Card(
               child: Padding(
