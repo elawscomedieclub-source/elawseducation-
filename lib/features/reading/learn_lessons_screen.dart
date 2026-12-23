@@ -203,14 +203,14 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (stage == 0) return _simpleExplanation();
     if (stage == 1) {
       final current = _parts.isNotEmpty ? _parts[_part] : _simpleExplanation();
-      return '$current\\n\\n${_examplePrompt(level)}';
+      return '$current\n\n${_examplePrompt(level)}';
     }
     final details = lesson.content.trim().isNotEmpty
         ? lesson.content.trim()
-        : _parts.join('\\n\\n');
+        : _parts.join('\n\n');
     final points = lesson.keyPoints.isEmpty
         ? ''
-        : '\\n\\nPoints essentiels à retenir :\\n• ${lesson.keyPoints.join('\\n• ')}';
+        : '\n\nPoints essentiels à retenir :\n• ${lesson.keyPoints.join('\n• ')}';
     return '$details$points';
   }
 
