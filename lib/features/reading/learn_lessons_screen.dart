@@ -279,6 +279,14 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await _tts.setLanguage('fr-FR');
+      final voiceKey = prefs.getString('proftogo_voice_key');
+      if (voiceKey != null && voiceKey.contains('|')) {
+        final separator = voiceKey.lastIndexOf('|');
+        await _tts.setVoice({
+          'name': voiceKey.substring(0, separator),
+          'locale': voiceKey.substring(separator + 1),
+        });
+      }
       await _tts.setSpeechRate((prefs.getDouble('proftogo_voice_rate') ?? .72).clamp(.5, 1.0).toDouble());
       await _tts.setPitch((prefs.getDouble('proftogo_voice_pitch') ?? 1.0).clamp(.75, 1.3).toDouble());
       await _tts.speak(questions[_oralQuestionIndex]);
