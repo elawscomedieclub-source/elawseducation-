@@ -35,6 +35,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   String _oralAnswer = '';
   String? _oralFeedback;
   bool _oralMode = false;
+  int _oralAttempts = 0;
+  bool _showOralHint = false;
+  bool _oralNeedsRetry = false;
 
   @override
   void initState() {
@@ -221,6 +224,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       _oralQuestionIndex = _oralQuestionIndex % questions.length;
       _oralAnswer = '';
       _oralFeedback = null;
+      _showOralHint = false;
+      _oralNeedsRetry = false;
       _recognized = '';
       _listening = false;
     });
@@ -235,7 +240,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
   Future<void> _listenToOralAnswer() async {
     await _tts.stop();
-    setState(() { _oralMode = true; _oralAnswer = ''; _oralFeedback = null; });
+    setState(() { _oralMode = true; _oralAnswer = ''; _oralFeedback = null; _showOralHint = false; _oralNeedsRetry = false; });
     try {
       final available = await _speech.initialize(
         onStatus: (s) { if (mounted) setState(() => _listening = s == 'listening'); },
@@ -256,6 +261,13 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     }
   }
 
+  String _oralHint() {
+    final points = _lesson?.keyPoints ?? [];
+    if (points.isEmpty) return 'Relis le résumé, repère le mot le plus important et explique-le avec une phrase simple.';
+    final point = points[_oralQuestionIndex % points.length];
+    return 'Indice : commence par expliquer cette idée : « $point ». Ensuite, donne un exemple concret.';
+  }
+
   String _oralEvaluation(String answer) {
     final points = _lesson?.keyPoints ?? [];
     final target = points.isNotEmpty
@@ -268,7 +280,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (score >= 65) {
       return 'Bonne réponse ! Tu as repris plusieurs mots importants. Essaie maintenant d’expliquer cette idée sans réciter le texte.';
     }
-    return 'Merci pour ta réponse. Relis le passage, puis explique l’idée avec un exemple de la vie quotidienne. Le professeur ne note pas ton accent : il t’aide à vérifier les idées retenues.';
+    return 'Merci pour ta réponse. Nous allons revoir cette idée autrement. Tu peux demander un indice, écouter une explication et réessayer. Le professeur ne note pas ton accent : il t’aide à vérifier les idées retenues.';
   }
 
   void _onResult(SpeechRecognitionResult result) {
@@ -280,6 +292,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         _listening = false;
         if (_oralMode) {
           _oralFeedback = _oralEvaluation(_oralAnswer);
+          _oralAttempts++;
+          _oralNeedsRetry = (_recitationScore(_lesson?.keyPoints.isNotEmpty == true ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length] : (_lesson?.summary ?? ''), _oralAnswer) ?? 0) < 65;
         } else {
           _feedback = _compare(_parts[_part], _recognized);
         }
@@ -513,6 +527,25 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                     if (_oralFeedback != null) Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(_oralFeedback!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    if (_oralNeedsRetry) Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() => _showOralHint = !_showOralHint),
+                          icon: const Icon(Icons.lightbulb_outline_rounded),
+                          label: Text(_showOralHint ? 'Masquer l’indice' : 'Obtenir un indice'),
+                        ),
+                        if (_showOralHint) Text(_oralHint(), style: const TextStyle(height: 1.4)),
+                        const SizedBox(height: 6),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            await _askOralQuestion();
+                          },
+                          icon: const Icon(Icons.replay_rounded),
+                          label: const Text('Réécouter et réessayer'),
+                        ),
+                      ]),
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() {
