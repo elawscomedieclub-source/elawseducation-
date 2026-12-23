@@ -756,7 +756,9 @@ class _StudentPhotoSectionState extends State<StudentPhotoSection> {
         setState(() => _message = 'Impossible de sélectionner cette photo. Réessaie.');
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && FirebaseAuth.instance.currentUser?.uid == uid) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -781,11 +783,15 @@ class _StudentPhotoSectionState extends State<StudentPhotoSection> {
       });
     } catch (_) {
       if (mounted && FirebaseAuth.instance.currentUser?.uid == uid) {
-        setState(() => _message =
-            'Photo supprimée de cet appareil, mais sa suppression cloud a échoué.');
+        setState(() {
+          _photoBase64 = null;
+          _message = 'Photo supprimée de cet appareil, mais sa suppression cloud a échoué. Elle pourra réapparaître sur un autre appareil.';
+        });
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && FirebaseAuth.instance.currentUser?.uid == uid) {
+        setState(() => _saving = false);
+      }
     }
   }
 
