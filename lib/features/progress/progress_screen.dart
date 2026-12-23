@@ -34,6 +34,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         ProgressService.loadReviewExerciseIds(),
         ProgressService.loadAttemptHistory(),
         ProgressService.loadLearningBarrierCounts(),
+        ProgressService.loadVocalPartProgress(),
       ]);
 
   @override
@@ -92,6 +93,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final upcomingReviewCounts = AdaptiveLearningService.upcomingReviewCounts(progress: progress, attempts: attempts);
           final studyStreak = AdaptiveLearningService.currentStudyStreak(attempts);
           final learningBarrierCounts = snapshot.data![4] as Map<String, int>;
+          final vocalProgress = snapshot.data![5] as Map<String, Map<String, dynamic>>;
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
           final activityDays = List<DateTime>.generate(
@@ -234,6 +236,26 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   : dailyMissionLesson != null
                       ? 'Consolide tes acquis avec quelques exercices ciblés.'
                       : 'Choisis une matière et commence une petite séance.';
+          final vocalLessonSummary = selectedLessons.map((lesson) {
+            final entries = vocalProgress.entries
+                .where((entry) => entry.key.startsWith('${lesson.id}::'))
+                .toList();
+            final masteredParts = entries.where((entry) => entry.value['mastered'] == true).length;
+            final needsReview = entries.where((entry) =>
+                entry.value['mastered'] != true &&
+                (entry.value['attempts'] is List) &&
+                (entry.value['attempts'] as List).isNotEmpty).length;
+            return (
+              lesson: lesson,
+              practiced: entries.length,
+              mastered: masteredParts,
+              review: needsReview,
+              priority: needsReview * 2 + (entries.length - masteredParts - needsReview),
+            );
+          }).where((item) => item.practiced > 0).toList()
+            ..sort((a, b) => b.priority.compareTo(a.priority));
+          final vocalMasteredTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.mastered);
+          final vocalReviewTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.review);
           final lessonMastery = selectedLessons.map((lesson) {
             final records = (attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).toList();
             final correct = records.where((record) => record.isCorrect).length;
@@ -374,6 +396,45 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                 );
               }),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(children: [
+                        Icon(Icons.record_voice_over_rounded, color: Color(0xFF087443)),
+                        SizedBox(width: 8),
+                        Expanded(child: Text('Mon professeur vocal', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                      ]),
+                      const SizedBox(height: 6),
+                      const Text('Bilan de tes récitations et de tes réponses orales enregistrées sur cet appareil.'),
+                      const SizedBox(height: 10),
+                      Row(children: [
+                        Expanded(child: _statCard('Parties maîtrisées', '$vocalMasteredTotal', Icons.check_circle_outline)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _statCard('À retravailler', '$vocalReviewTotal', Icons.replay_circle_filled_outlined)),
+                      ]),
+                      const SizedBox(height: 10),
+                      if (vocalLessonSummary.isEmpty)
+                        const Text('Ton bilan vocal apparaîtra après tes premières séances dans « Apprendre mes cours ».')
+                      else ...[
+                        ...vocalLessonSummary.take(4).map((item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(item.lesson.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text('${item.mastered} partie(s) maîtrisée(s) • ${item.review} à retravailler • ${item.practiced} partie(s) travaillée(s)',
+                              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                          ]),
+                        )),
+                        const Text('La maîtrise vocale est suivie séparément des résultats aux exercices écrits.',
+                          style: TextStyle(fontSize: 11, color: Colors.black54)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
               const SizedBox(height: 18),
               const Text('Bilan de compréhension par notion',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
