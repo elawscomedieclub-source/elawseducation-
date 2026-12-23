@@ -88,6 +88,27 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     });
   }
 
+  Future<void> _applySavedTeacherVoice(SharedPreferences prefs) async {
+    final language = prefs.getString('proftogo_voice_language') ?? 'fr-FR';
+    try {
+      await _tts.setLanguage(language);
+    } catch (_) {
+      // Keep the device's current voice if the saved locale is unavailable.
+    }
+    final savedVoiceKey = prefs.getString('proftogo_voice_key');
+    if (savedVoiceKey == null) return;
+    final separator = savedVoiceKey.lastIndexOf('|');
+    if (separator <= 0 || separator >= savedVoiceKey.length - 1) return;
+    try {
+      await _tts.setVoice({
+        'name': savedVoiceKey.substring(0, separator),
+        'locale': savedVoiceKey.substring(separator + 1),
+      });
+    } catch (_) {
+      // A saved voice may no longer exist after a system TTS update.
+    }
+  }
+
   Future<void> _speakExercise(Exercise exercise) async {
     if (_speaking) {
       await _tts.stop();
@@ -104,16 +125,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     try {
       await _tts.stop();
       final prefs = await SharedPreferences.getInstance();
-      await _tts.setLanguage(prefs.getString('proftogo_voice_language') ?? 'fr-FR');
-      final savedVoiceKey = prefs.getString('proftogo_voice_key');
-      if (savedVoiceKey != null) {
-        final separator = savedVoiceKey.lastIndexOf('|');
-        if (separator > 0) {
-          final voiceName = savedVoiceKey.substring(0, separator);
-          final voiceLocale = savedVoiceKey.substring(separator + 1);
-          await _tts.setVoice({'name': voiceName, 'locale': voiceLocale});
-        }
-      }
+      await _applySavedTeacherVoice(prefs);
       final savedRate = prefs.getDouble('proftogo_voice_rate');
       final savedPitch = prefs.getDouble('proftogo_voice_pitch');
       await _tts.setSpeechRate((savedRate ?? 0.70).clamp(0.50, 1.0).toDouble());
