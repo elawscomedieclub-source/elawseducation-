@@ -90,6 +90,7 @@ class ProgressService {
       try {
         final merged = await CloudProgressService.mergeAttemptHistoryForCurrentUser(
           attempts: records.map((record) => record.toJson()).toList(),
+          expectedUid: uid,
         );
         if (FirebaseAuth.instance.currentUser?.uid != uid) return <ExerciseAttemptRecord>[];
         if (merged != null) {
@@ -311,7 +312,11 @@ class ProgressService {
         final records = normalized.map((item) =>
           ExerciseAttemptRecord.fromJson(jsonDecode(item) as Map<String, dynamic>).toJson()
         ).toList();
-        await CloudProgressService.mergeAttemptHistoryForCurrentUser(attempts: records);
+        if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+        await CloudProgressService.mergeAttemptHistoryForCurrentUser(
+          attempts: records,
+          expectedUid: uid,
+        );
       } catch (_) {
         // La tentative reste enregistrée localement si le cloud est indisponible.
       }
