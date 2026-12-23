@@ -38,6 +38,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   int _oralAttempts = 0;
   bool _showOralHint = false;
   bool _oralNeedsRetry = false;
+  int _explanationLevel = 0;
 
   @override
   void initState() {
@@ -194,6 +195,31 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         .map((part) => part.trim())
         .firstWhere((part) => part.length > 12, orElse: () => '') ?? '';
     return firstParagraph.isNotEmpty ? firstParagraph : (_lesson?.title ?? '');
+  }
+
+  String _progressiveExplanation(int stage, SchoolLevel level) {
+    final lesson = _lesson;
+    if (lesson == null) return '';
+    if (stage == 0) return _simpleExplanation();
+    if (stage == 1) {
+      final current = _parts.isNotEmpty ? _parts[_part] : _simpleExplanation();
+      return '$current\\n\\n${_examplePrompt(level)}';
+    }
+    final details = lesson.content.trim().isNotEmpty
+        ? lesson.content.trim()
+        : _parts.join('\\n\\n');
+    final points = lesson.keyPoints.isEmpty
+        ? ''
+        : '\\n\\nPoints essentiels à retenir :\\n• ${lesson.keyPoints.join('\\n• ')}';
+    return '$details$points';
+  }
+
+  String _explanationTitle(int stage) {
+    switch (stage) {
+      case 1: return 'Avec un exemple';
+      case 2: return 'Pour approfondir';
+      default: return 'Très simple';
+    }
   }
 
   String _examplePrompt(SchoolLevel level) {
@@ -433,14 +459,26 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                     const Row(children: [
                       Icon(Icons.auto_awesome_rounded, color: Color(0xFF315B9A)),
                       SizedBox(width: 8),
-                      Expanded(child: Text('Comprendre avec des mots simples', style: TextStyle(fontWeight: FontWeight.w900))),
+                      Expanded(child: Text('Comprendre progressivement', style: TextStyle(fontWeight: FontWeight.w900))),
                     ]),
-                    const SizedBox(height: 8),
-                    Text(_simpleExplanation(), style: const TextStyle(fontSize: 15, height: 1.45)),
                     const SizedBox(height: 10),
-                    const Text('À toi de trouver un exemple', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(_examplePrompt(level), style: const TextStyle(height: 1.4)),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (var stage = 0; stage < 3; stage++)
+                        ChoiceChip(
+                          label: Text(_explanationTitle(stage)),
+                          selected: _explanationLevel == stage,
+                          onSelected: (_) => setState(() => _explanationLevel = stage),
+                        ),
+                    ]),
+                    const SizedBox(height: 10),
+                    Text(_progressiveExplanation(_explanationLevel, level),
+                      style: const TextStyle(fontSize: 15, height: 1.5)),
+                    if (_explanationLevel == 2)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text('Relis les points essentiels, puis essaie de les expliquer sans regarder.',
+                          style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF315B9A))),
+                      ),
                   ]),
                 ),
               ),
