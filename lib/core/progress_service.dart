@@ -174,6 +174,18 @@ class ProgressService {
     }
   }
 
+  /// Retourne les parties vocales dont la date de rappel est arrivée.
+  static Future<Map<String, Map<String, dynamic>>> loadVocalPartsDueForReview({DateTime? now}) async {
+    final progress = await loadVocalPartProgress();
+    final reference = now ?? DateTime.now();
+    final due = <String, Map<String, dynamic>>{};
+    for (final entry in progress.entries) {
+      final next = DateTime.tryParse(entry.value['nextReviewAt']?.toString() ?? '');
+      if (next != null && !next.isAfter(reference)) due[entry.key] = entry.value;
+    }
+    return due;
+  }
+
   /// Enregistre une récitation reconnue. Deux bons résultats (>=85 %) sur
   /// deux jours distincts sont nécessaires avant de déclarer une partie acquise.
   static Future<void> recordVocalRecitation({
@@ -198,11 +210,17 @@ class ProgressService {
     final strongDays = attempts.where((item) =>
       item is Map && (item['score'] as num? ?? 0) >= 85
     ).map((item) => item['day']?.toString() ?? '').where((value) => value.isNotEmpty).toSet();
+    final mastered = strongDays.length >= 2;
+    final normalizedScore = score.clamp(0, 100);
+    final intervalDays = mastered ? 14 : normalizedScore < 55 ? 1 : normalizedScore < 85 ? 3 : 7;
+    final nextReviewAt = now.add(Duration(days: intervalDays));
     all[id] = {
       'attempts': attempts,
-      'lastScore': score.clamp(0, 100),
+      'lastScore': normalizedScore,
       'bestScore': attempts.map((item) => item is Map ? (item['score'] as num? ?? 0).toInt() : 0).fold<int>(0, (a, b) => a > b ? a : b),
-      'mastered': strongDays.length >= 2,
+      'mastered': mastered,
+      'reviewIntervalDays': intervalDays,
+      'nextReviewAt': nextReviewAt.toUtc().toIso8601String(),
       'updatedAt': now.toUtc().toIso8601String(),
     };
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
