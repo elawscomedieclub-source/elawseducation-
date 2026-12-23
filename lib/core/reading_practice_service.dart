@@ -92,8 +92,9 @@ class ReadingPracticeService {
   /// Efface aussi les données de l'atelier de lecture du compte courant.
   /// Les statistiques de compréhension peuvent avoir plusieurs clés de niveau :
   /// elles sont donc repérées par leur préfixe et le suffixe UID.
-  static Future<void> clearCurrentAccount() async {
+  static Future<void> clearCurrentAccount({String? expectedUid}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (expectedUid != null && uid != expectedUid) return;
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
 
