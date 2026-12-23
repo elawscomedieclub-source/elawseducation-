@@ -117,9 +117,13 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     await _tts.stop();
     await _speech.stop();
     final savedProgress = await ProgressService.loadVocalPartProgress();
+    final savedOralErrors = await ProgressService.loadOralQuestionErrors(lesson.id);
     if (!mounted) return;
     setState(() {
       _vocalProgress = savedProgress;
+      _oralQuestionErrors
+        ..clear()
+        ..addAll(savedOralErrors);
       _lastSavedRecitation = null;
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
       _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; _oralQuestionIndex = 0; _oralAttempts = 0; _oralQuestionErrors.clear(); _oralNeedsRetry = false; _showOralHint = false;
@@ -338,6 +342,17 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       }
     });
     if (result.finalResult && !_oralMode) unawaited(_saveCurrentRecitation());
+    if (result.finalResult && _oralMode && _lesson != null) {
+      final target = _lesson!.keyPoints.isNotEmpty
+          ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
+          : (_lesson!.summary.isNotEmpty ? _lesson!.summary : _lesson!.title);
+      final score = _recitationScore(target, _oralAnswer) ?? 0;
+      unawaited(ProgressService.recordOralQuestionResult(
+        lessonId: _lesson!.id,
+        questionIndex: _oralQuestionIndex,
+        needsRetry: score < 65,
+      ));
+    }
   }
 
   String _normal(String s) => s.toLowerCase()
