@@ -37,15 +37,27 @@ class CloudProgressService {
   }
 
   /// Renvoie null si l'élève n'est pas connecté ou si aucune sauvegarde n'existe.
-  static Future<CloudProgressData?> loadForCurrentUser() async {
-    final document = _progressDocument();
-    if (document == null) return null;
+  static Future<CloudProgressData?> loadForCurrentUser({
+    String? expectedUid,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
+      return null;
+    }
+    final document = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('progress')
+        .doc('main');
 
     final snapshot = await document.get();
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) return null;
     if (!snapshot.exists) return null;
 
     final data = snapshot.data();
-    if (data == null) return null;
+    if (data == null || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      return null;
+    }
 
     final answered = data['answeredExerciseIds'];
     final correct = data['correctExerciseIds'];
