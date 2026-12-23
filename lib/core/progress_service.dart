@@ -484,6 +484,7 @@ class ProgressService {
       final cloudMerge = await CloudProgressService.mergeForCurrentUser(
         answeredExerciseIds: local.answeredExerciseIds,
         correctExerciseIds: local.correctExerciseIds,
+        expectedUid: uid,
       );
       if (FirebaseAuth.instance.currentUser?.uid != uid) return local;
       if (cloudMerge == null) return local;
@@ -527,10 +528,12 @@ class ProgressService {
     if (uid == null) return true;
     var earnedXp = true;
     try {
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return false;
       final cloudMerge = await CloudProgressService.mergeForCurrentUser(
         answeredExerciseIds: progress.answeredExerciseIds,
         correctExerciseIds: progress.correctExerciseIds,
         newlyCorrectExerciseId: exerciseId,
+        expectedUid: uid,
       );
       if (FirebaseAuth.instance.currentUser?.uid != uid) return earnedXp;
       if (cloudMerge != null) {
@@ -570,7 +573,7 @@ class ProgressService {
     await prefs.remove('proftogo_correct_exercises');
     await prefs.remove('proftogo_total_xp');
     if (uid != null && FirebaseAuth.instance.currentUser?.uid == uid) {
-      await CloudProgressService.clearForCurrentUser();
+      await CloudProgressService.clearForCurrentUser(expectedUid: uid);
     }
   }
 
