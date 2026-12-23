@@ -122,7 +122,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       _vocalProgress = savedProgress;
       _lastSavedRecitation = null;
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
-      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null;
+      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; _oralQuestionIndex = 0; _oralAttempts = 0; _oralQuestionErrors.clear(); _oralNeedsRetry = false; _showOralHint = false;
     });
   }
 
