@@ -201,7 +201,11 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       lessonId: _lesson!.id, partIndex: _part, score: score,
     );
     final updated = await ProgressService.loadVocalPartProgress();
-    if (mounted) setState(() => _vocalProgress = updated);
+    final due = await ProgressService.loadVocalPartsDueForReview();
+    if (mounted) setState(() {
+      _vocalProgress = updated;
+      _vocalDueParts = due;
+    });
   }
 
   String _simpleExplanation() {
