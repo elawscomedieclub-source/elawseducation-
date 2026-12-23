@@ -63,9 +63,15 @@ class CloudProgressService {
   }
 
   /// Efface uniquement la progression cloud de l'élève actuellement connecté.
-  static Future<void> clearForCurrentUser() async {
-    final document = _progressDocument();
-    if (document == null) return;
+  static Future<void> clearForCurrentUser({String? expectedUid}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) return;
+    final document = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('progress')
+        .doc('main');
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) return;
     await document.delete();
   }
 
@@ -75,12 +81,23 @@ class CloudProgressService {
     required Set<String> answeredExerciseIds,
     required Set<String> correctExerciseIds,
     String? newlyCorrectExerciseId,
+    String? expectedUid,
   }) async {
-    final document = _progressDocument();
-    if (document == null) return null;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
+      return null;
+    }
+    final document = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('progress')
+        .doc('main');
 
     return FirebaseFirestore.instance.runTransaction<CloudProgressMergeResult>(
       (transaction) async {
+        if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+          throw StateError('Compte modifié pendant la synchronisation.');
+        }
         final snapshot = await transaction.get(document);
         final data = snapshot.data() ?? <String, dynamic>{};
         final oldAnswered = data['answeredExerciseIds'];
@@ -99,6 +116,9 @@ class CloudProgressService {
                 ? oldCorrect.whereType<String>().contains(newlyCorrectExerciseId)
                 : false);
 
+        if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+          throw StateError('Compte modifié avant la sauvegarde.');
+        }
         transaction.set(document, {
           'answeredExerciseIds': mergedAnswered.toList()..sort(),
           'correctExerciseIds': mergedCorrect.toList()..sort(),
@@ -195,9 +215,16 @@ class CloudProgressService {
     required Set<String> answeredExerciseIds,
     required Set<String> correctExerciseIds,
     required int xp,
+    String? expectedUid,
   }) async {
-    final document = _progressDocument();
-    if (document == null) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) return;
+    final document = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('progress')
+        .doc('main');
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) return;
 
     await document.set({
       'answeredExerciseIds': answeredExerciseIds.toList()..sort(),
