@@ -256,7 +256,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   List<String> _oralQuestions() {
     final points = _lesson?.keyPoints.where((p) => p.trim().isNotEmpty).toList() ?? [];
     if (points.isEmpty) {
-      return ['Explique avec tes propres mots l’idée principale de cette leçon : \${_lesson?.title ?? ''}.'];
+      return ['Explique avec tes propres mots l’idée principale de cette leçon : ${_lesson?.title ?? ''}.'];
     }
     return points.map((point) => 'Peux-tu expliquer avec tes propres mots : $point ?').toList();
   }
@@ -393,6 +393,31 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   Future<void> _stopListening() async {
     await _speech.stop();
     if (!mounted) return;
+    // Certains services vocaux ne renvoient pas de résultat final lors d'un
+    // arrêt manuel. Dans ce cas, on conserve tout de même la difficulté.
+    final shouldSaveOralResult =
+        _oralMode && _oralAnswer.trim().isNotEmpty && _oralFeedback == null;
+    final oralLessonId = _lesson?.id;
+    final oralQuestionIndex = _oralQuestionIndex;
+    final oralTarget = _lesson == null
+        ? ''
+        : (_lesson!.keyPoints.isNotEmpty
+            ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
+            : (_lesson!.summary.isNotEmpty ? _lesson!.summary : _lesson!.title));
+    final oralScore = shouldSaveOralResult
+        ? (_recitationScore(oralTarget, _oralAnswer) ?? 0)
+        : 0;
+    if (shouldSaveOralResult && oralLessonId != null) {
+      final needsRetry = oralScore < 65;
+      _oralQuestionErrors[oralQuestionIndex] = needsRetry
+          ? (_oralQuestionErrors[oralQuestionIndex] ?? 0) + 1
+          : ((_oralQuestionErrors[oralQuestionIndex] ?? 0) - 1).clamp(0, 99);
+      unawaited(ProgressService.recordOralQuestionResult(
+        lessonId: oralLessonId,
+        questionIndex: oralQuestionIndex,
+        needsRetry: needsRetry,
+      ));
+    }
     setState(() {
       _listening = false;
       if (_oralMode && _oralAnswer.isNotEmpty) _oralFeedback = _oralEvaluation(_oralAnswer);
