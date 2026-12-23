@@ -567,7 +567,7 @@ class ProgressService {
     await prefs.remove(localStorageKey('proftogo_last_lesson', uid));
     await prefs.remove(localStorageKey('proftogo_study_days', uid));
     await prefs.remove(localStorageKey('proftogo_vocal_part_progress', uid));
-    await ReadingPracticeService.clearCurrentAccount();
+    await ReadingPracticeService.clearCurrentAccount(expectedUid: uid);
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.remove('proftogo_answered_exercises');
     await prefs.remove('proftogo_correct_exercises');
