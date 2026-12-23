@@ -209,6 +209,65 @@ class ProgressService {
     await prefs.setString(localStorageKey('proftogo_vocal_part_progress', uid), jsonEncode(all));
   }
 
+  /// Difficultés des questions orales, conservées séparément pour chaque compte.
+  static Future<Map<int, int>> loadOralQuestionErrors(String lessonId) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
+    final raw = prefs.getString(localStorageKey('proftogo_oral_question_errors', uid));
+    if (raw == null) return <int, int>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return <int, int>{};
+      final prefix = '$lessonId::';
+      final result = <int, int>{};
+      for (final entry in decoded.entries) {
+        if (!entry.key.startsWith(prefix)) continue;
+        final index = int.tryParse(entry.key.substring(prefix.length));
+        final count = (entry.value as num?)?.toInt() ?? 0;
+        if (index != null && count > 0) result[index] = count;
+      }
+      return result;
+    } catch (_) {
+      return <int, int>{};
+    }
+  }
+
+  static Future<void> recordOralQuestionResult({
+    required String lessonId,
+    required int questionIndex,
+    required bool needsRetry,
+  }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    final key = localStorageKey('proftogo_oral_question_errors', uid);
+    final raw = prefs.getString(key);
+    Map<String, dynamic> all = <String, dynamic>{};
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) all = Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+    final id = '$lessonId::$questionIndex';
+    final current = (all[id] as num?)?.toInt() ?? 0;
+    final updated = needsRetry ? current + 1 : (current - 1).clamp(0, 99);
+    if (updated == 0) {
+      all.remove(id);
+    } else {
+      all[id] = updated;
+    }
+    if (all.length > 500) {
+      final keys = all.keys.toList()..sort();
+      for (final oldKey in keys.take(all.length - 500)) {
+        all.remove(oldKey);
+      }
+    }
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await prefs.setString(key, jsonEncode(all));
+  }
+
   static Future<int> loadStudyDayCount() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
