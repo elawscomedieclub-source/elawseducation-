@@ -120,8 +120,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _refresh() {
-    setState(() => _homeFuture = _loadHomeData());
+  Future<void> _refresh() async {
+    final future = _loadHomeData();
+    setState(() => _homeFuture = future);
+    try {
+      await future;
+    } catch (_) {
+      // Le FutureBuilder affiche l'état d'erreur et permet une nouvelle tentative.
+    }
   }
 
   @override
@@ -178,7 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             }
             final data = snapshot.data!;
             return RefreshIndicator(
-              onRefresh: () async => _refresh(),
+              onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
