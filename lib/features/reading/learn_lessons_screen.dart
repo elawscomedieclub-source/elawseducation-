@@ -36,6 +36,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   String? _oralFeedback;
   bool _oralMode = false;
   int _oralAttempts = 0;
+  final Map<int, int> _oralQuestionErrors = {};
   bool _showOralHint = false;
   bool _oralNeedsRetry = false;
   int _explanationLevel = 0;
@@ -319,7 +320,18 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         if (_oralMode) {
           _oralFeedback = _oralEvaluation(_oralAnswer);
           _oralAttempts++;
-          _oralNeedsRetry = (_recitationScore(_lesson?.keyPoints.isNotEmpty == true ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length] : (_lesson?.summary ?? ''), _oralAnswer) ?? 0) < 65;
+          final target = _lesson?.keyPoints.isNotEmpty == true
+              ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
+              : (_lesson?.summary ?? '');
+          final oralScore = _recitationScore(target, _oralAnswer) ?? 0;
+          _oralNeedsRetry = oralScore < 65;
+          if (_oralNeedsRetry) {
+            _oralQuestionErrors[_oralQuestionIndex] =
+                (_oralQuestionErrors[_oralQuestionIndex] ?? 0) + 1;
+          } else {
+            _oralQuestionErrors[_oralQuestionIndex] =
+                ((_oralQuestionErrors[_oralQuestionIndex] ?? 0) - 1).clamp(0, 99);
+          }
         } else {
           _feedback = _compare(_parts[_part], _recognized);
         }
@@ -585,11 +597,32 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                         ),
                       ]),
                     ),
+                    if (_oralQuestionErrors.values.any((count) => count > 0))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          'Le professeur garde cette notion en priorité pour la retravailler pendant cette séance.',
+                          style: TextStyle(fontSize: 12, color: Colors.orange.shade900, fontWeight: FontWeight.w600),
+                        ),
+                      ),
                     TextButton.icon(
                       onPressed: () => setState(() {
-                        _oralQuestionIndex = (_oralQuestionIndex + 1) % _oralQuestions().length;
+                        final total = _oralQuestions().length;
+                        final weakest = _oralQuestionErrors.entries
+                            .where((entry) => entry.value > 0)
+                            .toList()
+                          ..sort((a, b) => b.value.compareTo(a.value));
+                        if (weakest.isNotEmpty) {
+                          // Revenir d'abord sur la notion qui a provoqué le plus
+                          // de difficultés pendant cette séance.
+                          _oralQuestionIndex = weakest.first.key;
+                        } else {
+                          _oralQuestionIndex = (_oralQuestionIndex + 1) % total;
+                        }
                         _oralAnswer = '';
                         _oralFeedback = null;
+                        _oralNeedsRetry = false;
+                        _showOralHint = false;
                         _oralMode = false;
                       }),
                       icon: const Icon(Icons.navigate_next_rounded),
