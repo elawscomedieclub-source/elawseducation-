@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/core/progress_service.dart';
+import 'package:proftogo/core/adaptive_learning_service.dart';
 import 'package:proftogo/core/reading_practice_service.dart';
 import 'package:proftogo/core/school_level_provider.dart';
 
@@ -116,6 +117,64 @@ void main() {
       expect(records.first.exerciseId, 'exercise-5');
       expect(records.last.exerciseId, 'exercise-204');
       expect(records.first.timestamp.isBefore(records.last.timestamp), isTrue);
+    });
+
+    test('une première réussite revient en révision après un jour', () {
+      final now = DateTime.utc(2026, 12, 23, 12);
+      final progress = ProgressSnapshot(
+        answeredExerciseIds: {'ex1'},
+        correctExerciseIds: {'ex1'},
+        xp: 10,
+      );
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'ex1',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now.subtract(const Duration(days: 1)),
+        ),
+      ];
+
+      expect(
+        AdaptiveLearningService.dueReviewExerciseIds(
+          progress: progress,
+          attempts: attempts,
+          now: now,
+        ),
+        {'ex1'},
+      );
+    });
+
+    test('deux réussites consécutives espacent la révision à trois jours', () {
+      final now = DateTime.utc(2026, 12, 23, 12);
+      final progress = ProgressSnapshot(
+        answeredExerciseIds: {'ex1'},
+        correctExerciseIds: {'ex1'},
+        xp: 10,
+      );
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'ex1',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now.subtract(const Duration(days: 4)),
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'ex1',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now.subtract(const Duration(days: 2)),
+        ),
+      ];
+
+      expect(
+        AdaptiveLearningService.dueReviewExerciseIds(
+          progress: progress,
+          attempts: attempts,
+          now: now,
+        ),
+        isEmpty,
+      );
     });
 
     test('les préférences de niveau, parcours et série restent séparées par compte', () {
