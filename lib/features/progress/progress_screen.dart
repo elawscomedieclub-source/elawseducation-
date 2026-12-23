@@ -245,17 +245,39 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 entry.value['mastered'] != true &&
                 (entry.value['attempts'] is List) &&
                 (entry.value['attempts'] as List).isNotEmpty).length;
+            final dueParts = entries.where((entry) {
+              final dueAt = DateTime.tryParse(entry.value['nextReviewAt']?.toString() ?? '');
+              return dueAt != null && !dueAt.isAfter(now);
+            }).length;
+            final scores = entries.expand((entry) {
+              final attempts = entry.value['attempts'];
+              if (attempts is! List) return <int>[];
+              return attempts.whereType<Map>().map((attempt) =>
+                (attempt['score'] as num?)?.toInt() ?? 0);
+            }).toList();
+            final attemptCount = scores.length;
+            final averageScore = attemptCount == 0
+                ? 0
+                : (scores.reduce((a, b) => a + b) / attemptCount).round();
             return (
               lesson: lesson,
               practiced: entries.length,
               mastered: masteredParts,
               review: needsReview,
-              priority: needsReview * 2 + (entries.length - masteredParts - needsReview),
+              due: dueParts,
+              attempts: attemptCount,
+              average: averageScore,
+              priority: dueParts * 3 + needsReview * 2 + (entries.length - masteredParts - needsReview),
             );
           }).where((item) => item.practiced > 0).toList()
             ..sort((a, b) => b.priority.compareTo(a.priority));
           final vocalMasteredTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.mastered);
           final vocalReviewTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.review);
+          final vocalDueTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.due);
+          final vocalAttemptTotal = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.attempts);
+          final vocalScoreCount = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.attempts);
+          final vocalWeightedScore = vocalLessonSummary.fold<int>(0, (sum, item) => sum + item.average * item.attempts);
+          final vocalAverage = vocalScoreCount == 0 ? 0 : (vocalWeightedScore / vocalScoreCount).round();
           final lessonMastery = selectedLessons.map((lesson) {
             final records = (attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[]).take(5).toList();
             final correct = records.where((record) => record.isCorrect).length;
@@ -415,6 +437,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         const SizedBox(width: 8),
                         Expanded(child: _statCard('À retravailler', '$vocalReviewTotal', Icons.replay_circle_filled_outlined)),
                       ]),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(child: _statCard('Récitations', '$vocalAttemptTotal', Icons.record_voice_over_outlined)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _statCard('Rappels dus', '$vocalDueTotal', Icons.event_repeat_rounded)),
+                      ]),
+                      const SizedBox(height: 8),
+                      Text('Moyenne des mots-clés reconnus : $vocalAverage %',
+                        style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF087443))),
                       const SizedBox(height: 10),
                       if (vocalLessonSummary.isEmpty)
                         const Text('Ton bilan vocal apparaîtra après tes premières séances dans « Apprendre mes cours ».')
@@ -423,8 +454,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(item.lesson.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text('${item.mastered} partie(s) maîtrisée(s) • ${item.review} à retravailler • ${item.practiced} partie(s) travaillée(s)',
+                            Text('${item.mastered} maîtrisée(s) • ${item.review} à consolider • ${item.due} rappel(s) dû(s)',
                               style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                            Text('${item.attempts} récitation(s) • moyenne ${item.average} %',
+                              style: const TextStyle(fontSize: 11, color: Colors.black54)),
                           ]),
                         )),
                         const Text('La maîtrise vocale est suivie séparément des résultats aux exercices écrits.',
