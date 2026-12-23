@@ -142,6 +142,27 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     });
   }
 
+  /// Applique la voix choisie si elle est encore disponible. Si le téléphone
+  /// a supprimé ou renommé cette voix, on garde la voix française par défaut
+  /// au lieu de bloquer complètement la lecture du cours.
+  Future<void> _applySavedTeacherVoice(SharedPreferences prefs) async {
+    final key = prefs.getString('proftogo_voice_key');
+    if (key == null || !key.contains('|')) return;
+    final separator = key.lastIndexOf('|');
+    final name = key.substring(0, separator);
+    final locale = key.substring(separator + 1);
+    if (name.trim().isEmpty || locale.trim().isEmpty) return;
+    try {
+      await _tts.setVoice({'name': name, 'locale': locale});
+    } catch (_) {
+      try {
+        await _tts.setLanguage('fr-FR');
+      } catch (_) {
+        // Le moteur conserve alors sa voix système par défaut.
+      }
+    }
+  }
+
   Future<void> _speak() async {
     if (_parts.isEmpty) return;
     try {
@@ -149,11 +170,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       await _tts.stop();
       final prefs = await SharedPreferences.getInstance();
       await _tts.setLanguage('fr-FR');
-      final key = prefs.getString('proftogo_voice_key');
-      if (key != null && key.contains('|')) {
-        final i = key.lastIndexOf('|');
-        await _tts.setVoice({'name': key.substring(0, i), 'locale': key.substring(i + 1)});
-      }
+      await _applySavedTeacherVoice(prefs);
       await _tts.setSpeechRate((prefs.getDouble('proftogo_voice_rate') ?? .72).clamp(.5, 1.0).toDouble());
       await _tts.setPitch((prefs.getDouble('proftogo_voice_pitch') ?? 1.0).clamp(.75, 1.3).toDouble());
       await _tts.speak(_parts[_part]);
@@ -279,14 +296,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await _tts.setLanguage('fr-FR');
-      final voiceKey = prefs.getString('proftogo_voice_key');
-      if (voiceKey != null && voiceKey.contains('|')) {
-        final separator = voiceKey.lastIndexOf('|');
-        await _tts.setVoice({
-          'name': voiceKey.substring(0, separator),
-          'locale': voiceKey.substring(separator + 1),
-        });
-      }
+      await _applySavedTeacherVoice(prefs);
       await _tts.setSpeechRate((prefs.getDouble('proftogo_voice_rate') ?? .72).clamp(.5, 1.0).toDouble());
       await _tts.setPitch((prefs.getDouble('proftogo_voice_pitch') ?? 1.0).clamp(.75, 1.3).toDouble());
       await _tts.speak(questions[_oralQuestionIndex]);
