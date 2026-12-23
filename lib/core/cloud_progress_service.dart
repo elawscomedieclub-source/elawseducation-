@@ -123,12 +123,22 @@ class CloudProgressService {
   /// 200 plus récentes sont conservées pour limiter la taille du document.
   static Future<List<Map<String, dynamic>>?> mergeAttemptHistoryForCurrentUser({
     required List<Map<String, dynamic>> attempts,
+    String? expectedUid,
   }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
+      return null;
+    }
     final document = _progressDocument();
     if (document == null) return null;
 
     return FirebaseFirestore.instance.runTransaction<List<Map<String, dynamic>>>(
       (transaction) async {
+        // Un changement de compte pendant une transaction ne doit jamais
+        // transférer l'historique de l'ancien élève vers le nouveau compte.
+        if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+          throw StateError('Compte modifié pendant la synchronisation.');
+        }
         final snapshot = await transaction.get(document);
         final data = snapshot.data() ?? <String, dynamic>{};
         final stored = data['attemptHistory'];
@@ -168,6 +178,9 @@ class CloudProgressService {
               .compareTo(DateTime.parse(a['timestamp'] as String)));
         if (merged.length > 200) merged.removeRange(200, merged.length);
 
+        if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+          throw StateError('Compte modifié avant la sauvegarde.');
+        }
         transaction.set(document, {
           'attemptHistory': merged,
           'attemptHistoryUpdatedAt': FieldValue.serverTimestamp(),
