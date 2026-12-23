@@ -30,6 +30,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   String? _feedback;
   bool _hideTextForRecitation = false;
   Map<String, Map<String, dynamic>> _vocalProgress = {};
+  Map<String, Map<String, dynamic>> _vocalDueParts = {};
   String? _lastSavedRecitation;
   int _oralQuestionIndex = 0;
   String _oralAnswer = '';
@@ -54,7 +55,11 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
   Future<void> _loadVocalProgress() async {
     final progress = await ProgressService.loadVocalPartProgress();
-    if (mounted) setState(() => _vocalProgress = progress);
+    final due = await ProgressService.loadVocalPartsDueForReview();
+    if (mounted) setState(() {
+      _vocalProgress = progress;
+      _vocalDueParts = due;
+    });
   }
 
   int _lessonWeakPartCount(Lesson lesson) {
@@ -65,6 +70,11 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       if (saved != null && saved['mastered'] != true) count++;
     }
     return count;
+  }
+
+  int _lessonDuePartCount(Lesson lesson) {
+    final prefix = '${lesson.id}::';
+    return _vocalDueParts.keys.where((key) => key.startsWith(prefix)).length;
   }
 
   int _lessonMasteredPartCount(Lesson lesson) {
@@ -79,6 +89,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   List<Lesson> _prioritizedLessons(List<Lesson> lessons) {
     final ordered = [...lessons];
     ordered.sort((a, b) {
+      final due = _lessonDuePartCount(b).compareTo(_lessonDuePartCount(a));
+      if (due != 0) return due;
       final weak = _lessonWeakPartCount(b).compareTo(_lessonWeakPartCount(a));
       if (weak != 0) return weak;
       final mastered = _lessonMasteredPartCount(a).compareTo(_lessonMasteredPartCount(b));
@@ -126,7 +138,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         ..addAll(savedOralErrors);
       _lastSavedRecitation = null;
       _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
-      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; _oralQuestionIndex = 0; _oralAttempts = 0; _oralQuestionErrors.clear(); _oralNeedsRetry = false; _showOralHint = false;
+      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; _oralQuestionIndex = 0; _oralAttempts = 0; _oralNeedsRetry = false; _showOralHint = false;
     });
   }
 
@@ -420,6 +432,24 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
               )),
               const SizedBox(height: 12),
               Text('${lessons.length} leçon(s) · ${level.label}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (_vocalDueParts.isNotEmpty && lessons.isNotEmpty)
+                Builder(builder: (context) {
+                  final dueLesson = _prioritizedLessons(lessons).firstWhere(
+                    (lesson) => _lessonDuePartCount(lesson) > 0,
+                    orElse: () => lessons.first,
+                  );
+                  final dueCount = _lessonDuePartCount(dueLesson);
+                  return Card(
+                    color: const Color(0xFFE8F5EF),
+                    child: ListTile(
+                      leading: const Icon(Icons.event_repeat_rounded, color: Color(0xFF006A4E), size: 30),
+                      title: const Text('Révision vocale du jour', style: TextStyle(fontWeight: FontWeight.w900)),
+                      subtitle: Text('$dueCount partie(s) à réviser dans « ${dueLesson.title} ». Le professeur espace les rappels selon tes résultats.'),
+                      trailing: const Icon(Icons.play_arrow_rounded),
+                      onTap: dueCount > 0 ? () => _choose(dueLesson) : null,
+                    ),
+                  );
+                }),
               if (_vocalProgress.isNotEmpty && lessons.isNotEmpty)
                 Builder(builder: (context) {
                   final prioritized = _prioritizedLessons(lessons);
