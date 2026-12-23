@@ -425,8 +425,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     final oralScore = shouldSaveOralResult
         ? (_recitationScore(oralTarget, _oralAnswer) ?? 0)
         : 0;
+    final oralNeedsRetry = shouldSaveOralResult && oralScore < 65;
     if (shouldSaveOralResult && oralLessonId != null) {
-      final needsRetry = oralScore < 65;
+      final needsRetry = oralNeedsRetry;
       _oralQuestionErrors[oralQuestionIndex] = needsRetry
           ? (_oralQuestionErrors[oralQuestionIndex] ?? 0) + 1
           : ((_oralQuestionErrors[oralQuestionIndex] ?? 0) - 1).clamp(0, 99);
@@ -438,6 +439,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     }
     setState(() {
       _listening = false;
+      if (shouldSaveOralResult) _oralNeedsRetry = oralNeedsRetry;
       if (_oralMode && _oralAnswer.isNotEmpty) _oralFeedback = _oralEvaluation(_oralAnswer);
       else if (_recognized.isNotEmpty) _feedback = _compare(_parts[_part], _recognized);
     });
