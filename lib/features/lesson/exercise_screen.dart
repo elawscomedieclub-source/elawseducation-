@@ -339,6 +339,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     // lesson has no unused alternatives, fall back to the missed questions.
     final alternativeRemediationExercises = exercisesById.values.where((exercise) =>
       exercise.lessonId == widget.lesson.id &&
+      // Ne pas proposer comme « nouvelle question » un exercice déjà validé
+      // auparavant : il serait verrouillé par _answeredIds dans la séance.
+      !_answeredIds.contains(exercise.id) &&
       !_sessionAnsweredIds.contains(exercise.id) &&
       !missedExercises.any((missed) => missed.id == exercise.id)
     ).toList()
