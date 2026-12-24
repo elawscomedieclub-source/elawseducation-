@@ -346,9 +346,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       return 'Je n’ai pas assez entendu ta réponse. Essaie de répondre avec une phrase complète.';
     }
     if (score >= 65) {
-      return 'Bonne réponse ! Tu as repris plusieurs mots importants. Essaie maintenant d’expliquer cette idée sans réciter le texte.';
+      return 'Bonne réponse ! Tu as retrouvé les idées et les mots-clés essentiels. Essaie maintenant d’expliquer cette notion avec tes propres mots.';
     }
-    return 'Merci pour ta réponse. Nous allons revoir cette idée autrement. Tu peux demander un indice, écouter une explication et réessayer. Le professeur ne note pas ton accent : il t’aide à vérifier les idées retenues.';
+    return 'Merci pour ta réponse. Le repérage des mots-clés est encore incomplet ; cela ne signifie pas forcément que tu n’as pas compris. Demande un indice, explique autrement et réessaie. Le professeur ne note pas ton accent.';
   }
 
   void _onResult(SpeechRecognitionResult result) {
@@ -392,13 +392,33 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     }
   }
 
-  String _normal(String s) => s.toLowerCase()
-      .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ').trim();
+  /// Retient les mots porteurs de sens et neutralise quelques pluriels simples.
+  /// Ce score reste un repère lexical, pas une note de prononciation ni une
+  /// preuve automatique de compréhension.
+  Set<String> _meaningfulWords(String value) {
+    const stopWords = {
+      'avec', 'dans', 'pour', 'sans', 'sous', 'chez', 'elle', 'elles',
+      'nous', 'vous', 'leur', 'leurs', 'mais', 'donc', 'ainsi', 'alors',
+      'comme', 'plus', 'moins', 'tout', 'tous', 'toute', 'toutes',
+      'être', 'avoir', 'est', 'sont', 'été', 'faire', 'fait', 'peut',
+      'peuvent', 'cette', 'celui', 'celle', 'ceux', 'cela', 'ceci',
+      'qui', 'que', 'quoi', 'dont', 'une', 'des', 'les', 'aux',
+      'sur', 'par', 'pas', 'non', 'oui', 'entre', 'vers', 'très',
+    };
+    final words = value.toLowerCase()
+        .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((word) => word.length > 2 && !stopWords.contains(word));
+    return words.map((word) {
+      if (word.length > 4 && word.endsWith('s')) return word.substring(0, word.length - 1);
+      if (word.length > 4 && word.endsWith('x')) return word.substring(0, word.length - 1);
+      return word;
+    }).toSet();
+  }
 
   int? _recitationScore(String expected, String actual) {
-    final wanted = _normal(expected).split(' ').where((w) => w.length > 2).toSet();
-    final said = _normal(actual).split(' ').where((w) => w.length > 2).toSet();
+    final wanted = _meaningfulWords(expected);
+    final said = _meaningfulWords(actual);
     if (wanted.isEmpty || said.isEmpty) return null;
     return (wanted.intersection(said).length / wanted.length * 100).round();
   }
