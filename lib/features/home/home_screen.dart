@@ -15,6 +15,7 @@ import '../../data/sample/sample_data.dart';
 import '../../data/sample/annual_core_catalog.dart';
 import '../../shared/widgets/menu_button.dart';
 import '../subjects/subjects_screen.dart';
+import '../lesson/lesson_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -403,6 +404,26 @@ class _LessonDiagnosticCard extends StatelessWidget {
                   )),
                   Text('${(insight.successRate * 100).round()}%',
                       style: TextStyle(fontWeight: FontWeight.w900, color: insight.successRate < .4 ? theme.colorScheme.error : theme.colorScheme.primary)),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Revoir cette leçon',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.menu_book_rounded),
+                    onPressed: () {
+                      final lesson = [...demoLessons, ...annualCoreLessons]
+                          .where((item) => item.id == insight.lessonId)
+                          .fold<Lesson?>(null, (_, item) => item);
+                      if (lesson == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Cette leçon n’est pas encore disponible dans le catalogue.')),
+                        );
+                        return;
+                      }
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => LessonContentScreen(lesson: lesson),
+                      ));
+                    },
+                  ),
                 ]),
                 const SizedBox(height: 4),
                 ClipRRect(
