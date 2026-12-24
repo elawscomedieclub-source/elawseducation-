@@ -168,6 +168,13 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         for (final exercise in annualCoreExercises) exercise.id: exercise,
       };
       final focusIds = widget.focusExerciseIds?.toSet();
+      // Une séance ciblée de remédiation doit autoriser à nouveau les
+      // questions qu'elle contient, même si elles figurent déjà dans
+      // l'historique. Les acquis historiques restent conservés dans ProgressService.
+      if (widget.isRemediation && focusIds != null) {
+        answeredIds.removeAll(focusIds);
+        correctIds.removeAll(focusIds);
+      }
       final lessonExercises = exerciseById.values.where((exercise) =>
         exercise.lessonId == widget.lesson.id &&
         (widget.reviewExerciseId == null || exercise.id == widget.reviewExerciseId) &&
