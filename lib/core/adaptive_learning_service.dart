@@ -25,6 +25,43 @@ class AdaptiveLearningService {
     return streak;
   }
 
+  /// Regroupe les erreurs par leçon pour repérer les notions à retravailler.
+  /// Le comptage repose sur les tentatives réelles, pas sur les difficultés
+  /// déclarées par l'élève. Les identifiants de leçon servent de compétences
+  /// provisoires tant que le catalogue n'est pas entièrement étiqueté.
+  static Map<String, int> lessonErrorCounts(
+    List<ExerciseAttemptRecord> attempts,
+  ) {
+    final counts = <String, int>{};
+    for (final attempt in attempts) {
+      if (!attempt.isCorrect && attempt.lessonId.trim().isNotEmpty) {
+        counts[attempt.lessonId] = (counts[attempt.lessonId] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  /// Taux de réussite par leçon, exprimé entre 0 et 1.
+  /// Une leçon sans tentative n'apparaît pas dans le résultat.
+  static Map<String, double> lessonSuccessRates(
+    List<ExerciseAttemptRecord> attempts,
+  ) {
+    final totals = <String, int>{};
+    final successes = <String, int>{};
+    for (final attempt in attempts) {
+      final lessonId = attempt.lessonId.trim();
+      if (lessonId.isEmpty) continue;
+      totals[lessonId] = (totals[lessonId] ?? 0) + 1;
+      if (attempt.isCorrect) {
+        successes[lessonId] = (successes[lessonId] ?? 0) + 1;
+      }
+    }
+    return {
+      for (final entry in totals.entries)
+        entry.key: (successes[entry.key] ?? 0) / entry.value,
+    };
+  }
+
   /// Répartit les prochaines révisions réussies dans les échéances
   /// pédagogiques 1, 3, 7 et 30 jours.
   static Map<int, int> upcomingReviewCounts({
