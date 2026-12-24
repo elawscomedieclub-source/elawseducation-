@@ -361,7 +361,7 @@ class _LessonDiagnosticCard extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             if (insights.isEmpty)
-              Text('Continue tes exercices : après plusieurs réponses sur une même leçon, ProfTogo pourra repérer les notions à revoir.',
+              Text('Continue tes exercices : dès deux réponses sur une même leçon, ProfTogo peut commencer à repérer les notions à revoir.',
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.4))
             else ...[
               Text('Voici les leçons où tes réponses montrent que tu peux encore progresser.',
