@@ -41,6 +41,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   bool _showOralHint = false;
   bool _oralNeedsRetry = false;
   int _explanationLevel = 0;
+  // Empêche une ancienne sélection asynchrone de remplacer la leçon la plus récente.
+  int _lessonSelectionRequestId = 0;
 
   @override
   void initState() {
@@ -126,11 +128,12 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   }
 
   Future<void> _choose(Lesson lesson) async {
+    final requestId = ++_lessonSelectionRequestId;
     await _tts.stop();
     await _speech.stop();
     final savedProgress = await ProgressService.loadVocalPartProgress();
     final savedOralErrors = await ProgressService.loadOralQuestionErrors(lesson.id);
-    if (!mounted) return;
+    if (!mounted || requestId != _lessonSelectionRequestId) return;
     setState(() {
       _vocalProgress = savedProgress;
       _oralQuestionErrors
@@ -447,6 +450,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   }
 
   Future<void> _backToList() async {
+    ++_lessonSelectionRequestId;
     await _tts.stop(); await _speech.stop();
     if (!mounted) return;
     setState(() { _lesson = null; _parts = []; _part = 0; _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; });
@@ -454,6 +458,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
   @override
   void dispose() {
+    ++_lessonSelectionRequestId;
     unawaited(_speech.cancel()); unawaited(_tts.stop()); super.dispose();
   }
 
