@@ -11,6 +11,8 @@ import '../../core/adaptive_learning_service.dart';
 import '../../core/school_level_provider.dart';
 import '../../core/student_profile_cloud_service.dart';
 import '../../data/models/models.dart';
+import '../../data/sample/sample_data.dart';
+import '../../data/sample/annual_core_catalog.dart';
 import '../../shared/widgets/menu_button.dart';
 import '../subjects/subjects_screen.dart';
 
@@ -309,10 +311,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 class _LessonInsight {
   final String lessonId;
+  final String lessonTitle;
+  final String chapterTitle;
+  final String subjectName;
   final int attempts;
   final int errors;
   final double successRate;
-  const _LessonInsight({required this.lessonId, required this.attempts, required this.errors, required this.successRate});
+  const _LessonInsight({required this.lessonId, required this.lessonTitle, required this.chapterTitle, required this.subjectName, required this.attempts, required this.errors, required this.successRate});
 }
 
 List<_LessonInsight> _buildLessonInsights(List<ExerciseAttemptRecord> attempts) {
@@ -323,14 +328,34 @@ List<_LessonInsight> _buildLessonInsights(List<ExerciseAttemptRecord> attempts) 
     final id = attempt.lessonId.trim();
     if (id.isNotEmpty) totals[id] = (totals[id] ?? 0) + 1;
   }
+  final lessons = <String, Lesson>{
+    for (final lesson in demoLessons) lesson.id: lesson,
+    for (final lesson in annualCoreLessons) lesson.id: lesson,
+  };
+  final chapters = <String, Chapter>{
+    for (final chapter in demoChapters) chapter.id: chapter,
+    for (final chapter in annualCoreChapters) chapter.id: chapter,
+  };
+  final subjects = <String, Subject>{
+    for (final subject in demoSubjects) subject.id: subject,
+    for (final subject in annualCoreSubjects) subject.id: subject,
+  };
   final insights = rates.entries
       .where((entry) => (totals[entry.key] ?? 0) >= 2 && entry.value < .7)
-      .map((entry) => _LessonInsight(
+      .map((entry) {
+        final lesson = lessons[entry.key];
+        final chapter = lesson == null ? null : chapters[lesson.chapterId];
+        final subject = chapter == null ? null : subjects[chapter.subjectId];
+        return _LessonInsight(
             lessonId: entry.key,
+            lessonTitle: lesson?.title ?? _readableLessonId(entry.key),
+            chapterTitle: chapter?.title ?? '',
+            subjectName: subject?.name ?? '',
             attempts: totals[entry.key] ?? 0,
             errors: errors[entry.key] ?? 0,
             successRate: entry.value,
-          ))
+          );
+      })
       .toList()
     ..sort((a, b) => a.successRate.compareTo(b.successRate));
   return insights.take(3).toList();
@@ -339,11 +364,6 @@ List<_LessonInsight> _buildLessonInsights(List<ExerciseAttemptRecord> attempts) 
 class _LessonDiagnosticCard extends StatelessWidget {
   final List<_LessonInsight> insights;
   const _LessonDiagnosticCard({required this.insights});
-
-  String _readableId(String id) => id
-      .replaceAll(RegExp(r'[_-]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +390,17 @@ class _LessonDiagnosticCard extends StatelessWidget {
               for (final insight in insights) ...[
                 const Divider(height: 14),
                 Row(children: [
-                  Expanded(child: Text(_readableId(insight.lessonId), style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(insight.lessonTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (insight.subjectName.isNotEmpty || insight.chapterTitle.isNotEmpty)
+                        Text(
+                          [insight.subjectName, insight.chapterTitle].where((part) => part.isNotEmpty).join(' • '),
+                          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                    ],
+                  )),
                   Text('${(insight.successRate * 100).round()}%',
                       style: TextStyle(fontWeight: FontWeight.w900, color: insight.successRate < .4 ? theme.colorScheme.error : theme.colorScheme.primary)),
                 ]),
@@ -390,6 +420,11 @@ class _LessonDiagnosticCard extends StatelessWidget {
     );
   }
 }
+
+String _readableLessonId(String id) => id
+    .replaceAll(RegExp(r'[_-]+'), ' ')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
 
 String _studyDayKey(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
