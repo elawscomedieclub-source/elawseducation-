@@ -203,7 +203,7 @@ void main() {
       );
     });
 
-    test('la série d’étude tolère une journée de pause, mais pas deux', () {
+    test('la série d’étude s’arrête après un jour sans activité consécutif', () {
       final now = DateTime(2026, 12, 23, 12);
       final attempts = [
         ExerciseAttemptRecord(
