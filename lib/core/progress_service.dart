@@ -208,8 +208,10 @@ class ProgressService {
     final day = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     attempts.add({'score': score.clamp(0, 100), 'day': day, 'at': now.toUtc().toIso8601String()});
     if (attempts.length > 20) attempts.removeRange(0, attempts.length - 20);
+    // Les anciennes données peuvent contenir une valeur de score mal formée.
+    // On les ignore plutôt que de faire échouer l'enregistrement vocal.
     final strongDays = attempts.where((item) =>
-      item is Map && (item['score'] as num? ?? 0) >= 85
+      item is Map && item['score'] is num && (item['score'] as num) >= 85
     ).map((item) => item['day']?.toString() ?? '').where((value) => value.isNotEmpty).toSet();
     final mastered = strongDays.length >= 2;
     final normalizedScore = score.clamp(0, 100);
@@ -218,7 +220,9 @@ class ProgressService {
     all[id] = {
       'attempts': attempts,
       'lastScore': normalizedScore,
-      'bestScore': attempts.map((item) => item is Map ? (item['score'] as num? ?? 0).toInt() : 0).fold<int>(0, (a, b) => a > b ? a : b),
+      'bestScore': attempts.map((item) =>
+        item is Map && item['score'] is num ? (item['score'] as num).toInt() : 0
+      ).fold<int>(0, (a, b) => a > b ? a : b),
       'mastered': mastered,
       'reviewIntervalDays': intervalDays,
       'nextReviewAt': nextReviewAt.toUtc().toIso8601String(),
