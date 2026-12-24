@@ -247,7 +247,8 @@ class ProgressService {
       for (final entry in decoded.entries) {
         if (!entry.key.startsWith(prefix)) continue;
         final index = int.tryParse(entry.key.substring(prefix.length));
-        final count = (entry.value as num?)?.toInt() ?? 0;
+        // Les anciennes données peuvent contenir une valeur inattendue.
+        final count = entry.value is num ? (entry.value as num).toInt() : 0;
         if (index != null && count > 0) result[index] = count;
       }
       return result;
@@ -274,7 +275,8 @@ class ProgressService {
       } catch (_) {}
     }
     final id = '$lessonId::$questionIndex';
-    final current = (all[id] as num?)?.toInt() ?? 0;
+    // Ignore une ancienne valeur mal formée au lieu de bloquer la séance.
+    final current = all[id] is num ? (all[id] as num).toInt() : 0;
     final updated = needsRetry ? current + 1 : (current - 1).clamp(0, 99);
     if (updated == 0) {
       all.remove(id);
