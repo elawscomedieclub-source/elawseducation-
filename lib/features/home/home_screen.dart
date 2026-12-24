@@ -342,7 +342,7 @@ class _LessonDiagnosticCard extends StatelessWidget {
 
   String _readableId(String id) => id
       .replaceAll(RegExp(r'[_-]+'), ' ')
-      .replaceAll(RegExp(r'\\s+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 
   @override
