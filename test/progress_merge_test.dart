@@ -177,6 +177,58 @@ void main() {
       );
     });
 
+    test('une tentative incorrecte revient immédiatement dans les révisions', () {
+      final now = DateTime.utc(2026, 12, 23, 12);
+      const progress = ProgressSnapshot(
+        answeredExerciseIds: {},
+        correctExerciseIds: {},
+        xp: 0,
+      );
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'ex-wrong',
+          lessonId: 'lesson1',
+          isCorrect: false,
+          timestamp: now.subtract(const Duration(minutes: 5)),
+        ),
+      ];
+
+      expect(
+        AdaptiveLearningService.dueReviewExerciseIds(
+          progress: progress,
+          attempts: attempts,
+          now: now,
+        ),
+        {'ex-wrong'},
+      );
+    });
+
+    test('la série d’étude tolère une journée de pause, mais pas deux', () {
+      final now = DateTime(2026, 12, 23, 12);
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'ex-today',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now,
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'ex-yesterday',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now.subtract(const Duration(days: 1)),
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'ex-before',
+          lessonId: 'lesson1',
+          isCorrect: true,
+          timestamp: now.subtract(const Duration(days: 3)),
+        ),
+      ];
+
+      expect(AdaptiveLearningService.currentStudyStreak(attempts, now: now), 2);
+    });
+
     test('les préférences de niveau, parcours et série restent séparées par compte', () {
       const categories = ['student_school_level', 'student_school_track', 'student_school_series'];
       for (final category in categories) {
