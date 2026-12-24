@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/progress_service.dart';
+import '../../core/adaptive_learning_service.dart';
 import '../../core/school_level_provider.dart';
 import '../../core/student_profile_cloud_service.dart';
 import '../../data/models/models.dart';
@@ -29,6 +30,7 @@ class _HomeData {
   final int todayAttempts;
   final Set<String> studyDays;
   final int studyStreak;
+  final List<_LessonInsight> lessonInsights;
 
   const _HomeData({
     required this.name,
@@ -39,6 +41,7 @@ class _HomeData {
     required this.todayAttempts,
     required this.studyDays,
     required this.studyStreak,
+    required this.lessonInsights,
   });
 
   double get accuracy => attempts == 0 ? 0 : correctAttempts / attempts;
@@ -117,6 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       todayAttempts: todayAttempts,
       studyDays: studyDays,
       studyStreak: _calculateStudyStreak(studyDays),
+      lessonInsights: _buildLessonInsights(attempts),
     );
   }
 
@@ -264,6 +268,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  _LessonDiagnosticCard(insights: data.lessonInsights),
                   const SizedBox(height: 18),
                   FilledButton.icon(
                     onPressed: () {
@@ -294,6 +300,91 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+
+class _LessonInsight {
+  final String lessonId;
+  final int attempts;
+  final int errors;
+  final double successRate;
+  const _LessonInsight({required this.lessonId, required this.attempts, required this.errors, required this.successRate});
+}
+
+List<_LessonInsight> _buildLessonInsights(List<ExerciseAttemptRecord> attempts) {
+  final totals = <String, int>{};
+  final rates = AdaptiveLearningService.lessonSuccessRates(attempts);
+  final errors = AdaptiveLearningService.lessonErrorCounts(attempts);
+  for (final attempt in attempts) {
+    final id = attempt.lessonId.trim();
+    if (id.isNotEmpty) totals[id] = (totals[id] ?? 0) + 1;
+  }
+  final insights = rates.entries
+      .where((entry) => (totals[entry.key] ?? 0) >= 2 && entry.value < .7)
+      .map((entry) => _LessonInsight(
+            lessonId: entry.key,
+            attempts: totals[entry.key] ?? 0,
+            errors: errors[entry.key] ?? 0,
+            successRate: entry.value,
+          ))
+      .toList()
+    ..sort((a, b) => a.successRate.compareTo(b.successRate));
+  return insights.take(3).toList();
+}
+
+class _LessonDiagnosticCard extends StatelessWidget {
+  final List<_LessonInsight> insights;
+  const _LessonDiagnosticCard({required this.insights});
+
+  String _readableId(String id) => id
+      .replaceAll(RegExp(r'[_-]+'), ' ')
+      .replaceAll(RegExp(r'\\s+'), ' ')
+      .trim();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(Icons.psychology_alt_rounded, color: theme.colorScheme.primary),
+              const SizedBox(width: 9),
+              const Expanded(child: Text('Mes notions à renforcer', style: TextStyle(fontWeight: FontWeight.w900))),
+            ]),
+            const SizedBox(height: 8),
+            if (insights.isEmpty)
+              Text('Continue tes exercices : après plusieurs réponses sur une même leçon, ProfTogo pourra repérer les notions à revoir.',
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.4))
+            else ...[
+              Text('Voici les leçons où tes réponses montrent que tu peux encore progresser.',
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.4)),
+              const SizedBox(height: 8),
+              for (final insight in insights) ...[
+                const Divider(height: 14),
+                Row(children: [
+                  Expanded(child: Text(_readableId(insight.lessonId), style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Text('${(insight.successRate * 100).round()}%',
+                      style: TextStyle(fontWeight: FontWeight.w900, color: insight.successRate < .4 ? theme.colorScheme.error : theme.colorScheme.primary)),
+                ]),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: LinearProgressIndicator(value: insight.successRate, minHeight: 7),
+                ),
+                const SizedBox(height: 3),
+                Text('${insight.errors} erreur(s) sur ${insight.attempts} réponse(s)',
+                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ],
+          ],
         ),
       ),
     );
