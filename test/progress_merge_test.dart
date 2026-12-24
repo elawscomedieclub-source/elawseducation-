@@ -177,6 +177,58 @@ void main() {
       );
     });
 
+    test('repère les leçons avec le plus d’erreurs', () {
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'a1',
+          lessonId: 'math-fractions',
+          isCorrect: false,
+          timestamp: DateTime.utc(2026, 12, 20),
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'a2',
+          lessonId: 'math-fractions',
+          isCorrect: true,
+          timestamp: DateTime.utc(2026, 12, 21),
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'b1',
+          lessonId: 'reading',
+          isCorrect: false,
+          timestamp: DateTime.utc(2026, 12, 22),
+        ),
+        ExerciseAttemptRecord(
+          exerciseId: 'b2',
+          lessonId: 'reading',
+          isCorrect: false,
+          timestamp: DateTime.utc(2026, 12, 23),
+        ),
+      ];
+
+      expect(
+        AdaptiveLearningService.lessonErrorCounts(attempts),
+        {'math-fractions': 1, 'reading': 2},
+      );
+      expect(
+        AdaptiveLearningService.lessonSuccessRates(attempts),
+        {'math-fractions': 0.5, 'reading': 0.0},
+      );
+    });
+
+    test('ignore les tentatives sans identifiant de leçon dans les statistiques', () {
+      final attempts = [
+        ExerciseAttemptRecord(
+          exerciseId: 'orphan',
+          lessonId: ' ',
+          isCorrect: false,
+          timestamp: DateTime.utc(2026, 12, 23),
+        ),
+      ];
+
+      expect(AdaptiveLearningService.lessonErrorCounts(attempts), isEmpty);
+      expect(AdaptiveLearningService.lessonSuccessRates(attempts), isEmpty);
+    });
+
     test('une tentative incorrecte revient immédiatement dans les révisions', () {
       final now = DateTime.utc(2026, 12, 23, 12);
       const progress = ProgressSnapshot(
