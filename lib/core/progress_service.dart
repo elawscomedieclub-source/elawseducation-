@@ -573,6 +573,9 @@ class ProgressService {
     await prefs.remove(localStorageKey('proftogo_last_lesson', uid));
     await prefs.remove(localStorageKey('proftogo_study_days', uid));
     await prefs.remove(localStorageKey('proftogo_vocal_part_progress', uid));
+    // Les difficultés du professeur vocal doivent être effacées avec le reste
+    // de la progression, sans toucher aux données des autres comptes.
+    await prefs.remove(localStorageKey('proftogo_oral_question_errors', uid));
     await ReadingPracticeService.clearCurrentAccount(expectedUid: uid);
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.remove('proftogo_answered_exercises');
