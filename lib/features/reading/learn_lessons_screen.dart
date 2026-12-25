@@ -348,7 +348,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
     final reminder = shortReminder.isEmpty
         ? ''
-        : 'Rappel du cours : « $shortReminder »\\n\\n';
+        : 'Rappel du cours : « $shortReminder »\n\n';
     return '${reminder}Idée à retravailler : « $point ». '
         'Relis cette idée, explique-la d’abord simplement, puis donne un exemple de la vie quotidienne. '
         'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
