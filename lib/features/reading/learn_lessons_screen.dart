@@ -330,10 +330,28 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   }
 
   String _oralHint() {
-    final points = _lesson?.keyPoints ?? [];
-    if (points.isEmpty) return 'Relis le résumé, repère le mot le plus important et explique-le avec une phrase simple.';
-    final point = points[_oralQuestionIndex % points.length];
-    return 'Indice : commence par expliquer cette idée : « $point ». Ensuite, donne un exemple concret.';
+    final lesson = _lesson;
+    if (lesson == null) {
+      return 'Relis le passage étudié, repère une idée importante et explique-la avec une phrase simple.';
+    }
+
+    final points = lesson.keyPoints.where((point) => point.trim().isNotEmpty).toList();
+    final point = points.isEmpty
+        ? lesson.title
+        : points[_oralQuestionIndex % points.length];
+    final courseReminder = lesson.summary.trim().isNotEmpty
+        ? lesson.summary.trim()
+        : lesson.content.trim();
+    final shortReminder = courseReminder.length > 280
+        ? '${courseReminder.substring(0, 277).trimRight()}…'
+        : courseReminder;
+
+    final reminder = shortReminder.isEmpty
+        ? ''
+        : 'Rappel du cours : « $shortReminder »\\n\\n';
+    return '${reminder}Idée à retravailler : « $point ». '
+        'Relis cette idée, explique-la d’abord simplement, puis donne un exemple de la vie quotidienne. '
+        'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
   }
 
   String _oralEvaluation(String answer) {
@@ -703,7 +721,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                         OutlinedButton.icon(
                           onPressed: () => setState(() => _showOralHint = !_showOralHint),
                           icon: const Icon(Icons.lightbulb_outline_rounded),
-                          label: Text(_showOralHint ? 'Masquer l’indice' : 'Obtenir un indice'),
+                          label: Text(_showOralHint ? 'Masquer l’explication' : 'Revoir l’explication du cours'),
                         ),
                         if (_showOralHint) Text(_oralHint(), style: const TextStyle(height: 1.4)),
                         const SizedBox(height: 6),
