@@ -333,7 +333,29 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          flutter build apk --release --build-name=1.0.0 --build-number=${{ github.run_number }}
+          set -o pipefail
+          attempt=1
+          max_attempts=4
+          while [ "$attempt" -le "$max_attempts" ]; do
+            echo "Compilation APK : tentative $attempt/$max_attempts"
+            flutter build apk --release --build-name=1.0.0 --build-number=${{ github.run_number }} 2>&1 | tee "$RUNNER_TEMP/proftogo-apk-build.log"
+            build_status=${PIPESTATUS[0]}
+            if [ "$build_status" -eq 0 ]; then
+              break
+            fi
+            if ! grep -Eiq '429|Too Many Requests|Could not GET|Could not resolve' "$RUNNER_TEMP/proftogo-apk-build.log"; then
+              echo "::error::Échec de compilation non identifié comme une limitation temporaire du dépôt Maven/Gradle."
+              exit "$build_status"
+            fi
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "::error::Les dépôts Maven/Gradle refusent toujours les téléchargements après $max_attempts tentatives."
+              exit "$build_status"
+            fi
+            wait_seconds=$((attempt * 30))
+            echo "Limitation temporaire du dépôt détectée. Nouvelle tentative dans $wait_seconds secondes."
+            sleep "$wait_seconds"
+            attempt=$((attempt + 1))
+          done
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/PROFTOGO.apk
 
       - name: Conserver l’APK
