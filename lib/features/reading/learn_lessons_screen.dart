@@ -134,6 +134,13 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     await _speech.stop();
     final savedProgress = await ProgressService.loadVocalPartProgress();
     final savedOralErrors = await ProgressService.loadOralQuestionErrors(lesson.id);
+    // Une ancienne sauvegarde peut contenir un index devenu invalide après
+    // modification des points clés de la leçon. Ne jamais laisser cet index
+    // provoquer un accès hors limites dans le professeur vocal.
+    final questionCount = lesson.keyPoints.where((point) => point.trim().isNotEmpty).length;
+    final validQuestionCount = questionCount > 0 ? questionCount : 1;
+    savedOralErrors.removeWhere((index, count) =>
+        index < 0 || index >= validQuestionCount || count <= 0);
     if (!mounted || requestId != _lessonSelectionRequestId) return;
     setState(() {
       _vocalProgress = savedProgress;
