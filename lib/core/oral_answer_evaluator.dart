@@ -15,8 +15,8 @@ class OralAnswerEvaluator {
 
   static Set<String> meaningfulWords(String value) {
     final words = value.toLowerCase()
-        .replaceAll(RegExp(r'[^a-zà-ÿ0-9\\s]'), ' ')
-        .split(RegExp(r'\\s+'))
+        .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
+        .split(RegExp(r'\s+'))
         .where((word) => word.length > 2 && !_stopWords.contains(word));
     return words.map((word) {
       if (word.length > 5 && word.endsWith('aux')) {
