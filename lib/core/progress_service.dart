@@ -39,12 +39,21 @@ class ExerciseAttemptRecord {
   };
 
   factory ExerciseAttemptRecord.fromJson(Map<String, dynamic> json) {
+    // Les anciennes sauvegardes ou données cloud peuvent contenir des types
+    // inattendus. Une entrée mal formée ne doit pas interrompre le chargement
+    // de tout l'historique de l'élève.
+    final exerciseId = json['exerciseId'];
+    final lessonId = json['lessonId'];
+    final rawTimestamp = json['timestamp'];
+    final timestamp = rawTimestamp is String
+        ? DateTime.tryParse(rawTimestamp)?.toUtc()
+        : null;
     return ExerciseAttemptRecord(
-      exerciseId: json['exerciseId'] as String? ?? '',
-      lessonId: json['lessonId'] as String? ?? '',
-      isCorrect: json['isCorrect'] as bool? ?? false,
-      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '')?.toUtc()
-          ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      exerciseId: exerciseId is String ? exerciseId : '',
+      lessonId: lessonId is String ? lessonId : '',
+      isCorrect: json['isCorrect'] is bool ? json['isCorrect'] as bool : false,
+      timestamp: timestamp ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     );
   }
 }
