@@ -284,9 +284,31 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   List<String> _oralQuestions() {
     final points = _lesson?.keyPoints.where((p) => p.trim().isNotEmpty).toList() ?? [];
     if (points.isEmpty) {
-      return ['Explique avec tes propres mots l’idée principale de cette leçon : ${_lesson?.title ?? ''}.'];
+      final title = _lesson?.title ?? '';
+      final errors = _oralQuestionErrors[0] ?? 0;
+      if (errors >= 3) {
+        return ['En trois petites étapes, explique la leçon « $title » : de quoi parle-t-elle, que signifie-t-elle, et peux-tu donner un exemple ?'];
+      }
+      if (errors == 2) {
+        return ['Explique simplement l’idée principale de « $title », puis dis à quoi elle sert.'];
+      }
+      return ['Explique avec tes propres mots l’idée principale de cette leçon : $title.'];
     }
-    return points.map((point) => 'Peux-tu expliquer avec tes propres mots : $point ?').toList();
+    return points.asMap().entries.map((entry) {
+      final index = entry.key;
+      final point = entry.value;
+      final errors = _oralQuestionErrors[index] ?? 0;
+      if (errors >= 3) {
+        return 'Décomposons cette notion : « $point ». Explique d’abord ce qu’elle signifie, ensuite son utilité, puis donne un exemple.';
+      }
+      if (errors == 2) {
+        return 'Prenons le temps de comprendre : « $point ». Que signifie cette idée et à quoi sert-elle ?';
+      }
+      if (errors == 1) {
+        return 'Avec tes propres mots, explique cette idée : « $point ». Tu peux prendre un exemple simple.';
+      }
+      return 'Peux-tu expliquer avec tes propres mots : $point ?';
+    }).toList();
   }
 
   Future<void> _askOralQuestion() async {
