@@ -293,5 +293,19 @@ void main() {
         expect(second, isNot(guest), reason: 'Le second compte et l’invité partagent $category');
       }
     });
+
+    test('une tentative mal formée ne fait pas planter le chargement de l’historique', () {
+      final record = ExerciseAttemptRecord.fromJson({
+        'exerciseId': 42,
+        'lessonId': null,
+        'isCorrect': 'oui',
+        'timestamp': 1760000000,
+      });
+
+      expect(record.exerciseId, isEmpty);
+      expect(record.lessonId, isEmpty);
+      expect(record.isCorrect, isFalse);
+      expect(record.timestamp, DateTime.fromMillisecondsSinceEpoch(0, isUtc: true));
+    });
   });
 }
