@@ -349,8 +349,15 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     final reminder = shortReminder.isEmpty
         ? ''
         : 'Rappel du cours : « $shortReminder »\n\n';
+    final errors = _oralQuestionErrors[_oralQuestionIndex] ?? 0;
+    final guidedStep = errors >= 3
+        ? 'Complète ces trois débuts de phrases : « Cette idée parle de… », '
+            '« Cela signifie que… », « Un exemple est… ». Prends ton temps et réponds en une ou plusieurs phrases.'
+        : errors == 2
+            ? 'Avance en deux étapes : dis d’abord ce que cette idée signifie, puis explique à quoi elle sert ou ce qu’elle permet de comprendre.'
+            : 'Relis cette idée, explique-la d’abord simplement, puis donne un exemple de la vie quotidienne.';
     return '${reminder}Idée à retravailler : « $point ». '
-        'Relis cette idée, explique-la d’abord simplement, puis donne un exemple de la vie quotidienne. '
+        '$guidedStep '
         'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
   }
 
