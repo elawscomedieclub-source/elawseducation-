@@ -19,7 +19,13 @@ class OralAnswerEvaluator {
         .split(RegExp(r'\\s+'))
         .where((word) => word.length > 2 && !_stopWords.contains(word));
     return words.map((word) {
-      if (word.length > 4 && (word.endsWith('s') || word.endsWith('x'))) {
+      if (word.length > 5 && word.endsWith('aux')) {
+        return '${word.substring(0, word.length - 3)}al';
+      }
+      if (word.length > 4 && word.endsWith('s')) {
+        return word.substring(0, word.length - 1);
+      }
+      if (word.length > 4 && word.endsWith('x')) {
         return word.substring(0, word.length - 1);
       }
       return word;
