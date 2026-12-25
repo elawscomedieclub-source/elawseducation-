@@ -103,7 +103,13 @@ class ProgressService {
         );
         if (FirebaseAuth.instance.currentUser?.uid != uid) return <ExerciseAttemptRecord>[];
         if (merged != null) {
-          records = merged.map(ExerciseAttemptRecord.fromJson).toList()
+          records = merged
+              .map(ExerciseAttemptRecord.fromJson)
+              .where((record) =>
+                  record.exerciseId.trim().isNotEmpty &&
+                  record.lessonId.trim().isNotEmpty &&
+                  record.timestamp.millisecondsSinceEpoch > 0)
+              .toList()
             ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
           await prefs.setStringList(
             localStorageKey('proftogo_attempt_history', uid),
