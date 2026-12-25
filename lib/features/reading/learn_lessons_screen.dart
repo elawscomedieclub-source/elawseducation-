@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/school_level_provider.dart';
 import '../../core/progress_service.dart';
+import '../../core/oral_answer_evaluator.dart';
 import '../../data/models/models.dart';
 import '../../data/sample/sample_data.dart';
 import '../../data/sample/annual_core_catalog.dart';
@@ -212,7 +213,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
   Future<void> _saveCurrentRecitation() async {
     if (_lesson == null || _recognized.isEmpty) return;
-    final score = _recitationScore(_parts[_part], _recognized);
+    final score = OralAnswerEvaluator.score(_parts[_part], _recognized);
     if (score == null) return;
     final fingerprint = '${_lesson!.id}::$_part::$_recognized';
     if (_lastSavedRecitation == fingerprint) return;
@@ -366,7 +367,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     final target = points.isNotEmpty
         ? points[_oralQuestionIndex % points.length]
         : (_lesson?.summary ?? _lesson?.title ?? '');
-    final score = _recitationScore(target, answer);
+    final score = OralAnswerEvaluator.score(target, answer);
     if (answer.trim().isEmpty || score == null) {
       return 'Je n’ai pas assez entendu ta réponse. Essaie de répondre avec une phrase complète.';
     }
@@ -389,7 +390,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
           final target = _lesson?.keyPoints.isNotEmpty == true
               ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
               : (_lesson?.summary ?? '');
-          final oralScore = _recitationScore(target, _oralAnswer) ?? 0;
+          final oralScore = OralAnswerEvaluator.score(target, _oralAnswer) ?? 0;
           _oralNeedsRetry = oralScore < 65;
           if (_oralNeedsRetry) {
             _oralQuestionErrors[_oralQuestionIndex] =
@@ -408,7 +409,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       final target = _lesson!.keyPoints.isNotEmpty
           ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
           : (_lesson!.summary.isNotEmpty ? _lesson!.summary : _lesson!.title);
-      final score = _recitationScore(target, _oralAnswer) ?? 0;
+      final score = OralAnswerEvaluator.score(target, _oralAnswer) ?? 0;
       unawaited(ProgressService.recordOralQuestionResult(
         lessonId: _lesson!.id,
         questionIndex: _oralQuestionIndex,
@@ -420,36 +421,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   /// Retient les mots porteurs de sens et neutralise quelques pluriels simples.
   /// Ce score reste un repère lexical, pas une note de prononciation ni une
   /// preuve automatique de compréhension.
-  Set<String> _meaningfulWords(String value) {
-    const stopWords = {
-      'avec', 'dans', 'pour', 'sans', 'sous', 'chez', 'elle', 'elles',
-      'nous', 'vous', 'leur', 'leurs', 'mais', 'donc', 'ainsi', 'alors',
-      'comme', 'plus', 'moins', 'tout', 'tous', 'toute', 'toutes',
-      'être', 'avoir', 'est', 'sont', 'été', 'faire', 'fait', 'peut',
-      'peuvent', 'cette', 'celui', 'celle', 'ceux', 'cela', 'ceci',
-      'qui', 'que', 'quoi', 'dont', 'une', 'des', 'les', 'aux',
-      'sur', 'par', 'pas', 'non', 'oui', 'entre', 'vers', 'très',
-    };
-    final words = value.toLowerCase()
-        .replaceAll(RegExp(r'[^a-zà-ÿ0-9\s]'), ' ')
-        .split(RegExp(r'\s+'))
-        .where((word) => word.length > 2 && !stopWords.contains(word));
-    return words.map((word) {
-      if (word.length > 4 && word.endsWith('s')) return word.substring(0, word.length - 1);
-      if (word.length > 4 && word.endsWith('x')) return word.substring(0, word.length - 1);
-      return word;
-    }).toSet();
-  }
-
-  int? _recitationScore(String expected, String actual) {
-    final wanted = _meaningfulWords(expected);
-    final said = _meaningfulWords(actual);
-    if (wanted.isEmpty || said.isEmpty) return null;
-    return (wanted.intersection(said).length / wanted.length * 100).round();
-  }
 
   String _compare(String expected, String actual) {
-    final score = _recitationScore(expected, actual);
+    final score = OralAnswerEvaluator.score(expected, actual);
     if (score == null) return 'Je n’ai pas reçu assez de mots. Réessaie doucement.';
     if (score >= 85) return 'Très bonne répétition : environ $score % des mots importants ont été reconnus. Répète encore une fois pour mémoriser.';
     if (score >= 55) return 'Bon effort : environ $score % des mots importants ont été reconnus. Reprends le passage et réessaie.';
@@ -471,7 +445,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
             ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
             : (_lesson!.summary.isNotEmpty ? _lesson!.summary : _lesson!.title));
     final oralScore = shouldSaveOralResult
-        ? (_recitationScore(oralTarget, _oralAnswer) ?? 0)
+        ? (OralAnswerEvaluator.score(oralTarget, _oralAnswer) ?? 0)
         : 0;
     final oralNeedsRetry = shouldSaveOralResult && oralScore < 65;
     if (shouldSaveOralResult && oralLessonId != null) {
@@ -664,13 +638,13 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                   _feedback = null;
                 }),
               ),
-              if (_recognized.isNotEmpty && _recitationScore(_parts[_part], _recognized) != null)
+              if (_recognized.isNotEmpty && OralAnswerEvaluator.score(_parts[_part], _recognized) != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(children: [
                     const Icon(Icons.assessment_outlined, color: Color(0xFF006A4E)),
                     const SizedBox(width: 8),
-                    Text('Mots-clés retrouvés : ${_recitationScore(_parts[_part], _recognized)} %', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text('Mots-clés retrouvés : ${OralAnswerEvaluator.score(_parts[_part], _recognized)} %', style: const TextStyle(fontWeight: FontWeight.bold)),
                   ]),
                 ),
               FilledButton.icon(
