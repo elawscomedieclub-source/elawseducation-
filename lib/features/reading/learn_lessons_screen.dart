@@ -40,6 +40,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   bool _oralMode = false;
   int _oralAttempts = 0;
   final Map<int, int> _oralQuestionErrors = {};
+  final Map<int, Map<String, dynamic>> _oralQuestionReviews = {};
   bool _showOralHint = false;
   bool _oralNeedsRetry = false;
   int _explanationLevel = 0;
@@ -66,6 +67,8 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         _vocalProgress = {};
         _vocalDueParts = {};
         _oralQuestionErrors.clear();
+        _oralQuestionReviews.clear();
+        _oralQuestionReviews.clear();
         _recognized = '';
         _feedback = null;
         _oralAnswer = '';
@@ -166,23 +169,99 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     await _speech.stop();
     final savedProgress = await ProgressService.loadVocalPartProgress();
     final savedOralErrors = await ProgressService.loadOralQuestionErrors(lesson.id);
+    final savedOralReviews =
+        await ProgressService.loadOralQuestionReviews(lesson.id);
     // Une ancienne sauvegarde peut contenir un index devenu invalide après
-    // modification des points clés de la leçon. Ne jamais laisser cet index
-    // provoquer un accès hors limites dans le professeur vocal.
-    final questionCount = lesson.keyPoints.where((point) => point.trim().isNotEmpty).length;
+    // modification des points clés de la leçon.
+    final questionCount =
+        lesson.keyPoints.where((point) => point.trim().isNotEmpty).length;
     final validQuestionCount = questionCount > 0 ? questionCount : 1;
     savedOralErrors.removeWhere((index, count) =>
         index < 0 || index >= validQuestionCount || count <= 0);
+    savedOralReviews.removeWhere((index, review) =>
+        index < 0 || index >= validQuestionCount);
     if (!mounted || requestId != _lessonSelectionRequestId) return;
     setState(() {
       _vocalProgress = savedProgress;
       _oralQuestionErrors
         ..clear()
         ..addAll(savedOralErrors);
+      _oralQuestionReviews
+        ..clear()
+        ..addAll(savedOralReviews);
       _lastSavedRecitation = null;
-      _lesson = lesson; _parts = _splitLesson(lesson); _part = 0;
-      _recognized = ''; _feedback = null; _speaking = false; _listening = false; _hideTextForRecitation = false; _oralMode = false; _oralAnswer = ''; _oralFeedback = null; _oralQuestionIndex = 0; _oralAttempts = 0; _oralNeedsRetry = false; _showOralHint = false;
+      _lesson = lesson;
+      _parts = _splitLesson(lesson);
+      _part = 0;
+      _recognized = '';
+      _feedback = null;
+      _speaking = false;
+      _listening = false;
+      _hideTextForRecitation = false;
+      _oralMode = false;
+      _oralAnswer = '';
+      _oralFeedback = null;
+      _oralQuestionIndex = 0;
+      _oralAttempts = 0;
+      _oralNeedsRetry = false;
+      _showOralHint = false;
     });
+  }
+
+  Future<void> _saveOralQuestionResult({
+    required String lessonId,
+    required int questionIndex,
+    required bool needsRetry,
+  }) async {
+    final expectedUid = FirebaseAuth.instance.currentUser?.uid;
+    await ProgressService.recordOralQuestionResult(
+      lessonId: lessonId,
+      questionIndex: questionIndex,
+      needsRetry: needsRetry,
+    );
+    final errors = await ProgressService.loadOralQuestionErrors(lessonId);
+    final reviews = await ProgressService.loadOralQuestionReviews(lessonId);
+    if (!mounted ||
+        FirebaseAuth.instance.currentUser?.uid != expectedUid ||
+        _lesson?.id != lessonId) {
+      return;
+    }
+    setState(() {
+      _oralQuestionErrors
+        ..clear()
+        ..addAll(errors);
+      _oralQuestionReviews
+        ..clear()
+        ..addAll(reviews);
+    });
+  }
+
+  int _nextOralQuestionIndex(int total) {
+    final due = _oralQuestionReviews.entries
+        .where((entry) => entry.value['isDue'] == true)
+        .toList()
+      ..sort((a, b) {
+        final errorOrder = (_oralQuestionErrors[b.key] ?? 0)
+            .compareTo(_oralQuestionErrors[a.key] ?? 0);
+        if (errorOrder != 0) return errorOrder;
+        final aDate = DateTime.tryParse(
+          a.value['nextReviewAt']?.toString() ?? '',
+        );
+        final bDate = DateTime.tryParse(
+          b.value['nextReviewAt']?.toString() ?? '',
+        );
+        if (aDate == null) return -1;
+        if (bDate == null) return 1;
+        return aDate.compareTo(bDate);
+      });
+    if (due.isNotEmpty) return due.first.key;
+
+    final weakest = _oralQuestionErrors.entries
+        .where((entry) => entry.value > 0)
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    if (weakest.isNotEmpty) return weakest.first.key;
+    return (_oralQuestionIndex + 1) % total;
   }
 
   /// Applique la voix choisie si elle est encore disponible. Si le téléphone
@@ -496,7 +575,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
           ? _lesson!.keyPoints[_oralQuestionIndex % _lesson!.keyPoints.length]
           : (_lesson!.summary.isNotEmpty ? _lesson!.summary : _lesson!.title);
       final score = OralAnswerEvaluator.score(target, _oralAnswer) ?? 0;
-      unawaited(ProgressService.recordOralQuestionResult(
+      unawaited(_saveOralQuestionResult(
         lessonId: _lesson!.id,
         questionIndex: _oralQuestionIndex,
         needsRetry: score < 65,
@@ -539,7 +618,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
       _oralQuestionErrors[oralQuestionIndex] = needsRetry
           ? (_oralQuestionErrors[oralQuestionIndex] ?? 0) + 1
           : ((_oralQuestionErrors[oralQuestionIndex] ?? 0) - 1).clamp(0, 99);
-      unawaited(ProgressService.recordOralQuestionResult(
+      unawaited(_saveOralQuestionResult(
         lessonId: oralLessonId,
         questionIndex: oralQuestionIndex,
         needsRetry: needsRetry,
@@ -871,6 +950,20 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                         ),
                       ]),
                     ),
+                    if (_oralQuestionReviews.values.any(
+                      (review) => review['isDue'] == true,
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          '${_oralQuestionReviews.values.where((review) => review['isDue'] == true).length} question(s) à réviser aujourd’hui. Le professeur les proposera en priorité.',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF006A4E),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     if (_oralQuestionErrors.values.any((count) => count > 0))
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
@@ -894,17 +987,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                     TextButton.icon(
                       onPressed: () => setState(() {
                         final total = _oralQuestions().length;
-                        final weakest = _oralQuestionErrors.entries
-                            .where((entry) => entry.value > 0)
-                            .toList()
-                          ..sort((a, b) => b.value.compareTo(a.value));
-                        if (weakest.isNotEmpty) {
-                          // Revenir d'abord sur la notion qui a provoqué le plus
-                          // de difficultés pendant cette séance.
-                          _oralQuestionIndex = weakest.first.key;
-                        } else {
-                          _oralQuestionIndex = (_oralQuestionIndex + 1) % total;
-                        }
+                        // Priorité aux rappels arrivés à échéance, puis aux
+                        // questions qui ont encore le plus d'erreurs.
+                        _oralQuestionIndex = _nextOralQuestionIndex(total);
                         _oralAnswer = '';
                         _oralFeedback = null;
                         _oralNeedsRetry = false;
