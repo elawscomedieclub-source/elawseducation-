@@ -55,25 +55,26 @@ final technicalPreparationSubjects = <Subject>[
     for (final level in _levels)
       Subject(id:'technical_prep_' + _slug(u.series) + '_' + level.name,
         name:u.title + ' — ' + level.label + ' (parcours préparatoire)',
-        iconName:u.icon,colorHex:'1976D2',level:level,track:u.track,series:u.series,totalChapters:1),
+        iconName:u.icon,colorHex:'1976D2',level:level,track:u.track,series:u.series,totalChapters:3),
 ];
 final technicalPreparationChapters = <Chapter>[
   for (final u in _units)
     for (final level in _levels)
-      Chapter(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_chapter',
-        subjectId:'technical_prep_' + _slug(u.series) + '_' + level.name,
-        title:'Bases professionnelles et méthodes de ' + u.title.toLowerCase(),
-        order:1,term:1,totalLessons:3),
+      for (var i=0;i<3;i++)
+        Chapter(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_chapter_' + (i+1).toString(),
+          subjectId:'technical_prep_' + _slug(u.series) + '_' + level.name,
+          title:u.topics[i],
+          order:i+1,term:i+1,totalLessons:1),
 ];
 final technicalPreparationLessons = <Lesson>[
   for (final u in _units)
     for (final level in _levels)
       for (var i=0;i<3;i++)
         Lesson(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
-          chapterId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_chapter',
+          chapterId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_chapter_' + (i+1).toString(),
           title:u.topics[i],summary:u.practice[i],
-          content:u.explanations[i] + '\n\nMise en pratique : ' + u.practice[i] + '\n\nExplique les étapes, justifie tes choix et indique les règles de sécurité ou de contrôle applicables.',
-          durationMinutes:20,keyPoints:[u.topics[i],u.practice[i],'Vérifier les consignes, les unités et la sécurité.']),
+          content:(level == SchoolLevel.seconde ? 'Seconde — découverte des notions et du vocabulaire. ' : level == SchoolLevel.premiere ? 'Première — application des méthodes et justification des choix. ' : 'Terminale — analyse d’une situation professionnelle et contrôle du résultat. ') + u.explanations[i] + '\n\nMise en pratique : ' + u.practice[i] + '\n\nExplique les étapes, justifie tes choix et indique les règles de sécurité ou de contrôle applicables.',
+          durationMinutes:20,keyPoints:[u.topics[i],u.practice[i],level == SchoolLevel.seconde ? 'Identifier et expliquer les notions.' : level == SchoolLevel.premiere ? 'Appliquer une méthode et justifier le choix.' : 'Analyser, contrôler et argumenter le résultat.']),
 ];
 final technicalPreparationExercises = <Exercise>[
   for (final u in _units)
@@ -81,7 +82,8 @@ final technicalPreparationExercises = <Exercise>[
       for (var i=0;i<3;i++)
         Exercise(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_exercise_' + (i+1).toString(),
           lessonId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
-          question:'Quelle démarche convient au thème : ' + u.topics[i] + ' ?',
+          question:(level == SchoolLevel.seconde ? 'Repère la bonne démarche pour le thème : ' : level == SchoolLevel.premiere ? 'Applique la méthode adaptée au thème : ' : 'Analyse la méthode professionnelle adaptée au thème : ') + u.topics[i] + ' ?',
           options:[u.practice[i],'Commencer sans lire les documents ni vérifier les consignes.','Choisir au hasard et ne pas contrôler le résultat.'],
-          correctIndex:0,explanation:'La démarche proposée consiste à ' + u.practice[i].toLowerCase() + ' Vérifier également les documents, les consignes et la sécurité.'),
+          correctIndex:0,difficulty:level == SchoolLevel.seconde ? ExerciseDifficulty.easy : level == SchoolLevel.premiere ? ExerciseDifficulty.medium : ExerciseDifficulty.hard,
+          explanation:'La démarche proposée consiste à ' + u.practice[i].toLowerCase() + ' Vérifier également les documents, les consignes et la sécurité.'),
 ];
