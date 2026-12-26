@@ -131,12 +131,13 @@ class CloudProgressService {
         if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
           throw StateError('Compte modifié avant la sauvegarde.');
         }
+        // Préserve l'historique des tentatives déjà synchronisé sur ce document.
         transaction.set(document, {
           'answeredExerciseIds': mergedAnswered.toList()..sort(),
           'correctExerciseIds': mergedCorrect.toList()..sort(),
           'xp': mergedCorrect.length * 10,
           'updatedAt': FieldValue.serverTimestamp(),
-        });
+        }, SetOptions(merge: true));
 
         return CloudProgressMergeResult(
           progress: CloudProgressData(
@@ -238,11 +239,12 @@ class CloudProgressService {
         .doc('main');
     if (FirebaseAuth.instance.currentUser?.uid != user.uid) return;
 
+    // Une mise à jour de progression ne doit pas effacer l'historique des tentatives.
     await document.set({
       'answeredExerciseIds': answeredExerciseIds.toList()..sort(),
       'correctExerciseIds': correctExerciseIds.toList()..sort(),
       'xp': xp < 0 ? 0 : xp,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    }, SetOptions(merge: true));
   }
 }
