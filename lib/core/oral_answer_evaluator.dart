@@ -32,6 +32,19 @@ class OralAnswerEvaluator {
     }).toSet();
   }
 
+  /// Mots-clés attendus qui n'ont pas été retrouvés dans la transcription.
+  /// L'ordre du cours est conservé et la liste est limitée pour rester lisible.
+  static List<String> missingWords(
+    String expected,
+    String actual, {
+    int limit = 3,
+  }) {
+    if (limit <= 0) return [];
+    final wanted = meaningfulWords(expected);
+    final said = meaningfulWords(actual);
+    return wanted.where((word) => !said.contains(word)).take(limit).toList();
+  }
+
   /// Retourne null si l'une des deux réponses ne contient aucun mot utile.
   static int? score(String expected, String actual) {
     final wanted = meaningfulWords(expected);
