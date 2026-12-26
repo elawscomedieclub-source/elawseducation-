@@ -241,11 +241,11 @@ class LearnerAdaptationService {
   static LearnerCoachAdvice? _barrierAdvice(String? category) {
     switch (category) {
       case 'lecture':
-        return const LearnerCoachAdvice(title: 'Un appui pour lire', message: 'Tu as indiqué que la lecture peut parfois demander plus d’effort. Si la lecture vocale est disponible, écoute une phrase, puis relis-la et repère les mots importants. Ensuite, essaie une seule question.');
+        return const LearnerCoachAdvice(title: 'Un appui pour lire', message: 'Tu as indiqué que la lecture peut parfois demander plus d’effort. Si la lecture vocale est disponible, écoute une phrase, puis relis-la et repère les mots importants. Ensuite, essaie une seule question.', strategyTitle: 'Lire, écouter, comprendre', strategySteps: _strategySteps('lecture'));
       case 'comprehension':
-        return const LearnerCoachAdvice(title: 'Comprendre avant de répondre', message: 'Tu as indiqué que comprendre certaines consignes peut être difficile. Lis la consigne lentement, reformule-la avec tes mots et repère ce qu’on te demande. Puis fais un exemple guidé.');
+        return const LearnerCoachAdvice(title: 'Comprendre avant de répondre', message: 'Tu as indiqué que comprendre certaines consignes peut être difficile. Lis la consigne lentement, reformule-la avec tes mots et repère ce qu’on te demande. Puis fais un exemple guidé.', strategyTitle: 'Construire le sens pas à pas', strategySteps: _strategySteps('comprehension'));
       case 'methode':
-        return const LearnerCoachAdvice(title: 'Une méthode pas à pas', message: 'Tu as indiqué que la méthode peut parfois te bloquer. Regarde un exemple résolu, repère chaque étape, puis refais un exercice similaire sans regarder la solution.');
+        return const LearnerCoachAdvice(title: 'Une méthode pas à pas', message: 'Tu as indiqué que la méthode peut parfois te bloquer. Regarde un exemple résolu, repère chaque étape, puis refais un exercice similaire sans regarder la solution.', strategyTitle: 'Observer puis refaire seul', strategySteps: _strategySteps('methode'));
       default:
         return null;
     }
