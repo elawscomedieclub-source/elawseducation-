@@ -535,14 +535,9 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   @override
   void dispose() {
     ++_lessonSelectionRequestId;
-    unawaited(_speech.cancel()); unawaited(_tts.stop()); super.dispose();
-  }
-
-  @override
-  void dispose() {
     _authSubscription?.cancel();
-    _tts.stop();
-    _speech.cancel();
+    unawaited(_speech.cancel());
+    unawaited(_tts.stop());
     super.dispose();
   }
 
