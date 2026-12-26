@@ -538,7 +538,13 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     if (score >= 65) {
       return 'Bonne réponse ! Tu as retrouvé les idées et les mots-clés essentiels. Essaie maintenant d’expliquer cette notion avec tes propres mots.';
     }
-    return 'Merci pour ta réponse. Le repérage des mots-clés est encore incomplet ; cela ne signifie pas forcément que tu n’as pas compris. Demande un indice, explique autrement et réessaie. Le professeur ne note pas ton accent.';
+    final missing = OralAnswerEvaluator.missingWords(target, answer);
+    final clue = missing.isEmpty
+        ? ''
+        : ' Quelques mots du cours à revoir : ${missing.join(', ')}.';
+    return 'Merci pour ta réponse. Le repérage des mots-clés est encore incomplet.$clue '
+        'Cela ne signifie pas forcément que tu n’as pas compris : la transcription du téléphone peut aussi oublier des mots. '
+        'Demande un indice, explique autrement et réessaie. Le professeur ne note pas ton accent.';
   }
 
   void _onResult(SpeechRecognitionResult result) {
