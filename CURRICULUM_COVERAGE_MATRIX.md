@@ -217,3 +217,15 @@ Sources :
 - Portail officiel des examens du lycée, archives BAC 1/BAC 2 2025 classées par série : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
 - Loi N°2002-016 portant orientation de l'enseignement technique et de la formation professionnelle, articles 74 à 76 : https://edutech.gouv.tg/wp-content/uploads/2023/10/LOI-N%C2%B02002-016-PORTANT-ORIENTATION-DE-LENSEIGNEMENT-TECHNIQUE-ET-DE-LA-FORMATION-PRO.pdf
 - Ministère chargé de l'Enseignement technique, description officielle des domaines G1/G2/G3/E/F1/F2/F3/F4/Ti/1 : https://edutech.gouv.tg/letfp-dans-la-dynamique-de-la-journee-internationale-de-la-femme-au-togo/
+
+### Mise à jour : parcours préparatoires techniques ajoutés — 26 décembre 2026
+
+Un premier parcours spécialisé préparatoire a été ajouté au catalogue applicatif pour chacune des neuf séries techniques (G1, G2, G3, E, F1, F2, F3, F4 et Ti/1), aux trois niveaux du lycée (Seconde, Première, Terminale). Cela représente 27 fiches de matières, 27 chapitres, 81 leçons et 81 exercices corrigés reliés. Les thèmes sont adaptés au domaine de chaque série : secrétariat, comptabilité-gestion, commerce-marketing, génie mécanique, fabrication, électronique, électrotechnique, génie civil, chaudronnerie-tuyauterie.
+
+**Statut exact : parcours préparatoires de mise à niveau, pas programmes annuels officiels validés.** Chaque parcours contient actuellement trois séquences introductives regroupées dans un seul chapitre au premier trimestre. Il ne couvre donc pas encore les trois trimestres, les volumes horaires, tous les modules ni les travaux pratiques évalués du référentiel complet. Les intitulés de niveau indiquent le public visé, pas une progression officielle homologuée. Les enseignants de spécialité doivent valider et compléter les contenus avant de marquer ces séries comme « programmes complets ».
+
+Un test automatisé vérifie maintenant, pour chaque série et chacun des trois niveaux, la présence de la matière spécialisée, du chapitre, des trois leçons et des trois exercices liés.
+
+### Synchronisation multi-appareils des acquis vocaux et de lecture
+
+Le stockage cloud privé par compte a été étendu à quatre espaces distincts : progression des récitations du professeur vocal, erreurs des questions orales, rappels des questions orales et progression du coach de lecture. Les données locales restent disponibles hors connexion et sont fusionnées au retour en ligne. Les règles Firestore limitent la lecture et l'écriture à l'élève propriétaire du compte. Les compteurs de lecture fusionnent par maximum pour éviter le double comptage d'une même sauvegarde ; les étapes réussies sont réunies. La synchronisation doit encore être validée par les tests d'intégration et un essai réel sur deux appareils avant d'être considérée comme opérationnelle en production.
