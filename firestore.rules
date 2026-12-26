@@ -47,8 +47,15 @@ service cloud.firestore {
           'answeredExerciseIds',
           'correctExerciseIds',
           'xp',
-          'updatedAt'
+          'updatedAt',
+          'attemptHistory',
+          'attemptHistoryUpdatedAt'
         ])
+        && (!('attemptHistory' in request.resource.data)
+          || (request.resource.data.attemptHistory is list
+            && request.resource.data.attemptHistory.size() <= 200))
+        && (!('attemptHistoryUpdatedAt' in request.resource.data)
+          || request.resource.data.attemptHistoryUpdatedAt is timestamp)
         && request.resource.data.answeredExerciseIds is list
         && request.resource.data.answeredExerciseIds.size() <= 5000
         && request.resource.data.correctExerciseIds is list
