@@ -70,7 +70,7 @@ service cloud.firestore {
     // Données du professeur vocal et du coach de lecture, propres au compte.
     match /users/{userId}/learning/{learningId} {
       allow read: if isOwner(userId)
-        && learningId in ['vocal', 'reading'];
+        && learningId in ['vocal', 'oralErrors', 'oralReviews', 'reading'];
 
       allow create, update: if isOwner(userId)
         && learningId in ['vocal', 'reading']
