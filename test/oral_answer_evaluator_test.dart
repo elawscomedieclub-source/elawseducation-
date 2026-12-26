@@ -31,6 +31,27 @@ void main() {
       );
     });
 
+    test('identifie quelques mots-clés absents sans pénaliser les mots de liaison', () {
+      expect(
+        OralAnswerEvaluator.missingWords(
+          'Les plantes absorbent eau et lumière',
+          'La plante absorbe la lumière',
+        ),
+        ['absorbent', 'eau'],
+      );
+    });
+
+    test('limite les mots-clés absents affichés', () {
+      expect(
+        OralAnswerEvaluator.missingWords(
+          'racine tige feuilles fleurs fruits',
+          'plante',
+          limit: 2,
+        ),
+        ['racine', 'tige'],
+      );
+    });
+
     test('retourne null si la réponse est vide ou sans mots utiles', () {
       expect(OralAnswerEvaluator.score('La et les', ''), isNull);
       expect(OralAnswerEvaluator.score('dans avec pour', 'et les'), isNull);
