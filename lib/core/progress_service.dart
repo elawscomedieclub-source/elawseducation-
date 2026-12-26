@@ -198,7 +198,6 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
     final raw = prefs.getString(localStorageKey('proftogo_vocal_part_progress', uid));
-    if (raw == null) return {};
     Map<String, dynamic> decodedMap = {};
     if (raw != null) {
       try {
@@ -283,10 +282,12 @@ class ProgressService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
     final raw = prefs.getString(localStorageKey('proftogo_oral_question_errors', uid));
-    if (raw == null) return <int, int>{};
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) return <int, int>{};
+      Map<String, dynamic> decoded = {};
+      if (raw != null) {
+        final value = jsonDecode(raw);
+        if (value is Map<String, dynamic>) decoded = value;
+      }
       final merged = await _mergeLearningMap(
         kind: 'vocal', local: decoded, uid: uid,
       );
@@ -322,10 +323,12 @@ class ProgressService {
     final raw = prefs.getString(
       localStorageKey('proftogo_oral_question_reviews', uid),
     );
-    if (raw == null) return {};
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) return {};
+      Map<String, dynamic> decoded = {};
+      if (raw != null) {
+        final value = jsonDecode(raw);
+        if (value is Map<String, dynamic>) decoded = value;
+      }
       final merged = await _mergeLearningMap(
         kind: 'vocal', local: decoded, uid: uid,
       );
