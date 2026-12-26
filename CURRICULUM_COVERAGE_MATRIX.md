@@ -124,3 +124,41 @@ Source ministérielle : https://education.gouv.tg/wp-content/uploads/2025/09/Not
 - **Terminale, Histoire-Géographie, séries A4/C4/D :** le catalogue NUSROPE référence le document ministériel *GEO_Tle_togo_minier*, publié en 2026 et mis en circulation le 10 décembre 2026. Il constitue une ressource prioritaire à intégrer après lecture complète du PDF et vérification de son contenu avec un enseignant. Ne pas créer de faits, statistiques ou questions à partir du seul intitulé. Source : https://nusrope.education.gouv.tg/opac_css/index.php?id=349&lvl=notice_display.
 - **Anglais au primaire :** l’extension de l’enseignement de l’anglais au CM1 et CM2 était annoncée pour la rentrée 2025–2026, après les étapes CP et CE. Vérifier les progressions, supports et modalités réellement validés dans les établissements. Source : https://education.gouv.tg/le-togo-renforce-lenseignement-de-langlais-au-prescolaire-et-au-primaire-un-atelier-de-validation-des-outils-pedagogiques-reunit-les-acteurs-cles/.
 - **Contrôle logiciel ajouté :** `test/school_track_coverage_test.dart` vérifie la présence d’au moins une matière pour chaque niveau et chaque série de lycée dans Seconde, Première et Terminale. Ce contrôle garantit la disponibilité des parcours dans les données, pas l’exhaustivité des cours ni leur homologation.
+
+
+## Audit ciblé des séries techniques — 26 décembre 2026
+
+### Références ministérielles vérifiées
+
+Le ministère chargé de l'Enseignement technique distingue les séries tertiaires **G1, G2, G3** et les séries industrielles **E, F1, F2, F3, F4, Ti/1**. Ses présentations décrivent notamment G1 comme techniques administratives, G2 comme techniques quantitatives de gestion, G3 comme techniques commerciales/marketing, F1 comme fabrication mécanique, F2 comme électronique, F3 comme électrotechnique et F4 comme génie civil. Ces descriptions permettent de classer les domaines, mais ne constituent pas à elles seules les progressions annuelles détaillées.
+
+Le portail officiel des cours et examens du lycée publie des dossiers d'épreuves classés par année et par série, dont des dossiers 2025 pour G1, G2, G3, E, F1, F2, F3, F4 et TI. Ces sujets peuvent servir à construire une banque de révision et à vérifier les types d'épreuves, après lecture des PDF ; ils ne remplacent pas les référentiels et programmes de formation.
+
+### État réel du catalogue ProfTogo contrôlé dans le dépôt
+
+| Série technique | Matière annuelle dédiée repérée dans `annualCoreSubjects` | État |
+|---|---|---|
+| G1 | Aucune | À construire et valider |
+| G2 | Comptabilité et gestion en Terminale G2 | Partiel : ne couvre pas toute la série ni les trois classes |
+| G3 | Aucune | À construire et valider |
+| E | Aucune | À construire et valider |
+| F1 | Aucune | À construire et valider |
+| F2 | Aucune | À construire et valider |
+| F3 | Aucune | À construire et valider |
+| F4 | Aucune | À construire et valider |
+| Ti/1 | Aucune | À construire et valider |
+
+**Conséquence :** la présence des parcours dans le sélecteur de l'application ne signifie pas que leur banque de cours est complète. Les tests de sélection vérifient l'accessibilité d'un parcours ; ils ne certifient pas qu'il possède des cours spécialisés. ProfTogo ne doit donc pas annoncer le lycée technique comme intégralement couvert à ce stade.
+
+### Ordre de traitement recommandé
+
+1. Récupérer les référentiels/progressions officiels et les épreuves officielles par série, en conservant année, matière et session.
+2. Définir pour chaque série et chaque classe les matières communes et spécialisées ; ne pas recopier automatiquement les cours d'une autre série.
+3. Construire une matière annuelle dédiée avec chapitres, leçons, exercices gradués, corrigés expliqués et répartition trimestrielle documentée.
+4. Faire relire les contenus techniques et les calculs par un enseignant ou formateur de la spécialité avant de les déclarer validés.
+
+Sources institutionnelles :
+- Ministère chargé de l'Enseignement technique — présentation des séries et compétences : https://edutech.gouv.tg/letfp-dans-la-dynamique-de-la-journee-internationale-de-la-femme-au-togo/
+- Ministère — *Le Lien*, avril 2023, offres de formation de l'enseignement technique : https://education.gouv.tg/wp-content/uploads/2023/10/lien_9_1_1.pdf
+- Portail officiel des examens du lycée, dossiers classés par série et session : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
+- Ministère — révision des programmes de formation technique : https://edutech.gouv.tg/la-revision-des-programmes-de-formation-en-technique-un-imperatif-pour-le-developpement-des-competences-du-21eme-siecle-au-togo/
