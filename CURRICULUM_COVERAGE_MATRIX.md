@@ -117,3 +117,10 @@ Le ministère a publié la circulaire N°030/2025/MEPS/CAB/SG relative au dispos
 **État de vérification :** l’existence du dispositif et ses niveaux sont confirmés par la circulaire ministérielle ; les horaires, contenus détaillés et conditions locales d’application doivent être relevés dans le document intégral et vérifiés avec l’établissement avant d’ajouter des chapitres obligatoires.
 
 Source ministérielle : https://education.gouv.tg/wp-content/uploads/2025/09/Note-Circulaire-Dispositif-experimental-Classes-Scientifiques-4e-et-3e.pdf
+
+
+## Veille complémentaire — 26 décembre 2026
+
+- **Terminale, Histoire-Géographie, séries A4/C4/D :** le catalogue NUSROPE référence le document ministériel *GEO_Tle_togo_minier*, publié en 2026 et mis en circulation le 10 décembre 2026. Il constitue une ressource prioritaire à intégrer après lecture complète du PDF et vérification de son contenu avec un enseignant. Ne pas créer de faits, statistiques ou questions à partir du seul intitulé. Source : https://nusrope.education.gouv.tg/opac_css/index.php?id=349&lvl=notice_display.
+- **Anglais au primaire :** l’extension de l’enseignement de l’anglais au CM1 et CM2 était annoncée pour la rentrée 2025–2026, après les étapes CP et CE. Vérifier les progressions, supports et modalités réellement validés dans les établissements. Source : https://education.gouv.tg/le-togo-renforce-lenseignement-de-langlais-au-prescolaire-et-au-primaire-un-atelier-de-validation-des-outils-pedagogiques-reunit-les-acteurs-cles/.
+- **Contrôle logiciel ajouté :** `test/school_track_coverage_test.dart` vérifie la présence d’au moins une matière pour chaque niveau et chaque série de lycée dans Seconde, Première et Terminale. Ce contrôle garantit la disponibilité des parcours dans les données, pas l’exhaustivité des cours ni leur homologation.
