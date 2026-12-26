@@ -74,6 +74,77 @@ class CloudProgressService {
     );
   }
 
+  /// Charge un ensemble de données pédagogiques complémentaires isolé par type.
+  static Future<Map<String, dynamic>> loadLearningData({
+    required String kind,
+    String? expectedUid,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) return {};
+    if (kind != 'vocal' && kind != 'reading') return {};
+    final ref = FirebaseFirestore.instance.collection('users').doc(user.uid)
+        .collection('learning').doc(kind);
+    final snapshot = await ref.get();
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid || !snapshot.exists) return {};
+    final raw = snapshot.data()?['data'];
+    return raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+  }
+
+  /// Fusionne les acquis locaux avec ceux du cloud sans remplacer les données
+  /// plus récentes d'un autre appareil. Les compteurs prennent le maximum,
+  /// les listes sont réunies et les fiches utilisent leur champ updatedAt.
+  static Future<Map<String, dynamic>?> mergeLearningData({
+    required String kind,
+    required Map<String, dynamic> localData,
+    String? expectedUid,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) return null;
+    if (kind != 'vocal' && kind != 'reading') return null;
+    final ref = FirebaseFirestore.instance.collection('users').doc(user.uid)
+        .collection('learning').doc(kind);
+    return FirebaseFirestore.instance.runTransaction<Map<String, dynamic>>((tx) async {
+      if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+        throw StateError('Compte modifié pendant la synchronisation.');
+      }
+      final snap = await tx.get(ref);
+      final raw = snap.data()?['data'];
+      final merged = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+      for (final entry in localData.entries) {
+        final old = merged[entry.key];
+        final incoming = entry.value;
+        if (old is num && incoming is num) {
+          merged[entry.key] = old > incoming ? old : incoming;
+        } else if (old is List && incoming is List) {
+          final values = <String, dynamic>{};
+          for (final item in [...old, ...incoming]) {
+            values[item.toString()] = item;
+          }
+          merged[entry.key] = values.values.toList();
+        } else if (old is Map && incoming is Map) {
+          final oldMap = Map<String, dynamic>.from(old);
+          final newMap = Map<String, dynamic>.from(incoming);
+          final oldDate = DateTime.tryParse(oldMap['updatedAt']?.toString() ?? '');
+          final newDate = DateTime.tryParse(newMap['updatedAt']?.toString() ?? '');
+          if (oldDate != null && newDate != null) {
+            merged[entry.key] = newDate.isAfter(oldDate) ? newMap : oldMap;
+          } else {
+            merged[entry.key] = {...oldMap, ...newMap};
+          }
+        } else if (old == null) {
+          merged[entry.key] = incoming;
+        } else if (incoming is String && old is String && incoming.length > old.length) {
+          merged[entry.key] = incoming;
+        }
+      }
+      if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+        throw StateError('Compte modifié avant la sauvegarde.');
+      }
+      tx.set(ref, {'data': merged, 'updatedAt': FieldValue.serverTimestamp()});
+      return merged;
+    });
+  }
+
   /// Efface uniquement la progression cloud de l'élève actuellement connecté.
   static Future<void> clearForCurrentUser({String? expectedUid}) async {
     final user = FirebaseAuth.instance.currentUser;
