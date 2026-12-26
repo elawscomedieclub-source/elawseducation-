@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -44,22 +45,49 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   int _explanationLevel = 0;
   // Empêche une ancienne sélection asynchrone de remplacer la leçon la plus récente.
   int _lessonSelectionRequestId = 0;
+  int _progressRequestId = 0;
+  StreamSubscription<User?>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _tts.awaitSpeakCompletion(true);
-    unawaited(_loadVocalProgress());
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (!mounted) return;
+      ++_lessonSelectionRequestId;
+      ++_progressRequestId;
+      unawaited(_tts.stop());
+      unawaited(_speech.stop());
+      setState(() {
+        // Ne jamais laisser apparaître la progression du compte précédent.
+        _lesson = null;
+        _parts = [];
+        _part = 0;
+        _vocalProgress = {};
+        _vocalDueParts = {};
+        _oralQuestionErrors.clear();
+        _recognized = '';
+        _feedback = null;
+        _oralAnswer = '';
+        _oralFeedback = null;
+        _speaking = false;
+        _listening = false;
+      });
+      unawaited(_loadVocalProgress(expectedUid: user?.uid));
+    });
     _tts.setStartHandler(() { if (mounted) setState(() => _speaking = true); });
     _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setErrorHandler((_) { if (mounted) setState(() => _speaking = false); });
   }
 
-  Future<void> _loadVocalProgress() async {
+  Future<void> _loadVocalProgress({required String? expectedUid}) async {
+    final requestId = ++_progressRequestId;
     final progress = await ProgressService.loadVocalPartProgress();
     final due = await ProgressService.loadVocalPartsDueForReview();
-    if (mounted) setState(() {
+    if (!mounted || requestId != _progressRequestId ||
+        FirebaseAuth.instance.currentUser?.uid != expectedUid) return;
+    setState(() {
       _vocalProgress = progress;
       _vocalDueParts = due;
     });
