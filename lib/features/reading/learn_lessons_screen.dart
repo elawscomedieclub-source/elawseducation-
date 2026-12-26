@@ -539,6 +539,14 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
   }
 
   @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _tts.stop();
+    _speech.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final level = ref.watch(schoolLevelProvider);
     final track = ref.watch(schoolTrackProvider);
