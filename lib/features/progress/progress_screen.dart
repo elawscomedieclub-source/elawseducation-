@@ -258,14 +258,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           }).where((item) => item.total > 0).toList();
           final chaptersByTerm = <String, List<dynamic>>{};
           for (final item in chapterMastery) {
-            chaptersByTerm.putIfAbsent(item.chapter.term, () => []).add(item);
+            chaptersByTerm.putIfAbsent(item.chapter.term.toString(), () => []).add(item);
           }
           final termOrder = chaptersByTerm.keys.toList()..sort();
           final trimesterMastery = termOrder.map((term) {
             final chapters = chaptersByTerm[term]!;
-            final totalLessons = chapters.fold<int>(0, (sum, item) => sum + item.total);
-            final discoveredLessons = chapters.fold<int>(0, (sum, item) => sum + item.discovered);
-            final masteredLessons = chapters.fold<int>(0, (sum, item) => sum + item.mastered);
+            final totalLessons = chapters.fold<int>(0, (sum, item) => sum + (item.total as int));
+            final discoveredLessons = chapters.fold<int>(0, (sum, item) => sum + (item.discovered as int));
+            final masteredLessons = chapters.fold<int>(0, (sum, item) => sum + (item.mastered as int));
             final chaptersToStrengthen = chapters.where((item) => item.needsPractice > 0).length;
             final ratio = totalLessons == 0 ? 0.0 : masteredLessons / totalLessons;
             final status = discoveredLessons == 0
@@ -275,7 +275,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     : chaptersToStrengthen > 0
                         ? 'À renforcer'
                         : 'En cours';
-            final normalizedTerm = term.toLowerCase();
+            final normalizedTerm = term.toString().toLowerCase();
             final label = normalizedTerm.contains('1') || normalizedTerm.contains('premier')
                 ? 'Trimestre 1'
                 : normalizedTerm.contains('2') || normalizedTerm.contains('deux')
