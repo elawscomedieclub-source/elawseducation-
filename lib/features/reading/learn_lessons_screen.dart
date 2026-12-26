@@ -779,6 +779,22 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                   }
                 }
                 final remainingParts = (_parts.length - attemptedParts).clamp(0, _parts.length);
+                final oralQuestions = _oralQuestions();
+                final validOralIndexes = List<int>.generate(oralQuestions.length, (index) => index);
+                final oralMastered = validOralIndexes.where((index) {
+                  final review = _oralQuestionReviews[index];
+                  return review != null &&
+                      (review['successStreak'] is num
+                          ? (review['successStreak'] as num).toInt()
+                          : 0) >= 3 &&
+                      review['isDue'] != true &&
+                      (_oralQuestionErrors[index] ?? 0) == 0;
+                }).length;
+                final oralDue = validOralIndexes.where((index) =>
+                    _oralQuestionReviews[index]?['isDue'] == true).length;
+                final oralToStrengthen = validOralIndexes.where((index) =>
+                    (_oralQuestionErrors[index] ?? 0) > 0 ||
+                    _oralQuestionReviews[index]?['lastOutcome'] == 'retry').length;
                 final oralDifficulties = _oralQuestionErrors.values.fold<int>(0, (sum, value) => sum + value);
                 return Card(
                   color: const Color(0xFFE8F5EF),
@@ -798,9 +814,24 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                           _summaryChip('$reviewedParts à consolider', Icons.replay_rounded),
                           _summaryChip('$remainingParts non évaluée(s)', Icons.menu_book_rounded),
                         ]),
+                        const SizedBox(height: 10),
+                        const Text('Mon bilan avec le professeur vocal',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 7),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          _summaryChip('$oralMastered bien mémorisée(s)', Icons.workspace_premium_rounded),
+                          _summaryChip('$oralDue à revoir', Icons.event_repeat_rounded),
+                          _summaryChip('$oralToStrengthen à renforcer', Icons.lightbulb_outline_rounded),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(
+                          oralMastered == oralQuestions.length
+                              ? 'Bravo ! Toutes les notions ont été réussies plusieurs fois sur des jours différents. Continue les révisions pour les retenir.'
+                              : 'Une notion est considérée comme bien mémorisée après trois réussites espacées sur des jours différents. Le professeur reprend les autres selon tes résultats.',
+                          style: const TextStyle(fontSize: 12, height: 1.4)),
                         const SizedBox(height: 8),
                         Text('Questions orales traitées pendant cette séance : $_oralAttempts. '
-                          'Notions qui demandent encore un effort : $oralDifficulties.',
+                          'Difficultés encore enregistrées : $oralDifficulties.',
                           style: const TextStyle(fontSize: 13, height: 1.4)),
                         const SizedBox(height: 6),
                         Text(
