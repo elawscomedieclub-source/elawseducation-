@@ -184,3 +184,18 @@ Sources institutionnelles :
 La consultation détaillée du portail officiel des examens montre que les rubriques des séries techniques sont bien indexées par année, mais que leur présence dans l'arborescence ne signifie pas qu'un sujet PDF est joint pour chaque série. Dans l'archive BAC 1 2025, quelques documents communs aux séries industrielles sont listés sous F1 à F4 et Ti (histoire-géographie/ECM, informatique appliquée, mathématiques générales ; technologie pour Ti/1). Les rubriques G1, G2 et G3 sont visibles sans sujet spécialisé listé dans la page consultée. Pour BAC 2 2025, les rubriques de séries sont également visibles, mais les PDF spécialisés ne sont pas affichés dans l'extrait consulté. Il faudra vérifier les dossiers et récupérer les fichiers eux-mêmes avant de créer des exercices attribués à une série ou une session.
 
 Source : portail officiel des examens du lycée, archives BAC 1/BAC 2, 2025 : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
+
+
+### Vérification documentaire complémentaire — filière G2 — 26 décembre 2026
+
+Une archive du programme G2 publiée en ligne sous l'intitulé « Programme de formation — Filière G2 (Techniques quantitatives de gestion) », datée d'août 1996, détaille des thèmes de Seconde et Première. **Le document se présente lui-même comme provisoire et incomplet** : il précise que les contenus retenus ne sont pas complets, que plusieurs matières complémentaires n'ont pas encore d'objectifs ni de contenus définis et qu'un travail de finalisation reste nécessaire. Il ne peut donc pas être utilisé seul comme référentiel actuel homologué pour remplir ProfTogo.
+
+Cette archive fournit néanmoins des repères historiques utiles pour établir une liste de points à recontrôler : bases de l'entreprise et de la comptabilité, bilan, flux et comptes, documents commerciaux et opérations courantes en Seconde ; paie, contrôle et correction des écritures, système centralisateur, inventaire, amortissements, provisions, régularisations et comptabilité analytique en Première. Ces thèmes doivent être confrontés aux documents plus récents avant publication dans l'application.
+
+Le ministère a par ailleurs documenté une formation des enseignants en 2019 à la mise en œuvre d'un programme révisé de comptabilité, mathématiques financières, économie et organisation des entreprises, avec prise en compte du SYSCOHADA révisé et des états financiers. Cette source confirme qu'une mise à jour postérieure au document de 1996 existe, mais l'article ne fournit pas à lui seul le détail du référentiel ni les progressions annuelles complètes.
+
+**Décision de contrôle :** ne pas générer automatiquement des cours G2 de Seconde/Première à partir du seul programme de 1996. Obtenir les guides et progressions récents auprès du ministère ou des établissements, vérifier les normes comptables en vigueur et faire relire les exercices par un enseignant de G2. Les deux matières G2 actuellement présentes en Terminale restent un socle partiel, pas une couverture de la filière entière.
+
+Sources :
+- Programme G2 (archive datée août 1996, avec avertissement explicite d'incomplétude) : https://examens-concours.net/curricula/TOG-Series-G2.pdf
+- Ministère, formation des enseignants à la mise en œuvre du programme révisé de comptabilité et gestion, 29 mars 2019 : https://edutech.gouv.tg/formation-des-enseignants-de-letfip-du-togo-a-la-mise-en-oeuvre-du-programme-revise-denseignement-de-comptabilite-et-de-gestion-du-25-au-30-mars-2019/
