@@ -157,7 +157,7 @@ class CloudProgressService {
           combined['mastered'] = oldMap['mastered'] == true || newMap['mastered'] == true;
           // Les champs représentant le dernier résultat viennent de la fiche
           // la plus récente, tandis que l'historique reste fusionné.
-          for (final key in ['lastScore', 'reviewIntervalDays', 'nextReviewAt', 'updatedAt']) {
+          for (final key in ['lastScore', 'reviewIntervalDays', 'nextReviewAt', 'updatedAt', 'successStreak', 'intervalDays', 'lastResultDay', 'lastFailureDay', 'lastOutcome']) {
             if (latest.containsKey(key)) combined[key] = latest[key];
           }
           merged[entry.key] = combined;
