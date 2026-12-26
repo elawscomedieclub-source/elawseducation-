@@ -132,7 +132,7 @@ Source ministérielle : https://education.gouv.tg/wp-content/uploads/2025/09/Not
 
 Le ministère chargé de l'Enseignement technique distingue les séries tertiaires **G1, G2, G3** et les séries industrielles **E, F1, F2, F3, F4, Ti/1**. Ses présentations décrivent notamment G1 comme techniques administratives, G2 comme techniques quantitatives de gestion, G3 comme techniques commerciales/marketing, F1 comme fabrication mécanique, F2 comme électronique, F3 comme électrotechnique et F4 comme génie civil. Ces descriptions permettent de classer les domaines, mais ne constituent pas à elles seules les progressions annuelles détaillées.
 
-Le portail officiel des cours et examens du lycée publie des dossiers d'épreuves classés par année et par série, dont des dossiers 2025 pour G1, G2, G3, E, F1, F2, F3, F4 et TI. Ces sujets peuvent servir à construire une banque de révision et à vérifier les types d'épreuves, après lecture des PDF ; ils ne remplacent pas les référentiels et programmes de formation.
+Le portail officiel des examens du lycée classe les archives par année, niveau d'examen et série. Pour 2025, les rubriques E, F1, F2, F3, F4, G1, G2, G3 et TI sont visibles ; toutefois, la page indexée ne présente pas un PDF spécialisé pour chacune de ces rubriques. Quelques documents communs aux séries industrielles sont listés (histoire-géographie/ECM, informatique appliquée, mathématiques générales et technologie Ti/1). Il faut ouvrir et vérifier chaque dossier et chaque PDF avant de dire qu'une épreuve de spécialité est disponible. Ces archives peuvent aider à construire une banque de révision, mais ne remplacent pas les référentiels et programmes de formation.
 
 ### État réel du catalogue ProfTogo contrôlé dans le dépôt
 
