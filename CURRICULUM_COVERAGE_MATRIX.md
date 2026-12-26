@@ -200,3 +200,20 @@ Les PDF ont maintenant été ouverts et leur introduction contrôlée :
 Sources ouvertes :
 - Programme F4, septembre 2011 : https://www.examens-concours.net/curricula/TOG-Series-F4.pdf
 - Programme E, filière Sciences et technique : https://www.examens-concours.net/curricula/TOG-Series-E.pdf
+
+### Exploitation contrôlée des archives officielles d'examens — 26 décembre 2026
+
+Le portail officiel des examens du lycée présente des dossiers BAC 1 et BAC 2 classés par série pour la session 2025 (E, F1, F2, F3, F4, G1, G2, G3 et TI). Dans les dossiers BAC 1 visibles, des ressources communes aux séries industrielles sont notamment listées : histoire-géographie/ECM, informatique appliquée et mathématiques générales ; une ressource de technologie Ti/1 apparaît dans le dossier TI. Les rubriques G1, G2 et G3 sont affichées, mais la page consultée ne permet pas de confirmer qu'un sujet de spécialité est téléchargeable pour chacune. Il faut ouvrir chaque dossier et contrôler le PDF réel avant de l'intégrer.
+
+**Règle d'intégration :** une épreuve d'examen sert à construire des entraînements de révision et des compositions corrigées, après vérification de la session, de la série, de la matière et du corrigé. Elle ne remplace pas le programme de formation, le référentiel de compétences ni la progression annuelle. Ne pas déduire les chapitres d'un sujet isolé.
+
+### Cadre légal de validation des contenus techniques
+
+Les articles 74 à 76 de la loi togolaise d'orientation de l'enseignement technique et de la formation professionnelle précisent que les programmes sont conçus selon une approche curriculaire, organisés en modules, définis par compétences et objectifs, avec stratégies, moyens et méthodes d'évaluation. Ils doivent être révisés périodiquement ; le référentiel de chaque diplôme définit les capacités attendues, les connaissances et les savoir-faire à maîtriser, ainsi que les travaux et modalités d'évaluation.
+
+En conséquence, pour qu'une matière technique soit marquée « complète » dans ProfTogo, il faut documenter au minimum : référentiel ou programme source, compétences/capacités, modules, connaissances, savoir-faire ou travaux pratiques, modalités d'évaluation, progression par classe et trimestre. Une liste de chapitres théoriques seule n'est pas suffisante.
+
+Sources :
+- Portail officiel des examens du lycée, archives BAC 1/BAC 2 2025 classées par série : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
+- Loi N°2002-016 portant orientation de l'enseignement technique et de la formation professionnelle, articles 74 à 76 : https://edutech.gouv.tg/wp-content/uploads/2023/10/LOI-N%C2%B02002-016-PORTANT-ORIENTATION-DE-LENSEIGNEMENT-TECHNIQUE-ET-DE-LA-FORMATION-PRO.pdf
+- Ministère chargé de l'Enseignement technique, description officielle des domaines G1/G2/G3/E/F1/F2/F3/F4/Ti/1 : https://edutech.gouv.tg/letfp-dans-la-dynamique-de-la-journee-internationale-de-la-femme-au-togo/
