@@ -1031,6 +1031,28 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                                 style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF006A4E))),
                             const SizedBox(height: 4),
                             Text(learnerAdvice.message),
+                            if (learnerAdvice.strategySteps.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Text(learnerAdvice.strategyTitle,
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 6),
+                              ...learnerAdvice.strategySteps.asMap().entries.map((entry) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: const Color(0xFFE8F5F0),
+                                      child: Text('${entry.key + 1}',
+                                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF006A4E))),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: Text(entry.value, style: const TextStyle(height: 1.35))),
+                                  ],
+                                ),
+                              )),
+                            ],
                             if (learnerAdvice.lessonId != null &&
                                 selectedLessons.any((lesson) => lesson.id == learnerAdvice.lessonId)) ...[
                               const SizedBox(height: 6),
