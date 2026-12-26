@@ -141,10 +141,17 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ...annualCoreSubjects.where((s) => subjectMatchesPath(s, selectedLevel, selectedTrack, selectedSeries)),
           ];
           final subjectIds = subjects.map((s) => s.id).toSet();
-          final selectedChapterIds = [...demoChapters, ...annualCoreChapters]
+          final selectedChapters = [...demoChapters, ...annualCoreChapters]
               .where((chapter) => subjectIds.contains(chapter.subjectId))
-              .map((chapter) => chapter.id)
-              .toSet();
+              .toList()
+            ..sort((a, b) {
+              final subjectOrder = subjects.indexWhere((subject) => subject.id == a.subjectId)
+                  .compareTo(subjects.indexWhere((subject) => subject.id == b.subjectId));
+              if (subjectOrder != 0) return subjectOrder;
+              if (a.term != b.term) return a.term.compareTo(b.term);
+              return a.order.compareTo(b.order);
+            });
+          final selectedChapterIds = selectedChapters.map((chapter) => chapter.id).toSet();
           final selectedLessons = [...demoLessons, ...annualCoreLessons]
               .where((lesson) => selectedChapterIds.contains(lesson.chapterId))
               .toList();
@@ -210,6 +217,45 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               adaptiveLesson != null &&
               (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).length >= 5 &&
               hasStableMastery(attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]);
+          final chapterMastery = selectedChapters.map((chapter) {
+            final chapterLessons = selectedLessons
+                .where((lesson) => lesson.chapterId == chapter.id)
+                .toList();
+            final lessonStates = chapterLessons.map((lesson) {
+              final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
+              final recent = records.take(5).toList();
+              final errors = recent.where((record) => !record.isCorrect).length;
+              return (
+                discovered: records.isNotEmpty,
+                mastered: hasStableMastery(records),
+                needsPractice: records.length >= 3 && errors >= 2 &&
+                    errors / recent.length >= 0.4,
+              );
+            }).toList();
+            final discovered = lessonStates.where((state) => state.discovered).length;
+            final mastered = lessonStates.where((state) => state.mastered).length;
+            final needsPractice = lessonStates.where((state) => state.needsPractice).length;
+            final total = chapterLessons.length;
+            final ratio = total == 0 ? 0.0 : mastered / total;
+            final status = total == 0
+                ? 'Contenu à venir'
+                : mastered == total
+                    ? 'Maîtrisé'
+                    : needsPractice > 0
+                        ? 'À renforcer'
+                        : discovered == 0
+                            ? 'À découvrir'
+                            : 'En apprentissage';
+            return (
+              chapter: chapter,
+              total: total,
+              discovered: discovered,
+              mastered: mastered,
+              needsPractice: needsPractice,
+              ratio: ratio,
+              status: status,
+            );
+          }).where((item) => item.total > 0).toList();
           final history = allHistory.where((r) => r.level == selectedLevel.label && (subjectIds.contains(r.subjectId) || r.subjectId.startsWith('composition_${selectedLevel.name}_${selectedTrack.name}_${selectedSeries}_'))).toList();
           final exercisesBySubject = <String, List<String>>{};
           for (final subject in subjects) {
@@ -483,6 +529,51 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ),
               const SizedBox(height: 18),
               const SizedBox(height: 18),
+              const Text('Progression par chapitre',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text(
+                'Retrouve les chapitres déjà commencés, les leçons consolidées et les points à retravailler.',
+                style: TextStyle(height: 1.35),
+              ),
+              const SizedBox(height: 10),
+              if (chapterMastery.isEmpty)
+                const Text('Les chapitres de cette classe apparaîtront ici.')
+              else
+                ...chapterMastery.take(12).map((item) {
+                  final color = item.status == 'Maîtrisé'
+                      ? const Color(0xFF087443)
+                      : item.status == 'À renforcer'
+                          ? Colors.deepOrange
+                          : const Color(0xFF55708A);
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text(item.chapter.title,
+                                style: const TextStyle(fontWeight: FontWeight.w800))),
+                            Text(item.status, style: TextStyle(
+                                color: color, fontSize: 12, fontWeight: FontWeight.w800)),
+                          ]),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(value: item.ratio, minHeight: 7,
+                              borderRadius: BorderRadius.circular(8)),
+                          const SizedBox(height: 5),
+                          Text(
+                            '${item.discovered}/${item.total} leçon(s) commencée(s) • '
+                            '${item.mastered} maîtrisée(s) • ${item.needsPractice} à renforcer',
+                            style: const TextStyle(fontSize: 12, color: Colors.black54),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              const SizedBox(height: 10),
               const Text('Bilan de compréhension par notion',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
