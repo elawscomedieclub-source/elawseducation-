@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';\nimport 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 import 'package:proftogo/data/sample/supplemental_curriculum.dart';
