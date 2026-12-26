@@ -86,8 +86,14 @@ class LearnerAdaptationService {
     for (final entry in recentByExercise.entries) {
       final records = entry.value;
       if (records.length < 2 || records.first.isCorrect) continue;
-      final wrongRecords = records.where((record) => !record.isCorrect).toList();
-      final wrongDays = wrongRecords.map((record) {
+      // On ne parle de difficulté persistante que si les erreurs se suivent
+      // encore aujourd'hui : une réussite récente clôt la série d'erreurs.
+      final consecutiveWrong = <ExerciseAttemptRecord>[];
+      for (final record in records) {
+        if (record.isCorrect) break;
+        consecutiveWrong.add(record);
+      }
+      final wrongDays = consecutiveWrong.map((record) {
         final date = record.timestamp.toLocal();
         return '${date.year}-${date.month}-${date.day}';
       }).toSet();
