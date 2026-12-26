@@ -230,6 +230,9 @@ void main() {
       );
       expect(advice.title, 'Une difficulté qui revient');
       expect(advice.lessonId, 'fractions');
+      expect(advice.strategySteps, hasLength(3));
+      expect(advice.strategyTitle, contains('Changer de méthode'));
+      expect(advice.strategySteps.last, contains('exercice progressif'));
     });
 
     test('does not call an old repeated error persistent after a recent success', () {
