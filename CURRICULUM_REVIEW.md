@@ -199,3 +199,11 @@ Le ministère a par ailleurs documenté une formation des enseignants en 2019 à
 Sources :
 - Programme G2 (archive datée août 1996, avec avertissement explicite d'incomplétude) : https://examens-concours.net/curricula/TOG-Series-G2.pdf
 - Ministère, formation des enseignants à la mise en œuvre du programme révisé de comptabilité et gestion, 29 mars 2019 : https://edutech.gouv.tg/formation-des-enseignants-de-letfip-du-togo-a-la-mise-en-oeuvre-du-programme-revise-denseignement-de-comptabilite-et-de-gestion-du-25-au-30-mars-2019/
+
+
+### Sources techniques retrouvées — veille complémentaire du 26 décembre 2026
+
+L'index « Curricula d'Afrique — Togo » référence des programmes de formation G2, F4 (Génie civil) et E (Sciences et technique). Il s'agit de sources à exploiter et à dater précisément, pas d'une preuve de couverture dans l'application. Le programme G2 accessible est daté d'août 1996 et annonce explicitement ses limites. Les documents E et F4 restent à examiner intégralement avant d'en extraire une progression et de la faire valider. L'index consulté ne faisait pas apparaître de documents dédiés à G1, G3, F1, F2, F3 et Ti/1 ; poursuivre la recherche sans conclure à leur inexistence.
+
+Index : https://examens-concours.net/curricula_afrique.php?pays=TGO
+Fichiers repérés : https://examens-concours.net/curricula/TOG-Series-G2.pdf ; https://www.examens-concours.net/curricula/TOG-Series-F4.pdf ; https://www.examens-concours.net/curricula/TOG-Series-E.pdf
