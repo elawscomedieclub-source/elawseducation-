@@ -119,4 +119,23 @@ void main() {
     }
   });
 
+
+  test('chaque chapitre et matière du catalogue annuel possède du contenu relié', () {
+    for (final chapter in annualCoreChapters) {
+      expect(
+        annualCoreLessons.any((lesson) => lesson.chapterId == chapter.id),
+        isTrue,
+        reason: 'Chapitre annuel sans leçon : ${chapter.id}.',
+      );
+    }
+
+    for (final subject in annualCoreSubjects) {
+      expect(
+        annualCoreChapters.any((chapter) => chapter.subjectId == subject.id),
+        isTrue,
+        reason: 'Matière annuelle sans chapitre : ${subject.id}.',
+      );
+    }
+  });
+
 }
