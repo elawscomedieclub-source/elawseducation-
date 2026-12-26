@@ -59,6 +59,27 @@ class ExerciseAttemptRecord {
 }
 
 class ProgressService {
+  static Future<Map<String, dynamic>> _mergeLearningMap({
+    required String kind,
+    required Map<String, dynamic> local,
+    required String? uid,
+  }) async {
+    if (uid == null || FirebaseAuth.instance.currentUser?.uid != uid) return local;
+    try {
+      final merged = await CloudProgressService.mergeLearningData(
+        kind: kind,
+        localData: local,
+        expectedUid: uid,
+      );
+      if (FirebaseAuth.instance.currentUser?.uid != uid || merged == null) return local;
+      return merged;
+    } catch (_) {
+      // L'apprentissage reste disponible hors connexion ; la prochaine lecture
+      // retentera la fusion avec les données du compte.
+      return local;
+    }
+  }
+
   // Les caches locaux sont séparés par UID. Le cache invité est indépendant
   // de tous les comptes connectés.
   static String localStorageKey(String base, String? uid) =>
@@ -178,16 +199,25 @@ class ProgressService {
     if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
     final raw = prefs.getString(localStorageKey('proftogo_vocal_part_progress', uid));
     if (raw == null) return {};
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) return {};
-      return decoded.map((key, value) => MapEntry(
-        key,
-        value is Map<String, dynamic> ? value : <String, dynamic>{},
-      ));
-    } catch (_) {
-      return {};
+    Map<String, dynamic> decodedMap = {};
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) decodedMap = decoded;
+      } catch (_) {}
     }
+    final merged = await _mergeLearningMap(
+      kind: 'vocal', local: decodedMap, uid: uid,
+    );
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await prefs.setString(
+        localStorageKey('proftogo_vocal_part_progress', uid),
+        jsonEncode(merged),
+      );
+    }
+    return merged.map((key, value) => MapEntry(
+      key, value is Map<String, dynamic> ? value : <String, dynamic>{},
+    ));
   }
 
   /// Retourne les parties vocales dont la date de rappel est arrivée.
@@ -257,9 +287,17 @@ class ProgressService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return <int, int>{};
+      final merged = await _mergeLearningMap(
+        kind: 'vocal', local: decoded, uid: uid,
+      );
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
+      await prefs.setString(
+        localStorageKey('proftogo_oral_question_errors', uid),
+        jsonEncode(merged),
+      );
       final prefix = '$lessonId::';
       final result = <int, int>{};
-      for (final entry in decoded.entries) {
+      for (final entry in merged.entries) {
         if (!entry.key.startsWith(prefix)) continue;
         final index = int.tryParse(entry.key.substring(prefix.length));
         // Les anciennes données peuvent contenir une valeur inattendue.
@@ -288,10 +326,18 @@ class ProgressService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return {};
+      final merged = await _mergeLearningMap(
+        kind: 'vocal', local: decoded, uid: uid,
+      );
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
+      await prefs.setString(
+        localStorageKey('proftogo_oral_question_reviews', uid),
+        jsonEncode(merged),
+      );
       final prefix = '$lessonId::';
       final reference = now ?? DateTime.now();
       final result = <int, Map<String, dynamic>>{};
-      for (final entry in decoded.entries) {
+      for (final entry in merged.entries) {
         if (!entry.key.startsWith(prefix) ||
             entry.value is! Map<String, dynamic>) {
           continue;
