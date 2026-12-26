@@ -237,6 +237,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               adaptiveLesson != null &&
               (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).length >= 5 &&
               hasStableMastery(attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]);
+          // Sélectionner les questions dont la dernière réponse est incorrecte
+          // pour proposer une séance courte de remédiation, sans rejouer toute la leçon.
+          final adaptiveRemediationExerciseIds = adaptiveLesson == null
+              ? <String>[]
+              : latestAttemptByExercise.entries
+                  .where((entry) =>
+                      entry.value.lessonId == adaptiveLesson.id &&
+                      !entry.value.isCorrect)
+                  .map((entry) => entry.key)
+                  .where((id) => [...demoExercises, ...annualCoreExercises]
+                      .any((exercise) => exercise.id == id))
+                  .take(3)
+                  .toList();
           final chapterMastery = selectedChapters.map((chapter) {
             final chapterLessons = selectedLessons
                 .where((lesson) => lesson.chapterId == chapter.id)
@@ -1104,6 +1117,29 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                             ),
                           ),
                         ),
+                        if (adaptiveLessonIsWeak &&
+                            adaptiveRemediationExerciseIds.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                await Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) => ExerciseScreen(
+                                      lesson: adaptiveLesson,
+                                      focusExerciseIds: adaptiveRemediationExerciseIds,
+                                      isRemediation: true,
+                                    ),
+                                  ),
+                                );
+                                if (context.mounted) _refresh();
+                              },
+                              icon: const Icon(Icons.track_changes_rounded),
+                              label: const Text('Faire une reprise ciblée de mes erreurs'),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
