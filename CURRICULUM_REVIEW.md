@@ -140,3 +140,20 @@ Les sources institutionnelles consultées aujourd’hui précisent les priorité
 Le ministère a publié l’arrêté N°319/2025/MEPS/CAB/SG du 8 octobre 2025 fixant le cadre d’homologation des manuels et documents pédagogiques destinés au préscolaire, au primaire et au secondaire général. Le ministère indique que l’homologation doit être visible sur la troisième page de couverture et que les documents concernés doivent respecter la procédure. Pour ProfTogo, chaque document-source utilisé pour établir une leçon devra donc être enregistré avec son titre, son niveau, son année, son statut d’homologation vérifiable et les pages utilisées. Une ressource de catalogue ou un guide pédagogique ne doit pas être présenté automatiquement comme un programme officiel homologué. Source ministérielle : https://education.gouv.tg/homologation-des-manuels-et-documents-pedagogiques-un-nouveau-cadre-reglementaire-pour-leducation-au-togo/.
 
 Le catalogue NUSROPE classe les ressources séparément pour le primaire, le secondaire 1, le secondaire 2 et les filières techniques/professionnelles. La matrice de couverture doit conserver cette distinction, en particulier pour les séries du lycée et les cours professionnels : https://nusrope.education.gouv.tg/opac_css/.
+
+
+## Actualisation de la veille pédagogique — 26 décembre 2026
+
+Deux ressources du ministère/catalogue national ont été repérées et ajoutées au suivi de finalisation :
+
+- **Géographie — Terminale A4, C4 et D :** le catalogue NUSROPE référence le document *GEO_Tle_togo_minier*, publié en 2026 par le CNDP TICE / Ministère de l’Éducation nationale, mis en circulation le 10 décembre 2026. Il est classé dans les trois séries de Terminale. Le document doit être récupéré et lu avant de créer ou corriger une leçon ; son seul titre ne permet pas de déduire les notions, chiffres ou compétences à enseigner. Source : https://nusrope.education.gouv.tg/opac_css/index.php?id=349&lvl=notice_display.
+- **Anglais au primaire :** le ministère indique que l’anglais a été introduit progressivement au CP1/CP2 puis au CE1/CE2, et que son extension à CM1/CM2 et sa généralisation au primaire étaient prévues pour 2025–2026. ProfTogo doit conserver un parcours adapté à chacun des six niveaux du primaire, mais faire vérifier les progressions et outils validés réellement utilisés par les écoles. Source : https://education.gouv.tg/le-togo-renforce-lenseignement-de-langlais-au-prescolaire-et-au-primaire-un-atelier-de-validation-des-outils-pedagogiques-reunit-les-acteurs-cles/.
+
+### Nouveau contrôle automatisé des parcours
+
+Le test `test/school_track_coverage_test.dart` vérifie désormais que :
+- chacun des 13 niveaux dispose d’au moins une matière visible ;
+- les séries A4, C, D, G1, G2, G3, E, F1, F2, F3, F4 et Ti/1 restent sélectionnables en Seconde, Première et Terminale ;
+- les matières du catalogue annuel n’annoncent pas une série absente de la liste de leur parcours.
+
+Ce contrôle empêche qu’un parcours disparaisse silencieusement de l’interface. Il ne prouve pas que toutes les matières ni tous les chapitres de ce parcours sont complets : cette vérification reste disciplinaire et doit être validée à partir des documents pédagogiques.
