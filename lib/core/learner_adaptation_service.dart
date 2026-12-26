@@ -6,11 +6,15 @@ class LearnerCoachAdvice {
   final String title;
   final String message;
   final String? lessonId;
+  final String strategyTitle;
+  final List<String> strategySteps;
 
   const LearnerCoachAdvice({
     required this.title,
     required this.message,
     this.lessonId,
+    this.strategyTitle = 'Ma méthode pour progresser',
+    this.strategySteps = const [],
   });
 }
 
@@ -115,6 +119,8 @@ class LearnerAdaptationService {
         title: 'Une difficulté qui revient',
         message: 'Tu as rencontré une erreur sur une même question à plusieurs jours différents. Pour mieux comprendre $lessonName, reprends la règle, observe un exemple corrigé, puis essaie une question différente du même type. ProfTogo t’encourage : tu peux progresser étape par étape.' + (_barrierHint(barrier) ?? ''),
         lessonId: recurringErrorLesson,
+        strategyTitle: 'Changer de méthode pour débloquer cette notion',
+        strategySteps: _strategySteps(barrier, persistent: true),
       );
     }
 
@@ -152,6 +158,8 @@ class LearnerAdaptationService {
         title: 'Une notion à retravailler',
         message: 'Tes dernières réponses montrent que $lessonName mérite un nouvel entraînement. Relis l’explication, fais un exemple guidé, puis essaie trois questions. Une erreur est une étape normale pour apprendre.' + (_barrierHint(barrier) ?? ''),
         lessonId: priorityLesson,
+        strategyTitle: 'Un entraînement guidé en trois étapes',
+        strategySteps: _strategySteps(barrier),
       );
     }
 
@@ -182,6 +190,35 @@ class LearnerAdaptationService {
       title: 'Avançons à ton rythme',
       message: 'Prends le temps de lire chaque consigne. Si une réponse est incorrecte, relis l’explication et essaie un exercice similaire avant de passer à la suite.',
     );
+  }
+
+  static List<String> _strategySteps(String? category, {bool persistent = false}) {
+    if (category == 'lecture') {
+      return const [
+        'Écoute la consigne avec le professeur vocal, puis relis-la lentement.',
+        'Repère les mots importants et reformule ce qu’on te demande.',
+        'Réponds à une question courte, puis explique ton choix.',
+      ];
+    }
+    if (category == 'comprehension') {
+      return const [
+        'Lis le résumé de la leçon et repère la règle utile.',
+        'Observe un exemple corrigé en suivant chaque étape.',
+        'Explique la règle avec tes mots, puis fais un exercice différent.',
+      ];
+    }
+    if (category == 'methode' || persistent) {
+      return const [
+        'Reprends la règle essentielle et identifie les données de la question.',
+        'Observe un exemple résolu et explique pourquoi chaque étape est nécessaire.',
+        'Essaie un exercice progressif sans regarder la correction.',
+      ];
+    }
+    return const [
+      'Relis la notion essentielle de la leçon.',
+      'Étudie un exemple guidé et compare-le à la question.',
+      'Réponds à un nouvel exercice, puis vérifie ton raisonnement.',
+    ];
   }
 
   static String? _dominantBarrier(Map<String, int> counts) {
