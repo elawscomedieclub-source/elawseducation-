@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
+import 'package:proftogo/core/school_level_provider.dart';
 
 void main() {
   final allSubjects = <Subject>[
