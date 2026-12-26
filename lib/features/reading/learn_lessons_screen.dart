@@ -391,33 +391,54 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     return 'Exemple : imagine une situation concrète où cette notion serait utile. Présente le contexte, applique la notion, puis explique le résultat.';
   }
 
+  /// Niveau d'aide adapté aux difficultés récentes et aux réussites espacées.
+  /// 1 = guidage renforcé, 2 = accompagnement, 3 = autonomie.
+  int _oralSupportLevel(int index) {
+    final errors = _oralQuestionErrors[index] ?? 0;
+    final review = _oralQuestionReviews[index];
+    final streak = review?['successStreak'] is num
+        ? (review!['successStreak'] as num).toInt()
+        : 0;
+    if (errors >= 3) return 1;
+    if (errors > 0 || streak == 0) return 2;
+    return 3;
+  }
+
+  String _oralSupportLabel(int index) {
+    switch (_oralSupportLevel(index)) {
+      case 1:
+        return 'Niveau 1 · guidage renforcé';
+      case 2:
+        return 'Niveau 2 · compréhension accompagnée';
+      default:
+        return 'Niveau 3 · autonomie';
+    }
+  }
+
   List<String> _oralQuestions() {
     final points = _lesson?.keyPoints.where((p) => p.trim().isNotEmpty).toList() ?? [];
     if (points.isEmpty) {
       final title = _lesson?.title ?? '';
-      final errors = _oralQuestionErrors[0] ?? 0;
-      if (errors >= 3) {
-        return ['En trois petites étapes, explique la leçon « $title » : de quoi parle-t-elle, que signifie-t-elle, et peux-tu donner un exemple ?'];
+      final level = _oralSupportLevel(0);
+      if (level == 1) {
+        return ['Avec mon aide, explique la leçon « $title » en trois petites étapes : de quoi parle-t-elle, que signifie-t-elle, et quel exemple peux-tu donner ?'];
       }
-      if (errors == 2) {
+      if (level == 2) {
         return ['Explique simplement l’idée principale de « $title », puis dis à quoi elle sert.'];
       }
-      return ['Explique avec tes propres mots l’idée principale de cette leçon : $title.'];
+      return ['Sans regarder le cours, explique avec tes propres mots l’idée principale de cette leçon : $title, puis donne un exemple.'];
     }
     return points.asMap().entries.map((entry) {
       final index = entry.key;
       final point = entry.value;
-      final errors = _oralQuestionErrors[index] ?? 0;
-      if (errors >= 3) {
-        return 'Décomposons cette notion : « $point ». Explique d’abord ce qu’elle signifie, ensuite son utilité, puis donne un exemple.';
+      final level = _oralSupportLevel(index);
+      if (level == 1) {
+        return 'Décomposons cette notion ensemble : « $point ». Dis d’abord ce qu’elle signifie, puis à quoi elle sert, et termine par un exemple.';
       }
-      if (errors == 2) {
-        return 'Prenons le temps de comprendre : « $point ». Que signifie cette idée et à quoi sert-elle ?';
+      if (level == 2) {
+        return 'Prenons le temps de comprendre : « $point ». Explique cette idée, puis donne un exemple simple.';
       }
-      if (errors == 1) {
-        return 'Avec tes propres mots, explique cette idée : « $point ». Tu peux prendre un exemple simple.';
-      }
-      return 'Peux-tu expliquer avec tes propres mots : $point ?';
+      return 'En autonomie, explique avec tes propres mots : $point. Ajoute un exemple pour montrer que tu as compris.';
     }).toList();
   }
 
@@ -955,6 +976,22 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                     const SizedBox(height: 8),
                     const Text('Après avoir étudié le cours, réponds oralement à une question. Essaie d’expliquer l’idée avec tes propres mots.'),
                     const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F5EF),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _oralSupportLabel(_oralQuestionIndex % _oralQuestions().length),
+                        style: const TextStyle(
+                          color: Color(0xFF006A4E),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Text(_oralQuestions()[_oralQuestionIndex % _oralQuestions().length],
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
