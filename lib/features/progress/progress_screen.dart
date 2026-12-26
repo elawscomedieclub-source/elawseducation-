@@ -218,7 +218,17 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               (lessonsNeedingPractice.isNotEmpty
                   ? lessonsNeedingPractice.first
                   : nextUnseenLesson ?? (strongLessons.isNotEmpty ? strongLessons.first : null));
-          final adaptiveLessonIsWeak = lessonsNeedingPractice.isNotEmpty;
+          final adaptiveLessonAttempts = adaptiveLesson == null
+              ? const <ExerciseAttemptRecord>[]
+              : (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]);
+          final adaptiveRecentAttempts = adaptiveLessonAttempts.take(5).toList();
+          final adaptiveRecentErrors =
+              adaptiveRecentAttempts.where((record) => !record.isCorrect).length;
+          // Le statut décrit la leçon réellement recommandée, pas une autre
+          // leçon faible présente ailleurs dans le parcours.
+          final adaptiveLessonIsWeak = adaptiveRecentAttempts.length >= 3 &&
+              adaptiveRecentErrors >= 2 &&
+              adaptiveRecentErrors / adaptiveRecentAttempts.length >= 0.4;
           final adaptiveLessonIsNew = !adaptiveLessonIsWeak &&
               adaptiveLesson != null &&
               (attemptsByLesson[adaptiveLesson.id] ?? const <ExerciseAttemptRecord>[]).isEmpty;
