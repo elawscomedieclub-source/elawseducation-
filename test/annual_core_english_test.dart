@@ -188,11 +188,11 @@ void main() {
     expect(annualScienceUnits, hasLength(12));
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
-    expect(annualCoreSubjects, hasLength(69));
-    expect(annualCoreLessons, hasLength(356));
-    expect(annualCoreExercises, hasLength(1068));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(356));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1068));
+    expect(annualCoreSubjects, hasLength(96));
+    expect(annualCoreLessons, hasLength(437));
+    expect(annualCoreExercises, hasLength(1311));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(437));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1311));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
