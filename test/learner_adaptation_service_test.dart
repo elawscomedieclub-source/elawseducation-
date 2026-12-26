@@ -212,5 +212,76 @@ void main() {
       expect(advice.message, contains('reformule la consigne'));
     });
 
+
+    test('detects a persistent error only while the latest consecutive attempts remain wrong on separate days', () {
+      final now = DateTime.utc(2026, 12, 26, 12);
+      ExerciseAttemptRecord record(bool correct, int daysAgo) =>
+          ExerciseAttemptRecord(
+            exerciseId: 'same_question',
+            lessonId: 'fractions',
+            isCorrect: correct,
+            timestamp: now.subtract(Duration(days: daysAgo)),
+          );
+
+      final advice = LearnerAdaptationService.buildAdvice(
+        [record(false, 0), record(false, 2)],
+        now: now,
+        lessonTitles: {'fractions': 'Les fractions'},
+      );
+      expect(advice.title, 'Une difficulté qui revient');
+      expect(advice.lessonId, 'fractions');
+    });
+
+    test('does not call an old repeated error persistent after a recent success', () {
+      final now = DateTime.utc(2026, 12, 26, 12);
+      ExerciseAttemptRecord record(bool correct, int daysAgo) =>
+          ExerciseAttemptRecord(
+            exerciseId: 'same_question',
+            lessonId: 'fractions',
+            isCorrect: correct,
+            timestamp: now.subtract(Duration(days: daysAgo)),
+          );
+
+      final advice = LearnerAdaptationService.buildAdvice(
+        [record(true, 0), record(false, 2), record(false, 4)],
+        now: now,
+      );
+      expect(advice.title, isNot('Une difficulté qui revient'));
+    });
+
+    test('does not call repeated same-day errors a multi-day difficulty', () {
+      final now = DateTime.utc(2026, 12, 26, 12);
+      ExerciseAttemptRecord record(int minutesAgo) =>
+          ExerciseAttemptRecord(
+            exerciseId: 'same_question',
+            lessonId: 'fractions',
+            isCorrect: false,
+            timestamp: now.subtract(Duration(minutes: minutesAgo)),
+          );
+
+      final advice = LearnerAdaptationService.buildAdvice(
+        [record(5), record(20)],
+        now: now,
+      );
+      expect(advice.title, isNot('Une difficulté qui revient'));
+    });
+
+    test('does not join separated errors across an intervening success', () {
+      final now = DateTime.utc(2026, 12, 26, 12);
+      ExerciseAttemptRecord record(bool correct, int daysAgo) =>
+          ExerciseAttemptRecord(
+            exerciseId: 'same_question',
+            lessonId: 'fractions',
+            isCorrect: correct,
+            timestamp: now.subtract(Duration(days: daysAgo)),
+          );
+
+      final advice = LearnerAdaptationService.buildAdvice(
+        [record(false, 0), record(true, 1), record(false, 3)],
+        now: now,
+      );
+      expect(advice.title, isNot('Une difficulté qui revient'));
+    });
+
   });
 }
