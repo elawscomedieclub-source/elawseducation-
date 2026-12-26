@@ -205,9 +205,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             final records = attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[];
             return hasStableMastery(records);
           }).toList();
-          final adaptiveLesson = lessonsNeedingPractice.isNotEmpty
-              ? lessonsNeedingPractice.first
-              : nextUnseenLesson ?? (strongLessons.isNotEmpty ? strongLessons.first : null);
+          // Le conseil pédagogique peut repérer une erreur persistante
+          // avant que le seuil général de trois tentatives soit atteint.
+          // Sa leçon devient prioritaire si elle appartient au parcours choisi.
+          final advisedLesson = learnerAdvice.lessonId == null
+              ? null
+              : selectedLessons.cast<Lesson?>().firstWhere(
+                  (lesson) => lesson!.id == learnerAdvice.lessonId,
+                  orElse: () => null,
+                );
+          final adaptiveLesson = advisedLesson ??
+              (lessonsNeedingPractice.isNotEmpty
+                  ? lessonsNeedingPractice.first
+                  : nextUnseenLesson ?? (strongLessons.isNotEmpty ? strongLessons.first : null));
           final adaptiveLessonIsWeak = lessonsNeedingPractice.isNotEmpty;
           final adaptiveLessonIsNew = !adaptiveLessonIsWeak &&
               adaptiveLesson != null &&
