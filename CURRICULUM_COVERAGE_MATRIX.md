@@ -162,3 +162,14 @@ Sources institutionnelles :
 - Ministère — *Le Lien*, avril 2023, offres de formation de l'enseignement technique : https://education.gouv.tg/wp-content/uploads/2023/10/lien_9_1_1.pdf
 - Portail officiel des examens du lycée, dossiers classés par série et session : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
 - Ministère — révision des programmes de formation technique : https://edutech.gouv.tg/la-revision-des-programmes-de-formation-en-technique-un-imperatif-pour-le-developpement-des-competences-du-21eme-siecle-au-togo/
+
+
+### Précaution documentaire supplémentaire — G2
+
+L'archive en ligne du programme G2 datée d'août 1996 contient des thèmes de Seconde et Première, mais son introduction précise expressément que le document est incomplet et que plusieurs matières complémentaires n'ont pas encore de contenus définis. Elle sert donc de repère historique à vérifier, pas de preuve d'un programme actuel complet. Le ministère a signalé en 2019 une formation à un programme révisé de comptabilité, mathématiques financières, économie et organisation des entreprises, avec prise en compte du SYSCOHADA révisé ; il faut récupérer les documents pédagogiques correspondants avant de construire les progressions actuelles de G2.
+
+En conséquence, ne pas compléter les classes de Seconde et Première G2 par simple extrapolation de l'archive de 1996. Exiger une source pédagogique récente, sa date/version et une relecture par un enseignant de la filière.
+
+Sources :
+- Archive du programme G2, août 1996 (document explicitement signalé comme incomplet) : https://examens-concours.net/curricula/TOG-Series-G2.pdf
+- Ministère, formation sur le programme révisé de comptabilité et gestion, 29 mars 2019 : https://edutech.gouv.tg/formation-des-enseignants-de-letfip-du-togo-a-la-mise-en-oeuvre-du-programme-revise-denseignement-de-comptabilite-et-de-gestion-du-25-au-30-mars-2019/
