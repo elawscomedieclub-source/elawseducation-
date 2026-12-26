@@ -68,7 +68,6 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         _vocalDueParts = {};
         _oralQuestionErrors.clear();
         _oralQuestionReviews.clear();
-        _oralQuestionReviews.clear();
         _recognized = '';
         _feedback = null;
         _oralAnswer = '';
