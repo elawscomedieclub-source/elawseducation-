@@ -157,3 +157,23 @@ Le test `test/school_track_coverage_test.dart` vérifie désormais que :
 - les matières du catalogue annuel n’annoncent pas une série absente de la liste de leur parcours.
 
 Ce contrôle empêche qu’un parcours disparaisse silencieusement de l’interface. Il ne prouve pas que toutes les matières ni tous les chapitres de ce parcours sont complets : cette vérification reste disciplinaire et doit être validée à partir des documents pédagogiques.
+
+
+## Mise à jour de finalisation — 26 décembre 2026
+
+### Validation technique récente
+
+- Commit `3243b916b67a9b88a0a224c20fdcd2963ada0f75` : les workflows de publication Web/APK et GitHub Pages ont tous deux terminé avec succès.
+- La suite de tests du workflow Web/APK a été corrigée après identification d'un cas de matière commune à plusieurs séries ; la vérification de couverture des parcours ne traite plus à tort une matière sans série dédiée comme une série invalide.
+- L'artefact Android `PROFTOGO-APK-Android` a été généré par cette exécution (35 465 845 octets). L'utilisateur a également confirmé le téléchargement depuis le site, l'installation d'une mise à jour par-dessus l'ancienne version et le bon fonctionnement sur téléphone Android. Ces points sont donc considérés comme validés et ne sont pas à redemander sans nouveau problème.
+
+### Écart pédagogique confirmé : lycée technique
+
+La présence des séries dans le sélecteur n'est pas une preuve de couverture disciplinaire. Le contrôle du catalogue annuel dédié montre actuellement une matière technique spécialisée repérée en Terminale G2 (comptabilité/gestion), mais pas de banque annuelle dédiée repérée pour G1, G3, E, F1, F2, F3, F4 et Ti/1. Même pour G2, la couverture est partielle et ne prouve pas une progression complète sur les trois classes. Voir la matrice détaillée dans `CURRICULUM_COVERAGE_MATRIX.md`.
+
+Le ministère décrit officiellement les domaines des séries et le portail officiel d'examens classe des dossiers par série. Ces sources doivent être exploitées pour construire les cours et entraînements propres à chaque filière, sans inventer une progression à partir des seuls intitulés ou débouchés. Les sujets d'examen servent à bâtir des exercices de préparation ; ils ne remplacent pas les référentiels de formation.
+
+Sources institutionnelles :
+- https://edutech.gouv.tg/letfp-dans-la-dynamique-de-la-journee-internationale-de-la-femme-au-togo/
+- https://education.gouv.tg/wp-content/uploads/2023/10/lien_9_1_1.pdf
+- https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
