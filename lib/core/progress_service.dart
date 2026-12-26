@@ -274,6 +274,13 @@ class ProgressService {
     };
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.setString(localStorageKey('proftogo_vocal_part_progress', uid), jsonEncode(all));
+    final merged = await _mergeLearningMap(kind: 'vocal', local: all, uid: uid);
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await prefs.setString(
+        localStorageKey('proftogo_vocal_part_progress', uid),
+        jsonEncode(merged),
+      );
+    }
   }
 
   /// Difficultés des questions orales, conservées séparément pour chaque compte.
@@ -289,7 +296,7 @@ class ProgressService {
         if (value is Map<String, dynamic>) decoded = value;
       }
       final merged = await _mergeLearningMap(
-        kind: 'vocal', local: decoded, uid: uid,
+        kind: 'oralErrors', local: decoded, uid: uid,
       );
       if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
       await prefs.setString(
@@ -330,7 +337,7 @@ class ProgressService {
         if (value is Map<String, dynamic>) decoded = value;
       }
       final merged = await _mergeLearningMap(
-        kind: 'vocal', local: decoded, uid: uid,
+        kind: 'oralReviews', local: decoded, uid: uid,
       );
       if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
       await prefs.setString(
