@@ -1000,3 +1000,101 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                       color: Theme.of(context).colorScheme.primaryContainer,
                       child: Padding(
                         padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Mon aide personnalisée', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            const SizedBox(height: 8),
+                            Text(
+                              _selectedBarriers[exercise.id] == 'lecture'
+                                  ? (childMode
+                                      ? 'Écoute la question avec le bouton audio. Puis répète-la doucement avec tes propres mots. Repère ce qu’on te demande avant de choisir.'
+                                      : 'Écoute la consigne, relis-la lentement et reformule-la avec tes mots. Identifie précisément ce que la question demande avant de répondre.')
+                                  : _selectedBarriers[exercise.id] == 'comprehension'
+                                      ? (childMode
+                                          ? 'Reviens à la leçon. Lis ou écoute le petit résumé, regarde l’exemple, puis essaie de raconter ce que tu as compris.'
+                                          : 'Reprends le résumé et l’exemple de la leçon. Explique l’idée principale avec tes mots, puis reviens à la question.')
+                                      : (childMode
+                                          ? 'Cherche les indices dans la question. Fais un petit dessin ou avance étape par étape. Compare ensuite avec l’explication.'
+                                          : 'Repère les informations utiles, écris les étapes de ta démarche et compare-les à l’explication. Ne cherche pas seulement la réponse : identifie la méthode.'),
+                            ),
+                            if (_selectedBarriers[exercise.id] == 'comprehension') ...[
+                              const SizedBox(height: 10),
+                              ExpansionTile(
+                                tilePadding: EdgeInsets.zero,
+                                childrenPadding: const EdgeInsets.only(bottom: 8),
+                                title: const Text('Revoir le résumé de la leçon'),
+                                children: [
+                                  Align(alignment: Alignment.centerLeft, child: Text(widget.lesson.summary)),
+                                  const SizedBox(height: 6),
+                                  Align(alignment: Alignment.centerLeft, child: Text(widget.lesson.keyPoints.join(' • '))),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 6),
+                            Text('Tu peux prendre ton temps. Une erreur est une occasion d’apprendre.',
+                                style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (answered) ...[
+                    const Divider(height: 24),
+                    Text(
+                      isCorrect ? 'Bonne réponse validée !' : 'Réponse déjà enregistrée',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: isCorrect
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text('Bonne réponse : ${exercise.options[exercise.correctIndex]}'),
+                    const SizedBox(height: 7),
+                    Text('Explication : ${exercise.explanation}',
+                        style: const TextStyle(height: 1.45)),
+                  ],
+                  if (!answered) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: selected == null || _checkingIds.contains(exercise.id)
+                            ? null
+                            : () => _checkAnswer(exercise),
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: Text(_checkingIds.contains(exercise.id)
+                            ? 'Vérification…'
+                            : 'Vérifier ma réponse'),
+                      ),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => setState(() => _currentIndex++),
+                        icon: Icon(isLast ? Icons.flag_rounded : Icons.arrow_forward_rounded),
+                        label: Text(isLast ? 'Terminer les exercices' : 'Question suivante'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: _currentIndex == 0
+                ? null
+                : () => setState(() => _currentIndex--),
+            icon: const Icon(Icons.arrow_back_rounded),
+            label: const Text('Question précédente'),
+          ),
+        ],
+      ),
+    );
+  }
+}
