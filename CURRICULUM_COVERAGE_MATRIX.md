@@ -173,3 +173,16 @@ En conséquence, ne pas compléter les classes de Seconde et Première G2 par si
 Sources :
 - Archive du programme G2, août 1996 (document explicitement signalé comme incomplet) : https://examens-concours.net/curricula/TOG-Series-G2.pdf
 - Ministère, formation sur le programme révisé de comptabilité et gestion, 29 mars 2019 : https://edutech.gouv.tg/formation-des-enseignants-de-letfip-du-togo-a-la-mise-en-oeuvre-du-programme-revise-denseignement-de-comptabilite-et-de-gestion-du-25-au-30-mars-2019/
+
+
+### Sources de programmes techniques retrouvées en complément — 26 décembre 2026
+
+Une recherche ciblée dans l'archive « Curricula d'Afrique — Togo » a permis d'identifier des documents de formation distincts pour **G2**, **F4 (Génie civil)** et **E (Sciences et technique)**. L'index les affiche comme programmes de formation publiés/consultables en novembre 2019. Le document G2 accessible est daté d'août 1996 et avertit lui-même de son caractère incomplet ; les documents E et F4 doivent être téléchargés, datés précisément et relus avant toute intégration dans la banque annuelle. Leur simple présence dans un index ne valide pas les progressions actuellement enseignées.
+
+À ce stade, cette recherche n'a pas retrouvé dans le même index un document dédié à G1, G3, F1, F2, F3 ou Ti/1. Cela ne prouve pas leur inexistence : il faut poursuivre auprès des services du ministère, des inspections et des établissements techniques. Les fichiers E/F4 peuvent aussi contenir des matières communes et ne doivent pas être présentés comme un programme complet de toutes les séries industrielles.
+
+Index de recherche : https://examens-concours.net/curricula_afrique.php?pays=TGO
+Documents repérés :
+- G2 — https://examens-concours.net/curricula/TOG-Series-G2.pdf
+- F4 — https://www.examens-concours.net/curricula/TOG-Series-F4.pdf
+- E — https://www.examens-concours.net/curricula/TOG-Series-E.pdf
