@@ -80,10 +80,11 @@ final technicalPreparationExercises = <Exercise>[
   for (final u in _units)
     for (final level in _levels)
       for (var i=0;i<3;i++)
-        Exercise(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_exercise_' + (i+1).toString(),
-          lessonId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
-          question:(level == SchoolLevel.seconde ? 'Repère la bonne démarche pour le thème : ' : level == SchoolLevel.premiere ? 'Applique la méthode adaptée au thème : ' : 'Analyse la méthode professionnelle adaptée au thème : ') + u.topics[i] + ' ?',
-          options:[u.practice[i],'Commencer sans lire les documents ni vérifier les consignes.','Choisir au hasard et ne pas contrôler le résultat.'],
-          correctIndex:0,difficulty:level == SchoolLevel.seconde ? ExerciseDifficulty.easy : level == SchoolLevel.premiere ? ExerciseDifficulty.medium : ExerciseDifficulty.hard,
-          explanation:'La démarche proposée consiste à ' + u.practice[i].toLowerCase() + ' Vérifier également les documents, les consignes et la sécurité.'),
+        for (var q=0;q<3;q++)
+          Exercise(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_exercise_' + (i+1).toString() + '_' + (q+1).toString(),
+            lessonId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
+            question:(q == 0 ? 'Quelle action convient pour : ' : q == 1 ? 'Quel contrôle faut-il effectuer pour : ' : 'Quelle justification est correcte concernant : ') + u.topics[i] + ' ?',
+            options:[u.practice[i],q == 0 ? 'Ignorer les consignes et commencer sans préparation.' : q == 1 ? 'Ne jamais vérifier le résultat obtenu.' : 'Décider sans document ni critère technique.','Choisir une méthode au hasard et omettre les règles de sécurité.'],
+            correctIndex:0,difficulty:level == SchoolLevel.seconde ? ExerciseDifficulty.easy : level == SchoolLevel.premiere ? ExerciseDifficulty.medium : ExerciseDifficulty.hard,
+            explanation:'La réponse attendue est : ' + u.practice[i] + ' Il faut aussi contrôler les documents, les consignes et la sécurité.'),
 ];
