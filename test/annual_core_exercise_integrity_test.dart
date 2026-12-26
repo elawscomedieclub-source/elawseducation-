@@ -1,4 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';\nimport 'package:proftogo/data/models/models.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proftogo/data/models/models.dart';
 import 'package:proftogo/data/sample/annual_core_catalog.dart';
 import 'package:proftogo/data/sample/sample_data.dart';
 import 'package:proftogo/data/sample/supplemental_curriculum.dart';
@@ -76,6 +77,45 @@ void main() {
     for (final exercise in annualCoreExercises) {
       expect(lessonIds, contains(exercise.lessonId),
           reason: 'Leçon absente pour l’exercice ${exercise.id}');
+    }
+  });
+
+
+  test('chaque matière technique annuelle publiée possède un parcours pédagogique relié', () {
+    final technicalSubjects = annualCoreSubjects.where((subject) =>
+        subject.track == SchoolTrack.technicalTertiary ||
+        subject.track == SchoolTrack.technicalIndustrial);
+    expect(technicalSubjects, isNotEmpty);
+
+    for (final subject in technicalSubjects) {
+      final chapters = annualCoreChapters
+          .where((chapter) => chapter.subjectId == subject.id)
+          .toList();
+      expect(chapters, isNotEmpty,
+          reason: 'Aucun chapitre annuel relié à ${subject.id}.');
+
+      final chapterIds = chapters.map((chapter) => chapter.id).toSet();
+      final lessons = annualCoreLessons
+          .where((lesson) => chapterIds.contains(lesson.chapterId))
+          .toList();
+      expect(lessons, isNotEmpty,
+          reason: 'Aucune leçon reliée aux chapitres de ${subject.id}.');
+
+      final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+      final exercises = annualCoreExercises
+          .where((exercise) => lessonIds.contains(exercise.lessonId))
+          .toList();
+      expect(exercises, isNotEmpty,
+          reason: 'Aucun exercice corrigé relié aux leçons de ${subject.id}.');
+
+      for (final chapter in chapters) {
+        expect(lessons.any((lesson) => lesson.chapterId == chapter.id), isTrue,
+            reason: 'Chapitre technique sans leçon : ${chapter.id}.');
+      }
+      for (final lesson in lessons) {
+        expect(exercises.any((exercise) => exercise.lessonId == lesson.id), isTrue,
+            reason: 'Leçon technique sans exercice : ${lesson.id}.');
+      }
     }
   });
 
