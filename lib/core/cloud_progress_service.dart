@@ -100,7 +100,7 @@ class CloudProgressService {
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) return null;
-    if (kind != 'vocal' && kind != 'reading') return null;
+    if (!const {'vocal', 'oralErrors', 'oralReviews', 'reading'}.contains(kind)) return null;
     final ref = FirebaseFirestore.instance.collection('users').doc(user.uid)
         .collection('learning').doc(kind);
     return FirebaseFirestore.instance.runTransaction<Map<String, dynamic>>((tx) async {
