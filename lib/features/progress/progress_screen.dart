@@ -89,6 +89,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           final allHistory = snapshot.data![1] as List<EvaluationRecord>;
           final reviewIds = snapshot.data![2] as Set<String>;
           final attempts = snapshot.data![3] as List<ExerciseAttemptRecord>;
+          // La dernière réponse connue prévaut sur une ancienne réussite :
+          // une question ratée à nouveau ne reste pas affichée comme acquise.
+          final latestAttemptByExercise = <String, ExerciseAttemptRecord>{};
+          for (final attempt in attempts) {
+            final previous = latestAttemptByExercise[attempt.exerciseId];
+            if (previous == null || attempt.timestamp.isAfter(previous.timestamp)) {
+              latestAttemptByExercise[attempt.exerciseId] = attempt;
+            }
+          }
           final dueReviewIds = AdaptiveLearningService.dueReviewExerciseIds(progress: progress, attempts: attempts);
           final upcomingReviewCounts = AdaptiveLearningService.upcomingReviewCounts(progress: progress, attempts: attempts);
           final studyStreak = AdaptiveLearningService.currentStudyStreak(attempts);
@@ -335,7 +344,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ...subjects.map((subject) {
                 final ids = exercisesBySubject[subject.id] ?? const <String>[];
                 final total = ids.length;
-                final mastered = ids.where(progress.correctExerciseIds.contains).length;
+                final mastered = ids.where((id) {
+                  final latest = latestAttemptByExercise[id];
+                  // Les identifiants historiques restent utilisables si
+                  // aucune tentative détaillée n'est disponible.
+                  return latest?.isCorrect ?? progress.correctExerciseIds.contains(id);
+                }).length;
                 final chapterIds = [...demoChapters, ...annualCoreChapters]
                     .where((chapter) => chapter.subjectId == subject.id)
                     .map((chapter) => chapter.id)
