@@ -76,6 +76,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
         _learnerContextLoaded = false;
       });
       _loadLearnerContext(expectedUid: user?.uid);
+      _loadAvailableVoices();
     });
   }
 
@@ -121,6 +122,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   }
 
   Future<void> _loadAvailableVoices() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     // Restore learner preferences even when the phone's speech engine cannot
     // enumerate voices. Voice discovery is optional; saved settings are not.
     String? savedLanguage;
@@ -130,11 +132,21 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     String? savedVoiceKey;
     try {
       final prefs = await SharedPreferences.getInstance();
-      savedLanguage = prefs.getString('proftogo_voice_language');
-      savedRate = prefs.getDouble('proftogo_voice_rate');
-      savedPitch = prefs.getDouble('proftogo_voice_pitch');
-      savedStyle = prefs.getString('proftogo_teacher_style');
-      savedVoiceKey = prefs.getString('proftogo_voice_key');
+      savedLanguage = prefs.getString(
+        ProgressService.localStorageKey('proftogo_voice_language', uid),
+      );
+      savedRate = prefs.getDouble(
+        ProgressService.localStorageKey('proftogo_voice_rate', uid),
+      );
+      savedPitch = prefs.getDouble(
+        ProgressService.localStorageKey('proftogo_voice_pitch', uid),
+      );
+      savedStyle = prefs.getString(
+        ProgressService.localStorageKey('proftogo_teacher_style', uid),
+      );
+      savedVoiceKey = prefs.getString(
+        ProgressService.localStorageKey('proftogo_voice_key', uid),
+      );
     } catch (_) {
       // Keep safe defaults if local preferences are temporarily unavailable.
     }
@@ -169,7 +181,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       // Some Android speech engines do not expose their installed voice list.
     }
 
-    if (!mounted) return;
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
     setState(() {
       _language = savedLanguage ?? _language;
       _speechRate = (savedRate ?? _speechRate).clamp(0.50, 1.0).toDouble();
@@ -192,13 +204,31 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   }
 
   Future<void> _saveVoiceSettings() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('proftogo_voice_language', _language);
-    await prefs.setDouble('proftogo_voice_rate', _speechRate);
-    await prefs.setDouble('proftogo_voice_pitch', _speechPitch);
-    await prefs.setString('proftogo_teacher_style', _teacherStyle);
-    if (_selectedVoiceKey != null) {
-      await prefs.setString('proftogo_voice_key', _selectedVoiceKey!);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await prefs.setString(
+      ProgressService.localStorageKey('proftogo_voice_language', uid),
+      _language,
+    );
+    await prefs.setDouble(
+      ProgressService.localStorageKey('proftogo_voice_rate', uid),
+      _speechRate,
+    );
+    await prefs.setDouble(
+      ProgressService.localStorageKey('proftogo_voice_pitch', uid),
+      _speechPitch,
+    );
+    await prefs.setString(
+      ProgressService.localStorageKey('proftogo_teacher_style', uid),
+      _teacherStyle,
+    );
+    if (_selectedVoiceKey != null &&
+        FirebaseAuth.instance.currentUser?.uid == uid) {
+      await prefs.setString(
+        ProgressService.localStorageKey('proftogo_voice_key', uid),
+        _selectedVoiceKey!,
+      );
     }
   }
 
