@@ -510,7 +510,16 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
     final reminder = shortReminder.isEmpty
         ? ''
-        : 'Rappel du cours : « $shortReminder »\n\n';
+        : 'Rappel du cours : « $shortReminder »\\n\\n';
+    // Les mots affichés sont des indices issus de la transcription, pas une note.
+    final missing = _oralAnswer.trim().isEmpty
+        ? <String>[]
+        : OralAnswerEvaluator.missingWords(point, _oralAnswer, limit: 3);
+    final focusedReminder = missing.isEmpty
+        ? ''
+        : 'Mots-clés non repérés dans la transcription : ${missing.join(', ')}. '
+            'Revois-les dans le cours, puis explique leur idée avec tes propres mots. '
+            'Le téléphone peut avoir oublié ou mal reconnu certains mots.\\n\\n';
     final errors = _oralQuestionErrors[_oralQuestionIndex] ?? 0;
     final guidedStep = errors >= 3
         ? 'Complète ces trois débuts de phrases : « Cette idée parle de… », '
@@ -521,7 +530,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     final workedExample = 'Exemple guidé : « $point » signifie, avec mes mots, que… '
         'Dans une situation réelle, je peux observer cela lorsque… '
         'Cet exemple montre que… Complète ces trois débuts de phrases avec une idée du cours.';
-    return '${reminder}Idée à retravailler : « $point ». '
+    return '${reminder}${focusedReminder}Idée à retravailler : « $point ». '
         '$guidedStep\n\n$workedExample\n\n'
         'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
   }
