@@ -54,6 +54,27 @@ void main() {
       expect(technicalIndustrialSeries, ['E', 'F1', 'F2', 'F3', 'F4', 'Ti/1']);
     });
 
+    test('les neuf séries techniques ont des parcours préparatoires reliés en seconde, première et terminale', () {
+      for (final level in [SchoolLevel.seconde, SchoolLevel.premiere, SchoolLevel.terminale]) {
+        for (final series in [...technicalTertiarySeries, ...technicalIndustrialSeries]) {
+          final subjects = annualCoreSubjects.where((subject) =>
+            subject.level == level &&
+            subject.series == series &&
+            subject.id.startsWith('technical_prep_'));
+          expect(subjects, hasLength(1), reason: 'Parcours préparatoire absent : ${level.label} $series');
+          final subject = subjects.single;
+          final chapters = annualCoreChapters.where((chapter) => chapter.subjectId == subject.id).toList();
+          expect(chapters, hasLength(1), reason: subject.id);
+          final chapterIds = chapters.map((chapter) => chapter.id).toSet();
+          final lessons = annualCoreLessons.where((lesson) => chapterIds.contains(lesson.chapterId)).toList();
+          expect(lessons, hasLength(3), reason: subject.id);
+          final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+          expect(annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)), hasLength(3),
+              reason: subject.id);
+        }
+      }
+    });
+
     test('aucune matière du catalogue annuel ne déclare un parcours incomplet', () {
       for (final subject in annualCoreSubjects) {
         if (subject.track == null || subject.series == null) continue;
