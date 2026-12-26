@@ -214,7 +214,30 @@ class CloudProgressService {
         if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
           throw StateError('Compte modifié avant la sauvegarde.');
         }
+        final storedAnswered = data['answeredExerciseIds'];
+        final storedCorrect = data['correctExerciseIds'];
+        final answeredIds = <String>{
+          ...(storedAnswered is List
+              ? storedAnswered.whereType<String>()
+              : <String>[]),
+        };
+        final correctIds = <String>{
+          ...(storedCorrect is List
+              ? storedCorrect.whereType<String>()
+              : <String>[]),
+        };
+        answeredIds.addAll(correctIds);
+
+        // Le premier historique peut être créé avant la première réponse.
+        // Inclure les champs obligatoires des règles Firestore évite un refus
+        // lors de la création initiale du document de progression.
         transaction.set(document, {
+          'answeredExerciseIds': answeredIds.toList()..sort(),
+          'correctExerciseIds': correctIds.toList()..sort(),
+          'xp': data['xp'] is int && (data['xp'] as int) >= 0
+              ? data['xp']
+              : correctIds.length * 10,
+          'updatedAt': FieldValue.serverTimestamp(),
           'attemptHistory': merged,
           'attemptHistoryUpdatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
