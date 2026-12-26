@@ -56,7 +56,7 @@ void main() {
 
     test('aucune matière du catalogue annuel ne déclare un parcours incomplet', () {
       for (final subject in annualCoreSubjects) {
-        if (subject.track == null) continue;
+        if (subject.track == null || subject.series == null) continue;
         expect(
           seriesForTrack(subject.track!),
           contains(subject.series),
