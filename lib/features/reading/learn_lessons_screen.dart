@@ -510,7 +510,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
 
     final reminder = shortReminder.isEmpty
         ? ''
-        : 'Rappel du cours : « $shortReminder »\\n\\n';
+        : 'Rappel du cours : « $shortReminder »\n\n';
     // Les mots affichés sont des indices issus de la transcription, pas une note.
     final missing = _oralAnswer.trim().isEmpty
         ? <String>[]
@@ -519,7 +519,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         ? ''
         : 'Mots-clés non repérés dans la transcription : ${missing.join(', ')}. '
             'Revois-les dans le cours, puis explique leur idée avec tes propres mots. '
-            'Le téléphone peut avoir oublié ou mal reconnu certains mots.\\n\\n';
+            'Le téléphone peut avoir oublié ou mal reconnu certains mots.\n\n';
     final errors = _oralQuestionErrors[_oralQuestionIndex] ?? 0;
     final guidedStep = errors >= 3
         ? 'Complète ces trois débuts de phrases : « Cette idée parle de… », '
