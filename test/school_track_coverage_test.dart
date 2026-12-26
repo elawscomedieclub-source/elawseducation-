@@ -64,7 +64,8 @@ void main() {
           expect(subjects, hasLength(1), reason: 'Parcours préparatoire absent : ${level.label} $series');
           final subject = subjects.single;
           final chapters = annualCoreChapters.where((chapter) => chapter.subjectId == subject.id).toList();
-          expect(chapters, hasLength(1), reason: subject.id);
+          expect(chapters, hasLength(3), reason: subject.id);
+          expect(chapters.map((chapter) => chapter.term).toSet(), {1, 2, 3}, reason: subject.id);
           final chapterIds = chapters.map((chapter) => chapter.id).toSet();
           final lessons = annualCoreLessons.where((lesson) => chapterIds.contains(lesson.chapterId)).toList();
           expect(lessons, hasLength(3), reason: subject.id);
