@@ -81,7 +81,7 @@ class CloudProgressService {
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) return {};
-    if (kind != 'vocal' && kind != 'reading') return {};
+    if (!const {'vocal', 'oralErrors', 'oralReviews', 'reading'}.contains(kind)) return {};
     final ref = FirebaseFirestore.instance.collection('users').doc(user.uid)
         .collection('learning').doc(kind);
     final snapshot = await ref.get();
@@ -126,11 +126,41 @@ class CloudProgressService {
           final newMap = Map<String, dynamic>.from(incoming);
           final oldDate = DateTime.tryParse(oldMap['updatedAt']?.toString() ?? '');
           final newDate = DateTime.tryParse(newMap['updatedAt']?.toString() ?? '');
-          if (oldDate != null && newDate != null) {
-            merged[entry.key] = newDate.isAfter(oldDate) ? newMap : oldMap;
-          } else {
-            merged[entry.key] = {...oldMap, ...newMap};
+          final latest = (oldDate != null && newDate != null && newDate.isAfter(oldDate))
+              ? newMap : oldMap;
+          final combined = <String, dynamic>{...oldMap, ...newMap};
+          if (oldMap['attempts'] is List || newMap['attempts'] is List) {
+            final attempts = <String, dynamic>{};
+            for (final item in [
+              ...(oldMap['attempts'] is List ? oldMap['attempts'] as List : const []),
+              ...(newMap['attempts'] is List ? newMap['attempts'] as List : const []),
+            ]) {
+              attempts[item.toString()] = item;
+            }
+            final values = attempts.values.toList()
+              ..sort((a, b) {
+                final aAt = a is Map ? DateTime.tryParse(a['at']?.toString() ?? '') : null;
+                final bAt = b is Map ? DateTime.tryParse(b['at']?.toString() ?? '') : null;
+                return (aAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+                    .compareTo(bAt ?? DateTime.fromMillisecondsSinceEpoch(0));
+              });
+            if (values.length > 50) values.removeRange(0, values.length - 50);
+            combined['attempts'] = values;
           }
+          final oldBest = oldMap['bestScore'];
+          final newBest = newMap['bestScore'];
+          if (oldBest is num || newBest is num) {
+            combined['bestScore'] = (oldBest is num && newBest is num)
+                ? (oldBest > newBest ? oldBest : newBest)
+                : (oldBest is num ? oldBest : newBest);
+          }
+          combined['mastered'] = oldMap['mastered'] == true || newMap['mastered'] == true;
+          // Les champs représentant le dernier résultat viennent de la fiche
+          // la plus récente, tandis que l'historique reste fusionné.
+          for (final key in ['lastScore', 'reviewIntervalDays', 'nextReviewAt', 'updatedAt']) {
+            if (latest.containsKey(key)) combined[key] = latest[key];
+          }
+          merged[entry.key] = combined;
         } else if (old == null) {
           merged[entry.key] = incoming;
         } else if (incoming is String && old is String && incoming.length > old.length) {
