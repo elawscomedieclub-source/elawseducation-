@@ -70,7 +70,7 @@ void main() {
           final lessons = annualCoreLessons.where((lesson) => chapterIds.contains(lesson.chapterId)).toList();
           expect(lessons, hasLength(3), reason: subject.id);
           final lessonIds = lessons.map((lesson) => lesson.id).toSet();
-          expect(annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)), hasLength(3),
+          expect(annualCoreExercises.where((exercise) => lessonIds.contains(exercise.lessonId)), hasLength(9),
               reason: subject.id);
         }
       }
