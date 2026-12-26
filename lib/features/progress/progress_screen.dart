@@ -302,6 +302,46 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             exercisesBySubject[subject.id] = [...demoExercises, ...annualCoreExercises]
                 .where((e) => lessonIds.contains(e.lessonId)).map((e) => e.id).toList();
           }
+          final subjectLearningSummary = subjects.map((subject) {
+            final subjectChapterIds = selectedChapters
+                .where((chapter) => chapter.subjectId == subject.id)
+                .map((chapter) => chapter.id)
+                .toSet();
+            final subjectLessons = selectedLessons
+                .where((lesson) => subjectChapterIds.contains(lesson.chapterId))
+                .toList();
+            final subjectLessonIds = subjectLessons.map((lesson) => lesson.id).toSet();
+            final subjectAttempts = selectedAttempts
+                .where((attempt) => subjectLessonIds.contains(attempt.lessonId))
+                .toList()
+              ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+            final recent = subjectAttempts.take(10).toList();
+            final recentCorrect = recent.where((attempt) => attempt.isCorrect).length;
+            final accuracy = recent.isEmpty ? 0.0 : recentCorrect / recent.length;
+            final studiedLessons = subjectLessons.where((lesson) =>
+                (attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[]).isNotEmpty).length;
+            final masteredLessons = subjectLessons.where((lesson) =>
+                hasStableMastery(attemptsByLesson[lesson.id] ?? const <ExerciseAttemptRecord>[])).length;
+            final weakLessons = subjectLessons.where((lesson) =>
+                lessonsNeedingPractice.any((weak) => weak.id == lesson.id)).length;
+            final status = subjectAttempts.isEmpty
+                ? 'À découvrir'
+                : weakLessons > 0
+                    ? 'À renforcer'
+                    : subjectLessons.isNotEmpty && masteredLessons == subjectLessons.length
+                        ? 'Maîtrisée'
+                        : 'En cours';
+            return (
+              subject: subject,
+              totalLessons: subjectLessons.length,
+              studiedLessons: studiedLessons,
+              masteredLessons: masteredLessons,
+              weakLessons: weakLessons,
+              attempts: subjectAttempts.length,
+              accuracy: accuracy,
+              status: status,
+            );
+          }).toList();
           final bonusIds = supplementalLessons
               .where((lesson) => lesson.level == selectedLevel)
               .expand((lesson) => lesson.questions)
@@ -1248,27 +1288,56 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     color: record.score >= 10 ? Colors.green : Colors.orange),
                 )),
               const SizedBox(height: 24),
-              const Text('Progression par matière', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              if (subjects.isEmpty) const Text('Aucune matière disponible pour ce niveau.')
-              else ...subjects.map((subject) {
-                final ids = exercisesBySubject[subject.id] ?? [];
-                final done = ids.where(progress.answeredExerciseIds.contains).length;
-                final value = ids.isEmpty ? 0.0 : done / ids.length;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 18),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Expanded(child: Text(subject.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                      Text('$done/${ids.length}'),
-                    ]),
-                    const SizedBox(height: 7),
-                    LinearProgressIndicator(value: value, minHeight: 9, borderRadius: BorderRadius.circular(8)),
-                    const SizedBox(height: 4),
-                    Text('${(value * 100).round()} %', style: Theme.of(context).textTheme.bodySmall),
-                  ]),
-                );
-              }),
+              const Text('Bilan des compétences par matière',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text(
+                'ProfTogo distingue les notions découvertes, maîtrisées et celles qui demandent encore un entraînement.',
+                style: TextStyle(height: 1.35),
+              ),
+              const SizedBox(height: 10),
+              if (subjectLearningSummary.isEmpty)
+                const Text('Aucune matière disponible pour ce niveau.')
+              else
+                ...subjectLearningSummary.map((item) {
+                  final color = item.status == 'Maîtrisée'
+                      ? const Color(0xFF087443)
+                      : item.status == 'À renforcer'
+                          ? Colors.deepOrange
+                          : const Color(0xFF55708A);
+                  final ids = exercisesBySubject[item.subject.id] ?? const <String>[];
+                  final done = ids.where(progress.answeredExerciseIds.contains).length;
+                  final exerciseRatio = ids.isEmpty ? 0.0 : done / ids.length;
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text(item.subject.name,
+                                style: const TextStyle(fontWeight: FontWeight.w800))),
+                            Text(item.status, style: TextStyle(
+                                color: color, fontSize: 12, fontWeight: FontWeight.w800)),
+                          ]),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(value: exerciseRatio, minHeight: 8,
+                              borderRadius: BorderRadius.circular(8)),
+                          const SizedBox(height: 6),
+                          Text('$done/${ids.length} exercice(s) abordé(s) • '
+                              '${item.studiedLessons}/${item.totalLessons} leçon(s) commencée(s)',
+                              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                          const SizedBox(height: 4),
+                          Text('${item.masteredLessons} maîtrisée(s) • '
+                              '${item.weakLessons} à renforcer • '
+                              '${item.accuracy == 0 && item.attempts == 0 ? 'aucune réponse' : '${(item.accuracy * 100).round()} % de réussite récente'}',
+                              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               if (bonusIds.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Padding(
