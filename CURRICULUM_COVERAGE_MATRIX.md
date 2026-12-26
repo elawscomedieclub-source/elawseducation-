@@ -186,3 +186,17 @@ Documents repérés :
 - G2 — https://examens-concours.net/curricula/TOG-Series-G2.pdf
 - F4 — https://www.examens-concours.net/curricula/TOG-Series-F4.pdf
 - E — https://www.examens-concours.net/curricula/TOG-Series-E.pdf
+
+
+### Lecture des documents E et F4 — limites et matières repérées
+
+Les PDF ont maintenant été ouverts et leur introduction contrôlée :
+
+- **F4 Génie civil :** le document est daté de septembre 2011, mais son introduction indique encore qu'il n'est pas complet et que les conseils d'enseignement doivent finaliser les contenus, séquences, volumes horaires et évaluations. Il identifie comme spécialités la topographie, la technologie, le métré/étude de prix, le dessin de construction, le béton armé, le laboratoire, la résistance des matériaux et le projet d'exploitation. Les pages consultées donnent des exemples de progression en Seconde, Première et Terminale, mais ne suffisent pas à certifier le programme actuellement appliqué.
+- **E Sciences et technique :** le PDF identifie technologie générale, atelier, bureau des méthodes et construction mécanique comme matières de spécialité, avec mathématiques, sciences physiques, français, anglais, histoire-géographie et philosophie en appui. Son introduction rattache le travail à l'atelier de Kpalimé de 1996 et précise que le document n'est pas complet et nécessite encore évaluation/finalisation. Les notions de métrologie, ajustage, matériaux, usinage et machines-outils sont des repères historiques, à faire confirmer avant toute intégration comme programme actuel.
+
+**Décision :** ces deux PDF sont des sources de travail précieuses pour établir les matières et repérer les notions, mais leur ancienneté et leurs avertissements explicites interdisent de les présenter comme référentiels actuels complets. Avant d'ajouter des cours dans ProfTogo, obtenir les progressions actualisées, puis faire valider les contenus pratiques, schémas, calculs et consignes de sécurité par des enseignants/formateurs des spécialités.
+
+Sources ouvertes :
+- Programme F4, septembre 2011 : https://www.examens-concours.net/curricula/TOG-Series-F4.pdf
+- Programme E, filière Sciences et technique : https://www.examens-concours.net/curricula/TOG-Series-E.pdf
