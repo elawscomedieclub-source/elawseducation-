@@ -58,6 +58,15 @@ Le catalogue national NUSROPE sépare les cycles :
 | Ti/1 | techniques industrielles spécifiques du référentiel |
 | Formation professionnelle | parcours industriel, tertiaire, agropastoral, artistique/artisanal : référentiel propre à chaque formation |
 
+## Parcours techniques ajoutés dans ProfTogo — état préparatoire
+
+Le catalogue applicatif contient désormais des fiches préparatoires spécialisées pour les neuf séries G1, G2, G3, E, F1, F2, F3, F4 et Ti/1, aux niveaux Seconde, Première et Terminale :
+- 27 matières préparatoires (9 séries × 3 niveaux) ;
+- 81 chapitres répartis sur T1, T2 et T3 ;
+- 81 leçons et 243 exercices corrigés (3 exercices par leçon).
+
+Ces fiches sont une première base d'entraînement différenciée, pas des programmes annuels officiels complets. Elles ne couvrent pas encore l'ensemble des horaires, ateliers, travaux pratiques, compétences et évaluations propres à chaque référentiel. La validation par les enseignants et le rapprochement avec les documents officiels restent obligatoires.
+
 ## Grille de validation à remplir pour chaque chapitre
 
 - [ ] Le titre correspond au programme officiel et au manuel en vigueur.
