@@ -875,7 +875,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          'Le professeur garde cette notion en priorité pour la retravailler pendant cette séance.',
+                          '${_oralQuestionErrors.values.where((count) => count > 0).length} notion(s) à retravailler ; ${_oralQuestionErrors.values.fold<int>(0, (total, count) => total + count)} difficulté(s) encore enregistrée(s). Le professeur les reprendra en priorité.',
                           style: TextStyle(fontSize: 12, color: Colors.orange.shade900, fontWeight: FontWeight.w600),
                         ),
                       ),
