@@ -47,6 +47,8 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   final Set<String> _barrierReportedIds = {};
   final Map<String, String> _selectedBarriers = {};
   final Map<String, int> _wrongAttemptCounts = {};
+  int _remediationBaselineAnswered = 0;
+  int _remediationBaselineCorrect = 0;
   bool _loading = true;
   bool _progressUnavailable = false;
   int _currentIndex = 0;
@@ -79,6 +81,8 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _barrierReportedIds.clear();
         _selectedBarriers.clear();
         _wrongAttemptCounts.clear();
+        _remediationBaselineAnswered = 0;
+        _remediationBaselineCorrect = 0;
         _currentIndex = 0;
         _adaptiveExerciseOrder = const [];
         _progressUnavailable = false;
@@ -201,10 +205,24 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         if (byDifficulty != 0) return byDifficulty;
         return originalPosition[a.id]!.compareTo(originalPosition[b.id]!);
       });
+      final latestAttemptByExercise = <String, ExerciseAttemptRecord>{};
+      if (widget.isRemediation && focusIds != null) {
+        for (final attempt in attempts) {
+          if (focusIds.contains(attempt.exerciseId)) {
+            latestAttemptByExercise.putIfAbsent(attempt.exerciseId, () => attempt);
+          }
+        }
+      }
+      final baselineAnswered = latestAttemptByExercise.length;
+      final baselineCorrect = latestAttemptByExercise.values
+          .where((attempt) => attempt.isCorrect)
+          .length;
       if (!mounted ||
           version != _progressLoadVersion ||
           FirebaseAuth.instance.currentUser?.uid != uid) return;
       setState(() {
+        _remediationBaselineAnswered = baselineAnswered;
+        _remediationBaselineCorrect = baselineCorrect;
         _answeredIds
           ..clear()
           ..addAll(answeredIds);
@@ -420,6 +438,40 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             ),
             const SizedBox(height: 14),
             LinearProgressIndicator(value: completion, minHeight: 10),
+            if (widget.isRemediation && _remediationBaselineAnswered > 0) ...[
+              const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Mon évolution après la reprise',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      Text('Avant : $_remediationBaselineCorrect/$_remediationBaselineAnswered bonne(s) réponse(s) • '
+                          'Maintenant : $completedCount/$evaluatedCount'),
+                      if (evaluatedCount > 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          completion * 100 >
+                                  (_remediationBaselineCorrect / _remediationBaselineAnswered) * 100
+                              ? 'Progression constatée : tu réussis mieux cette reprise. Continue les rappels pour consolider.'
+                              : completion * 100 ==
+                                      (_remediationBaselineCorrect / _remediationBaselineAnswered) * 100
+                                  ? 'Résultat stable : reprends les explications et réessaie plus tard pour confirmer.'
+                                  : 'La notion demande encore du travail. Revois le cours avec le professeur avant une nouvelle tentative.',
+                          style: const TextStyle(height: 1.4),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Text('Une seule reprise ne suffit pas à déclarer une notion maîtrisée : PROFTOGO vérifie aussi les réussites lors des prochaines révisions.',
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Card(
               child: Padding(
