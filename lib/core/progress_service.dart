@@ -272,6 +272,50 @@ class ProgressService {
     }
   }
 
+  /// Charge le calendrier de révision des questions orales d'une leçon.
+  /// Les résultats et rappels restent isolés par UID.
+  static Future<Map<int, Map<String, dynamic>>> loadOralQuestionReviews(
+    String lessonId, {
+    DateTime? now,
+  }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
+    final raw = prefs.getString(
+      localStorageKey('proftogo_oral_question_reviews', uid),
+    );
+    if (raw == null) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return {};
+      final prefix = '$lessonId::';
+      final reference = now ?? DateTime.now();
+      final result = <int, Map<String, dynamic>>{};
+      for (final entry in decoded.entries) {
+        if (!entry.key.startsWith(prefix) ||
+            entry.value is! Map<String, dynamic>) {
+          continue;
+        }
+        final index = int.tryParse(entry.key.substring(prefix.length));
+        if (index == null || index < 0) continue;
+        final value = Map<String, dynamic>.from(
+          entry.value as Map<String, dynamic>,
+        );
+        final next = DateTime.tryParse(
+          value['nextReviewAt']?.toString() ?? '',
+        );
+        value['isDue'] = next == null || !next.isAfter(reference);
+        result[index] = value;
+      }
+      return result;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Enregistre une réponse orale et espace les rappels selon la régularité
+  /// des réussites : 1, 3, 7, 14 puis 30 jours. Une même journée ne compte
+  /// qu'une fois, même si le service vocal envoie deux événements finaux.
   static Future<void> recordOralQuestionResult({
     required String lessonId,
     required int questionIndex,
@@ -280,32 +324,106 @@ class ProgressService {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
-    final key = localStorageKey('proftogo_oral_question_errors', uid);
-    final raw = prefs.getString(key);
-    Map<String, dynamic> all = <String, dynamic>{};
-    if (raw != null) {
+
+    final errorsKey = localStorageKey('proftogo_oral_question_errors', uid);
+    final errorsRaw = prefs.getString(errorsKey);
+    Map<String, dynamic> errors = <String, dynamic>{};
+    if (errorsRaw != null) {
       try {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic>) all = Map<String, dynamic>.from(decoded);
+        final decoded = jsonDecode(errorsRaw);
+        if (decoded is Map<String, dynamic>) {
+          errors = Map<String, dynamic>.from(decoded);
+        }
       } catch (_) {}
     }
-    final id = '$lessonId::$questionIndex';
-    // Ignore une ancienne valeur mal formée au lieu de bloquer la séance.
-    final current = all[id] is num ? (all[id] as num).toInt() : 0;
-    final updated = needsRetry ? current + 1 : (current - 1).clamp(0, 99);
-    if (updated == 0) {
-      all.remove(id);
-    } else {
-      all[id] = updated;
+
+    final reviewsKey = localStorageKey(
+      'proftogo_oral_question_reviews',
+      uid,
+    );
+    final reviewsRaw = prefs.getString(reviewsKey);
+    Map<String, dynamic> reviews = <String, dynamic>{};
+    if (reviewsRaw != null) {
+      try {
+        final decoded = jsonDecode(reviewsRaw);
+        if (decoded is Map<String, dynamic>) {
+          reviews = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
     }
-    if (all.length > 500) {
-      final keys = all.keys.toList()..sort();
-      for (final oldKey in keys.take(all.length - 500)) {
-        all.remove(oldKey);
+
+    final id = '$lessonId::$questionIndex';
+    final currentErrors = errors[id] is num
+        ? (errors[id] as num).toInt()
+        : 0;
+    final previous = reviews[id] is Map
+        ? Map<String, dynamic>.from(reviews[id] as Map)
+        : <String, dynamic>{};
+    final now = DateTime.now();
+    final day = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+
+    var successStreak = previous['successStreak'] is num
+        ? (previous['successStreak'] as num).toInt()
+        : 0;
+    var intervalDays = previous['intervalDays'] is num
+        ? (previous['intervalDays'] as num).toInt()
+        : 1;
+    final lastResultDay = previous['lastResultDay']?.toString();
+    final lastFailureDay = previous['lastFailureDay']?.toString();
+
+    if (needsRetry) {
+      successStreak = 0;
+      intervalDays = 1;
+      if (lastFailureDay != day) {
+        final updatedErrors = currentErrors + 1;
+        if (updatedErrors > 0) errors[id] = updatedErrors;
+      }
+      previous['lastFailureDay'] = day;
+      previous['nextReviewAt'] = now.add(
+        const Duration(days: 1),
+      ).toUtc().toIso8601String();
+    } else {
+      if (currentErrors <= 1) {
+        errors.remove(id);
+      } else {
+        errors[id] = currentErrors - 1;
+      }
+      if (lastResultDay != day) {
+        successStreak = (successStreak + 1).clamp(0, 5);
+        const intervals = <int>[1, 3, 7, 14, 30];
+        intervalDays = intervals[successStreak - 1];
+        previous['lastResultDay'] = day;
+        previous['nextReviewAt'] = now.add(
+          Duration(days: intervalDays),
+        ).toUtc().toIso8601String();
       }
     }
+
+    previous['successStreak'] = successStreak;
+    previous['intervalDays'] = intervalDays;
+    previous['lastOutcome'] = needsRetry ? 'retry' : 'success';
+    previous['updatedAt'] = now.toUtc().toIso8601String();
+    reviews[id] = previous;
+
+    if (errors.length > 500) {
+      final keys = errors.keys.toList()..sort();
+      for (final oldKey in keys.take(errors.length - 500)) {
+        errors.remove(oldKey);
+      }
+    }
+    if (reviews.length > 500) {
+      final keys = reviews.keys.toList()..sort();
+      for (final oldKey in keys.take(reviews.length - 500)) {
+        reviews.remove(oldKey);
+      }
+    }
+
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
-    await prefs.setString(key, jsonEncode(all));
+    await prefs.setString(errorsKey, jsonEncode(errors));
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+    await prefs.setString(reviewsKey, jsonEncode(reviews));
   }
 
   static Future<int> loadStudyDayCount() async {
