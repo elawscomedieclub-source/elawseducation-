@@ -70,6 +70,10 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         _feedback = null;
         _oralAnswer = '';
         _oralFeedback = null;
+        _oralAttempts = 0;
+        _oralNeedsRetry = false;
+        _showOralHint = false;
+        _oralQuestionIndex = 0;
         _speaking = false;
         _listening = false;
       });
@@ -541,6 +545,21 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     super.dispose();
   }
 
+  Widget _summaryChip(String label, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 15, color: const Color(0xFF006A4E)),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final level = ref.watch(schoolLevelProvider);
@@ -638,6 +657,58 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                       style: TextStyle(fontSize: 12, color: mastered ? Colors.green.shade800 : Colors.grey.shade700),
                     )),
                   ]),
+                );
+              }),
+              const SizedBox(height: 10),
+              Builder(builder: (context) {
+                final lesson = _lesson!;
+                var masteredParts = 0;
+                var reviewedParts = 0;
+                var attemptedParts = 0;
+                for (var i = 0; i < _parts.length; i++) {
+                  final saved = _vocalProgress['${lesson.id}::$i'];
+                  if (saved == null) continue;
+                  attemptedParts++;
+                  if (saved['mastered'] == true) {
+                    masteredParts++;
+                  } else {
+                    reviewedParts++;
+                  }
+                }
+                final remainingParts = (_parts.length - attemptedParts).clamp(0, _parts.length);
+                final oralDifficulties = _oralQuestionErrors.values.fold<int>(0, (sum, value) => sum + value);
+                return Card(
+                  color: const Color(0xFFE8F5EF),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(children: [
+                          Icon(Icons.insights_rounded, color: Color(0xFF006A4E)),
+                          SizedBox(width: 8),
+                          Expanded(child: Text('Bilan de ta leçon', style: TextStyle(fontWeight: FontWeight.w900))),
+                        ]),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          _summaryChip('$masteredParts maîtrisée(s)', Icons.verified_rounded),
+                          _summaryChip('$reviewedParts à consolider', Icons.replay_rounded),
+                          _summaryChip('$remainingParts non évaluée(s)', Icons.menu_book_rounded),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text('Questions orales traitées pendant cette séance : $_oralAttempts. '
+                          'Notions qui demandent encore un effort : $oralDifficulties.',
+                          style: const TextStyle(fontSize: 13, height: 1.4)),
+                        const SizedBox(height: 6),
+                        Text(
+                          _lessonDuePartCount(lesson) > 0
+                            ? '${_lessonDuePartCount(lesson)} partie(s) sont prêtes pour une révision.'
+                            : 'Le professeur proposera une prochaine révision selon tes résultats.',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF006A4E)),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               }),
               const SizedBox(height: 12),
