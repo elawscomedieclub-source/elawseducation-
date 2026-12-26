@@ -177,3 +177,10 @@ Sources institutionnelles :
 - https://edutech.gouv.tg/letfp-dans-la-dynamique-de-la-journee-internationale-de-la-femme-au-togo/
 - https://education.gouv.tg/wp-content/uploads/2023/10/lien_9_1_1.pdf
 - https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
+
+
+### Précision sur les archives d'examens techniques
+
+La consultation détaillée du portail officiel des examens montre que les rubriques des séries techniques sont bien indexées par année, mais que leur présence dans l'arborescence ne signifie pas qu'un sujet PDF est joint pour chaque série. Dans l'archive BAC 1 2025, quelques documents communs aux séries industrielles sont listés sous F1 à F4 et Ti (histoire-géographie/ECM, informatique appliquée, mathématiques générales ; technologie pour Ti/1). Les rubriques G1, G2 et G3 sont visibles sans sujet spécialisé listé dans la page consultée. Pour BAC 2 2025, les rubriques de séries sont également visibles, mais les PDF spécialisés ne sont pas affichés dans l'extrait consulté. Il faudra vérifier les dossiers et récupérer les fichiers eux-mêmes avant de créer des exercices attribués à une série ou une session.
+
+Source : portail officiel des examens du lycée, archives BAC 1/BAC 2, 2025 : https://ecole.gouv.tg/lycee/mod/folder/view.php?id=1
