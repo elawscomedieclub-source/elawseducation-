@@ -343,6 +343,28 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
     }).toList();
   }
 
+  Future<void> _startOralRemediation() async {
+    final weakest = _oralQuestionErrors.entries
+        .where((entry) => entry.value > 0)
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    if (weakest.isEmpty) return;
+
+    setState(() {
+      _oralQuestionIndex = weakest.first.key;
+      _oralAnswer = '';
+      _oralFeedback = null;
+      _oralNeedsRetry = false;
+      _showOralHint = false;
+    });
+    await _askOralQuestion();
+    if (!mounted) return;
+    setState(() {
+      _oralNeedsRetry = true;
+      _showOralHint = true;
+    });
+  }
+
   Future<void> _askOralQuestion() async {
     if (_lesson == null) return;
     await _speech.stop();
@@ -855,6 +877,18 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                         child: Text(
                           'Le professeur garde cette notion en priorité pour la retravailler pendant cette séance.',
                           style: TextStyle(fontSize: 12, color: Colors.orange.shade900, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    if (_oralQuestionErrors.values.any((count) => count > 0))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _startOralRemediation,
+                            icon: const Icon(Icons.school_rounded),
+                            label: const Text('Commencer le rattrapage ciblé'),
+                          ),
                         ),
                       ),
                     TextButton.icon(
