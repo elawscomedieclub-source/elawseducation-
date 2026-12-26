@@ -67,6 +67,23 @@ service cloud.firestore {
       allow delete: if isOwner(userId) && progressId == 'main';
     }
 
+    // Données du professeur vocal et du coach de lecture, propres au compte.
+    match /users/{userId}/learning/{learningId} {
+      allow read: if isOwner(userId)
+        && learningId in ['vocal', 'reading'];
+
+      allow create, update: if isOwner(userId)
+        && learningId in ['vocal', 'reading']
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['data', 'updatedAt'])
+        && request.resource.data.data is map
+        && request.resource.data.data.size() <= 1000
+        && request.resource.data.updatedAt is timestamp;
+
+      allow delete: if isOwner(userId)
+        && learningId in ['vocal', 'reading'];
+    }
+
     match /users/{userId}/evaluations/{evaluationId} {
       allow read: if isOwner(userId);
 
