@@ -27,6 +27,7 @@ import 'annual_core_seconde_french.dart' as secondeFrench;
 import 'annual_core_seconde_english.dart' as secondeEnglish;
 import 'annual_core_terminale_comptabilite_g2.dart' as terminaleComptabiliteG2;
 import 'annual_core_terminale_g2_gestion.dart' as terminaleG2Gestion;
+import 'annual_technical_preparation.dart' as technicalPreparation;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -73,6 +74,7 @@ final annualCoreSubjects = <Subject>[
   Subject(id:'hist',name:'Histoire-Géographie — programme annuel de 6e',iconName:'globe',colorHex:'0288D1',level:SchoolLevel.sixieme,totalChapters:16),
   Subject(id:'core_compta_terminale_g2',name:'Comptabilité — Terminale G2 (tertiaire)',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.terminale,track:SchoolTrack.technicalTertiary,series:'G2',totalChapters:6),
   terminaleG2Gestion.annualTerminaleG2GestionSubject,
+  ...technicalPreparation.technicalPreparationSubjects,
 ];
 final annualCoreChapters = <Chapter>[
   ...english.annualEnglishChapters,
@@ -121,6 +123,7 @@ final annualCoreChapters = <Chapter>[
   ...secondeEnglish.annualSecondeEnglishChapters,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Chapters,
   ...terminaleG2Gestion.annualTerminaleG2GestionChapters,
+  ...technicalPreparation.technicalPreparationChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -152,6 +155,7 @@ final annualCoreLessons = <Lesson>[
   ...secondeEnglish.annualSecondeEnglishLessons,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Lessons,
   ...terminaleG2Gestion.annualTerminaleG2GestionLessons,
+  ...technicalPreparation.technicalPreparationLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -183,4 +187,5 @@ final annualCoreExercises = <Exercise>[
   ...secondeEnglish.annualSecondeEnglishExercises,
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Exercises,
   ...terminaleG2Gestion.annualTerminaleG2GestionExercises,
+  ...technicalPreparation.technicalPreparationExercises,
 ];
