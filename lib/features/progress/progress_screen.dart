@@ -256,6 +256,44 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               status: status,
             );
           }).where((item) => item.total > 0).toList();
+          final chaptersByTerm = <String, List<dynamic>>{};
+          for (final item in chapterMastery) {
+            chaptersByTerm.putIfAbsent(item.chapter.term, () => []).add(item);
+          }
+          final termOrder = chaptersByTerm.keys.toList()..sort();
+          final trimesterMastery = termOrder.map((term) {
+            final chapters = chaptersByTerm[term]!;
+            final totalLessons = chapters.fold<int>(0, (sum, item) => sum + item.total);
+            final discoveredLessons = chapters.fold<int>(0, (sum, item) => sum + item.discovered);
+            final masteredLessons = chapters.fold<int>(0, (sum, item) => sum + item.mastered);
+            final chaptersToStrengthen = chapters.where((item) => item.needsPractice > 0).length;
+            final ratio = totalLessons == 0 ? 0.0 : masteredLessons / totalLessons;
+            final status = discoveredLessons == 0
+                ? 'À découvrir'
+                : masteredLessons == totalLessons
+                    ? 'Maîtrisé'
+                    : chaptersToStrengthen > 0
+                        ? 'À renforcer'
+                        : 'En cours';
+            final normalizedTerm = term.toLowerCase();
+            final label = normalizedTerm.contains('1') || normalizedTerm.contains('premier')
+                ? 'Trimestre 1'
+                : normalizedTerm.contains('2') || normalizedTerm.contains('deux')
+                    ? 'Trimestre 2'
+                    : normalizedTerm.contains('3') || normalizedTerm.contains('trois')
+                        ? 'Trimestre 3'
+                        : 'Période $term';
+            return (
+              label: label,
+              chapters: chapters.length,
+              totalLessons: totalLessons,
+              discoveredLessons: discoveredLessons,
+              masteredLessons: masteredLessons,
+              chaptersToStrengthen: chaptersToStrengthen,
+              ratio: ratio,
+              status: status,
+            );
+          }).toList();
           final history = allHistory.where((r) => r.level == selectedLevel.label && (subjectIds.contains(r.subjectId) || r.subjectId.startsWith('composition_${selectedLevel.name}_${selectedTrack.name}_${selectedSeries}_'))).toList();
           final exercisesBySubject = <String, List<String>>{};
           for (final subject in subjects) {
@@ -527,6 +565,54 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                 ),
               ),
+              if (trimesterMastery.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                const Text('Mon bilan des trimestres',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                const Text(
+                  'Suis tes acquis sur l’année scolaire. Chaque bilan évolue avec tes réponses aux exercices.',
+                  style: TextStyle(height: 1.35),
+                ),
+                const SizedBox(height: 10),
+                ...trimesterMastery.map((item) {
+                  final color = item.status == 'Maîtrisé'
+                      ? const Color(0xFF087443)
+                      : item.status == 'À renforcer'
+                          ? Colors.deepOrange
+                          : const Color(0xFF55708A);
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 9),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text(item.label,
+                                style: const TextStyle(fontWeight: FontWeight.w800))),
+                            Text(item.status, style: TextStyle(
+                                color: color, fontSize: 12, fontWeight: FontWeight.w800)),
+                          ]),
+                          const SizedBox(height: 9),
+                          LinearProgressIndicator(value: item.ratio, minHeight: 8,
+                              borderRadius: BorderRadius.circular(8)),
+                          const SizedBox(height: 7),
+                          Text(
+                            '${item.masteredLessons}/${item.totalLessons} leçon(s) maîtrisée(s) • '
+                            '${item.discoveredLessons} commencée(s) • '
+                            '${item.chaptersToStrengthen} chapitre(s) à renforcer',
+                            style: const TextStyle(fontSize: 12, color: Colors.black54),
+                          ),
+                          const SizedBox(height: 3),
+                          Text('${(item.ratio * 100).round()} % de maîtrise confirmée',
+                              style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ],
               const SizedBox(height: 18),
               const SizedBox(height: 18),
               const Text('Progression par chapitre',
