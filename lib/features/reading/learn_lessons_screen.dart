@@ -418,8 +418,11 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         : errors == 2
             ? 'Avance en deux étapes : dis d’abord ce que cette idée signifie, puis explique à quoi elle sert ou ce qu’elle permet de comprendre.'
             : 'Relis cette idée, explique-la d’abord simplement, puis donne un exemple de la vie quotidienne.';
+    final workedExample = 'Exemple guidé : « $point » signifie, avec mes mots, que… '
+        'Dans une situation réelle, je peux observer cela lorsque… '
+        'Cet exemple montre que… Complète ces trois débuts de phrases avec une idée du cours.';
     return '${reminder}Idée à retravailler : « $point ». '
-        '$guidedStep '
+        '$guidedStep\\n\\n$workedExample\\n\\n'
         'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
   }
 
@@ -833,7 +836,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
                         OutlinedButton.icon(
                           onPressed: () => setState(() => _showOralHint = !_showOralHint),
                           icon: const Icon(Icons.lightbulb_outline_rounded),
-                          label: Text(_showOralHint ? 'Masquer l’explication' : 'Revoir l’explication du cours'),
+                          label: Text(_showOralHint ? 'Masquer l’explication' : 'Voir l’explication et l’exemple guidé'),
                         ),
                         if (_showOralHint) Text(_oralHint(), style: const TextStyle(height: 1.4)),
                         const SizedBox(height: 6),
