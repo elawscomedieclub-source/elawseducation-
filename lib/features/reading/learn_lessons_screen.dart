@@ -444,7 +444,7 @@ class _LearnLessonsScreenState extends ConsumerState<LearnLessonsScreen> {
         'Dans une situation réelle, je peux observer cela lorsque… '
         'Cet exemple montre que… Complète ces trois débuts de phrases avec une idée du cours.';
     return '${reminder}Idée à retravailler : « $point ». '
-        '$guidedStep\\n\\n$workedExample\\n\\n'
+        '$guidedStep\n\n$workedExample\n\n'
         'Tu peux répondre avec tes propres mots : le but est de comprendre, pas de réciter exactement.';
   }
 
