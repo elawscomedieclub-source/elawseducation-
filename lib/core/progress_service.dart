@@ -709,6 +709,7 @@ class ProgressService {
     // Les difficultés du professeur vocal doivent être effacées avec le reste
     // de la progression, sans toucher aux données des autres comptes.
     await prefs.remove(localStorageKey('proftogo_oral_question_errors', uid));
+    await prefs.remove(localStorageKey('proftogo_oral_question_reviews', uid));
     await ReadingPracticeService.clearCurrentAccount(expectedUid: uid);
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.remove('proftogo_answered_exercises');
