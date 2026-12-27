@@ -70,6 +70,7 @@ void main() {
         expect(question.explanation.trim(), isNotEmpty, reason: question.id);
       }
     }
+  });
 
   test('les 81 situations techniques ont des consignes différenciées', () {
     final technicalChapterIds = annualCoreChapters
@@ -89,6 +90,5 @@ void main() {
           lesson.content.contains('Situation professionnelle :')),
       isTrue,
     );
-  });
   });
 }
