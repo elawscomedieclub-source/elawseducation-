@@ -73,7 +73,7 @@ service cloud.firestore {
         && learningId in ['vocal', 'oralErrors', 'oralReviews', 'reading'];
 
       allow create, update: if isOwner(userId)
-        && learningId in ['vocal', 'reading']
+        && learningId in ['vocal', 'oralErrors', 'oralReviews', 'reading']
         && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
         && request.resource.data.keys().hasAll(['data', 'updatedAt'])
         && request.resource.data.data is map
