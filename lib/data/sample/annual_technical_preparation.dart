@@ -68,6 +68,21 @@ String _professionalCase(_SeriesUnit u, SchoolLevel level, int i) {
   return '$base $task';
 }
 
+String _caseAction(_SeriesUnit u, int i) {
+  const actions = <String, List<String>>{
+    'G1': ['Classer les demandes selon leur urgence et leur importance, puis établir une liste de suivi.','Rédiger une réponse factuelle, structurée, relue et soumise à validation avant envoi.','Créer un classement avec dates, noms explicites, droits d’accès et règles de confidentialité.'],
+    'G2': ['Vérifier la facture et le justificatif, rapprocher les montants et transmettre les pièces pour saisie.','Classer chaque élément dans la bonne rubrique du bilan ou du compte de résultat avant vérification de l’équilibre.','Comparer prévu et réalisé, chiffrer l’écart à partir des données et proposer une correction argumentée.'],
+    'G3': ['Questionner le client sur son budget et ses usages, reformuler son besoin puis présenter des caractéristiques vérifiables.','Comparer prix, garantie, délai et conditions, puis présenter clairement les avantages et limites de l’offre.','Contrôler la commande et le bon de livraison, enregistrer la réclamation et suivre la solution convenue.'],
+    'E': ['Lire le cartouche puis identifier vues, cotations et tolérances avant de préparer la fabrication.','Mesurer avec l’instrument adapté, noter le résultat et le comparer à la tolérance du plan.','Ordonner les opérations, associer les moyens nécessaires et prévoir les contrôles à chaque étape.'],
+    'F1': ['Comparer matière, géométrie, quantité et précision demandée avant de choisir le procédé de fabrication.','Vérifier la fiche, le montage, l’outil et les protections selon les consignes de l’atelier avant l’usinage.','Isoler la pièce non conforme, consigner la mesure et signaler le défaut au responsable.'],
+    'F2': ['Identifier les données, choisir la relation électrique adaptée, calculer puis vérifier l’unité.','Repérer les symboles et suivre les connexions du schéma en respectant la polarité indiquée.','Suivre la procédure de diagnostic basse tension avec un appareil réglé et utilisé dans ses limites.'],
+    'F3': ['Identifier source, protection et récepteur puis expliquer le rôle de chacun à partir du schéma.','Suivre séparément les circuits de commande et de puissance et repérer les organes de protection.','Faire appliquer la consignation et la vérification d’absence de tension par une personne habilitée.'],
+    'F4': ['Lire l’échelle et les cotations puis distinguer les informations du plan, de la coupe et de la façade.','Comparer les matériaux selon l’usage, les propriétés attendues, la durabilité et les prescriptions du projet.','Décomposer l’ouvrage, calculer les quantités avec unités et formules, puis expliciter les hypothèses du métré.'],
+    'Ti/1': ['Relever vues, épaisseur, dimensions et symboles sur le dessin avant toute préparation.','Choisir la tôle en vérifiant matériau, épaisseur, usage et état de la matière.','Reporter les dimensions, contrôler les repères et faire vérifier le traçage avant toute découpe.'],
+  };
+  return actions[u.series]![i];
+}
+
 const _levels = <SchoolLevel>[SchoolLevel.seconde,SchoolLevel.premiere,SchoolLevel.terminale];
 String _slug(String s) => s.toLowerCase().replaceAll('/', '_');
 
@@ -114,7 +129,7 @@ final technicalPreparationExercises = <Exercise>[
                   ? u.explanations[i]
                   : q == 2
                       ? u.practice[i] + ' Puis vérifier le résultat à partir des documents, des critères et des règles de sécurité.'
-                      : u.practice[i],
+                      : _caseAction(u,i),
               q == 1
                   ? 'Improviser sans identifier les notions, les documents ni les critères applicables.'
                   : 'Commencer directement sans préparation, vérification ni consigne de sécurité.',
