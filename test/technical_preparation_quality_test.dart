@@ -26,7 +26,7 @@ void main() {
         ..sort((a, b) => a.id.compareTo(b.id));
 
       expect(questions, hasLength(3), reason: lessonId);
-      expect(questions[0].question, contains('Mise en pratique'),
+      expect(questions[0].question, contains('Situation :'),
           reason: lessonId);
       expect(questions[1].question, contains('Notion technique'),
           reason: lessonId);
