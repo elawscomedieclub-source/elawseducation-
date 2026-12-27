@@ -69,5 +69,25 @@ void main() {
         expect(question.explanation.trim(), isNotEmpty, reason: question.id);
       }
     }
+
+  test('les 81 situations techniques ont des consignes différenciées', () {
+    final technicalChapterIds = annualCoreChapters
+        .where((chapter) => chapter.subjectId.startsWith('technical_prep_'))
+        .map((chapter) => chapter.id)
+        .toSet();
+    final lessons = annualCoreLessons
+        .where((lesson) => technicalChapterIds.contains(lesson.chapterId))
+        .toList();
+    final summaries = lessons.map((lesson) => lesson.summary).toSet();
+
+    expect(lessons, hasLength(81));
+    expect(summaries, hasLength(81));
+    expect(
+      lessons.every((lesson) =>
+          lesson.summary.contains('Travail demandé :') &&
+          lesson.content.contains('Situation professionnelle :')),
+      isTrue,
+    );
+  });
   });
 }
