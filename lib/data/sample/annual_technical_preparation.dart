@@ -47,6 +47,27 @@ const _units = <_SeriesUnit>[
     ['Relever les dimensions utiles sur un dessin simple.','Identifier les informations nécessaires au choix d’une tôle.','Préparer une fiche de traçage et ses contrôles.']),
 ];
 
+String _professionalCase(_SeriesUnit u, SchoolLevel level, int i) {
+  const cases = <String, List<String>>{
+    'G1': ['Un secrétariat reçoit trois demandes urgentes avant une réunion : préparer les dossiers, confirmer la salle et transmettre un compte rendu. Il faut organiser les priorités et tracer les tâches.','Une entreprise répond à un fournisseur après un retard de livraison. Le courrier doit être factuel, structuré et relu avant signature.','Un service archive des contrats papier et numériques. Les collègues doivent retrouver le bon document sans exposer les informations confidentielles.'],
+    'G2': ['Une boutique reçoit une facture d’achat et un justificatif de règlement. Il faut contrôler les pièces avant l’enregistrement comptable.','Une entreprise prépare son bilan. Il faut distinguer patrimoine, dettes, charges et produits à partir des éléments fournis.','Le responsable compare le budget mensuel aux dépenses réelles. Il doit expliquer un écart et proposer une mesure de gestion.'],
+    'G3': ['Un client cherche un téléphone adapté à son budget et à ses usages. Le vendeur doit questionner, reformuler et éviter les promesses non vérifiées.','Deux fournisseurs proposent des prix, garanties et délais différents. Il faut construire une offre transparente et justifier le choix.','Un client signale une livraison incomplète. Le service commercial vérifie la commande, propose une solution et consigne le suivi.'],
+    'E': ['Un atelier reçoit le dessin d’une pièce. Il faut repérer le cartouche, les vues, les cotes et les informations manquantes.','Une pièce usinée doit être contrôlée avec un instrument adapté et comparée à la cote et à la tolérance du plan.','Un chef d’atelier demande une gamme de fabrication : ordonner les opérations, les moyens et les contrôles.'],
+    'F1': ['Un atelier fabrique des supports métalliques. Il faut choisir un procédé cohérent avec la forme, la matière et la précision demandée.','Avant un usinage, l’opérateur prépare la machine, la pièce et l’outil selon la fiche de travail et les consignes.','Le contrôle final révèle une dimension hors tolérance. La pièce est isolée, le défaut signalé et la décision documentée.'],
+    'F2': ['Sur un circuit pédagogique basse tension, l’élève calcule une grandeur électrique à partir des valeurs indiquées et vérifie l’unité.','Un schéma comporte une alimentation, une résistance et une LED. Il faut identifier symboles, connexions et polarité avant le montage pédagogique.','Une maquette basse tension ne fonctionne pas. Il faut suivre un diagnostic avec un appareil adapté, sans dépasser ses limites.'],
+    'F3': ['Un schéma didactique présente une source, une protection et un récepteur. Il faut expliquer le rôle de chaque élément.','Une commande de moteur est représentée. Il faut distinguer commande, protection et puissance en suivant le schéma.','Une intervention est prévue sur une installation. La consignation et la vérification d’absence de tension relèvent d’une personne habilitée.'],
+    'F4': ['Un plan de maison est remis à l’équipe. Il faut repérer l’échelle, les dimensions, les ouvertures, le plan, la coupe et la façade.','Un projet de construction exige un choix de matériaux selon l’usage, les propriétés, la durabilité et les prescriptions.','Le conducteur de travaux prépare un métré à partir d’un plan coté. Chaque quantité précise unité, formule et hypothèses.'],
+    'Ti/1': ['Un dessin de chaudronnerie indique des vues, une épaisseur et des dimensions. Il faut relever les informations avant préparation.','Un atelier sélectionne une tôle selon le matériau, l’épaisseur, l’usage et l’état de la matière.','Avant découpe, le traçage est contrôlé à partir du plan. Dimensions et repères sont vérifiés avant toute opération à risque.'],
+  };
+  final base = cases[u.series]![i];
+  final task = level == SchoolLevel.seconde
+      ? 'Travail demandé : repérer les informations et nommer les outils ou documents utiles.'
+      : level == SchoolLevel.premiere
+          ? 'Travail demandé : proposer une méthode ordonnée et justifier les choix.'
+          : 'Travail demandé : analyser les contraintes, prévoir les contrôles et traiter une anomalie.';
+  return '$base $task';
+}
+
 const _levels = <SchoolLevel>[SchoolLevel.seconde,SchoolLevel.premiere,SchoolLevel.terminale];
 String _slug(String s) => s.toLowerCase().replaceAll('/', '_');
 
@@ -72,8 +93,8 @@ final technicalPreparationLessons = <Lesson>[
       for (var i=0;i<3;i++)
         Lesson(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
           chapterId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_chapter_' + (i+1).toString(),
-          title:u.topics[i],summary:u.practice[i],
-          content:(level == SchoolLevel.seconde ? 'Seconde — découverte des notions et du vocabulaire. ' : level == SchoolLevel.premiere ? 'Première — application des méthodes et justification des choix. ' : 'Terminale — analyse d’une situation professionnelle et contrôle du résultat. ') + u.explanations[i] + '\n\nMise en pratique : ' + u.practice[i] + '\n\nExplique les étapes, justifie tes choix et indique les règles de sécurité ou de contrôle applicables.',
+          title:u.topics[i],summary:_professionalCase(u,level,i),
+          content:(level == SchoolLevel.seconde ? 'Seconde — découverte des notions et du vocabulaire. ' : level == SchoolLevel.premiere ? 'Première — application des méthodes et justification des choix. ' : 'Terminale — analyse d’une situation professionnelle et contrôle du résultat. ') + u.explanations[i] + '\n\nSituation professionnelle : ' + _professionalCase(u,level,i) + '\n\nMise en pratique : ' + u.practice[i] + '\n\nExplique les étapes, justifie tes choix et indique les règles de sécurité ou de contrôle applicables.',
           durationMinutes:20,keyPoints:[u.topics[i],u.practice[i],level == SchoolLevel.seconde ? 'Identifier et expliquer les notions.' : level == SchoolLevel.premiere ? 'Appliquer une méthode et justifier le choix.' : 'Analyser, contrôler et argumenter le résultat.']),
 ];
 final technicalPreparationExercises = <Exercise>[
@@ -84,7 +105,7 @@ final technicalPreparationExercises = <Exercise>[
           Exercise(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_exercise_' + (i+1).toString() + '_' + (q+1).toString(),
             lessonId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
             question:q == 0
-                ? 'Mise en pratique — quelle tâche permet de travailler « ' + u.topics[i] + ' » ?'
+                ? 'Situation : ' + _professionalCase(u,level,i) + ' Quelle action convient pour « ' + u.topics[i] + ' » ?'
                 : q == 1
                     ? 'Notion technique — quel principe faut-il comprendre pour « ' + u.topics[i] + ' » ?'
                     : 'Justification professionnelle — quelle démarche associe correctement « ' + u.topics[i] + ' » et son contrôle ?',
