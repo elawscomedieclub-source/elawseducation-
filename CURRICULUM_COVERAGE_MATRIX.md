@@ -67,6 +67,20 @@ Le catalogue applicatif contient désormais des fiches préparatoires spécialis
 
 Ces fiches sont une première base d'entraînement différenciée, pas des programmes annuels officiels complets. Elles ne couvrent pas encore l'ensemble des horaires, ateliers, travaux pratiques, compétences et évaluations propres à chaque référentiel. La validation par les enseignants et le rapprochement avec les documents officiels restent obligatoires.
 
+### Amélioration pédagogique — situations professionnelles contextualisées
+
+Les leçons des neuf séries proposent désormais des cas concrets adaptés au domaine : traitement de dossiers et archivage (G1), contrôle de pièces comptables et budget (G2), découverte du besoin client et réclamation (G3), lecture de dessin et contrôle dimensionnel (E/F1), diagnostic sur maquette basse tension (F2), lecture de schéma et prévention électrique (F3), lecture de plans et métré (F4), lecture de dessin et traçage contrôlé (Ti/1).
+
+La progression de la consigne est différenciée :
+- **Seconde :** repérer les informations et identifier les outils ou documents ;
+- **Première :** proposer une méthode et justifier les choix ;
+- **Terminale :** analyser les contraintes, prévoir les contrôles et traiter une anomalie.
+
+Les réponses correctes des questions de mise en situation décrivent maintenant une action professionnelle propre à chaque série et à chaque chapitre. Les distracteurs restent des réponses pédagogiquement incorrectes, notamment l'improvisation ou l'absence de contrôle. Des tests vérifient la présence des situations, la progression par niveau, la longueur des réponses pratiques, l'unicité des choix et les corrigés.
+
+**Limite à conserver :** ces scénarios sont des exercices d'entraînement rédigés pour ProfTogo ; ils ne constituent ni des fiches de travaux pratiques homologuées, ni des barèmes d'examen officiels. Les calculs, gestes d'atelier et protocoles doivent être vérifiés par des enseignants qualifiés avant toute utilisation en situation réelle.
+
+
 ## Grille de validation à remplir pour chaque chapitre
 
 - [ ] Le titre correspond au programme officiel et au manuel en vigueur.
