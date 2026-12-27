@@ -19,7 +19,33 @@ void main() {
     expect(technicalSubjectIds, hasLength(27));
     expect(technicalLessonIds, hasLength(81));
 
+    final subjectsById = {
+      for (final subject in annualCoreSubjects.where((s) => technicalSubjectIds.contains(s.id)))
+        subject.id: subject,
+    };
+    final chaptersById = {
+      for (final chapter in annualCoreChapters.where((c) => technicalChapterIds.contains(c.id)))
+        chapter.id: chapter,
+    };
+
     for (final lessonId in technicalLessonIds) {
+      final lesson = annualCoreLessons.firstWhere((item) => item.id == lessonId);
+      final chapter = chaptersById[lesson.chapterId]!;
+      final subject = subjectsById[chapter.subjectId]!;
+      expect(lesson.content, contains('Situation professionnelle :'),
+          reason: lessonId);
+      expect(lesson.summary, contains('Travail demandé :'), reason: lessonId);
+      if (subject.level == SchoolLevel.seconde) {
+        expect(lesson.summary, contains('repérer les informations'),
+            reason: lessonId);
+      } else if (subject.level == SchoolLevel.premiere) {
+        expect(lesson.summary, contains('méthode ordonnée'),
+            reason: lessonId);
+      } else {
+        expect(lesson.summary, contains('analyser les contraintes'),
+            reason: lessonId);
+      }
+
       final questions = annualCoreExercises
           .where((exercise) => exercise.lessonId == lessonId)
           .toList()
