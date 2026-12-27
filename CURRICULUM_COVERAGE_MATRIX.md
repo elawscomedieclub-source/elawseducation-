@@ -116,6 +116,39 @@ Références :
 - https://education.gouv.tg/education-nationale-le-secteur-renforce-ses-outils-strategiques-devaluation-des-apprentissages/
 
 
+## Vérification des portails pédagogiques officiels — 27 décembre 2026
+
+Une vérification complémentaire des portails ministériels permet de préciser les familles de matières à contrôler dans le catalogue ProfTogo.
+
+### Primaire — domaines visibles sur le portail officiel
+
+Le portail officiel des cours du primaire affiche notamment les domaines suivants : apprentissage de la lecture et de l’écriture, expression orale, production de texte, grammaire, conjugaison, vocabulaire, orthographe d’usage et grammaticale, mathématiques, calcul mental, sciences et technologie, histoire, géographie, éducation sociale (ECM et prévention routière), éducation artistique, éducation musicale et EPS.
+
+Le portail officiel des manuels scolaires présente des espaces distincts pour CP1, CP2, CE1, CE2, CM1 et CM2, avec des rubriques de français, mathématiques, sciences et technologies, sciences humaines et éducation sociale. Il faut donc contrôler la présence de ces domaines pour chaque classe et ne pas supposer qu'un contenu présent en CE2 couvre automatiquement le CP1 ou le CM2.
+
+### Collège — matières affichées pour l'année scolaire 2026–2027
+
+Le portail officiel des cours du collège affiche les rubriques suivantes : Mathématiques ; Physique, Chimie et Technologie ; Sciences de la vie et de la terre ; Anglais ; Français ; Histoire et Géographie ; ECM. La matrice doit vérifier chaque matière dans chacune des classes 6e, 5e, 4e et 3e, puis distinguer les programmes, les cours, les exercices et les évaluations.
+
+### Exemple de programme officiel détaillé récupéré : Géographie 4e
+
+Un document de la Direction des Programmes et Innovations Pédagogiques, intitulé « Programme de Géographie de la classe de 4e », daté d'août 2024, est accessible sur le portail officiel. Il comporte une progression annuelle de 25 semaines, des thèmes et leçons, des capacités attendues, des contenus, des stratégies pédagogiques et des évaluations. Les premières séquences portent notamment sur la présentation de l'Afrique, les enjeux démographiques, l'environnement, l'agriculture, l'industrie, le commerce, les transports et les télécommunications. Le document demande aussi la réalisation d'un croquis cartographique de l'Afrique.
+
+**Action de contrôle pour ProfTogo :** comparer le contenu actuel de Géographie 4e à cette progression, relever les leçons absentes, vérifier les capacités et ajouter des exercices de lecture de carte/croquis avec corrigés. Ne pas déclarer la matière conforme avant cette comparaison chapitre par chapitre.
+
+### Limites de la vérification
+
+Les portails listent des catégories et des ressources, mais une rubrique vide ou une catégorie affichée ne prouve pas qu'un programme complet est publié ou que ProfTogo le couvre. Les documents détaillés doivent être téléchargés, datés, rapprochés du contenu applicatif et validés par matière. La page ministérielle intitulée « Programme allégé et actualisé du collège » était indiquée comme en construction lors de cette vérification ; elle ne peut donc pas servir seule de source détaillée.
+
+Sources institutionnelles consultées :
+- Portail officiel des cours du primaire : https://ecole.gouv.tg/primaire/course/index.php?categoryid=8&lang=fr
+- Portail officiel des manuels du primaire : https://ecole.gouv.tg/primaire/course/index.php?categoryid=133
+- Portail officiel des cours du collège : https://ecole.gouv.tg/college/course/index.php?categoryid=1&lang=fr
+- Programme officiel de Géographie 4e, DPIP, août 2024 : https://ecole.gouv.tg/college/pluginfile.php/1649/mod_resource/content/1/Programme%20de%20G%C3%A9ographie%20de%20la%20classe%20de%204e.pdf
+- Catalogue national des ressources pédagogiques NUSROPE : https://nusrope.education.gouv.tg/opac_css/index.php
+
+---
+
 ## Suivi de récupération des sources — 27 novembre 2026
 
 | Source repérée | Niveau / parcours | Ce que la notice permet d’affirmer | État pour ProfTogo |
