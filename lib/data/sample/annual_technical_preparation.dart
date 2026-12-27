@@ -83,8 +83,26 @@ final technicalPreparationExercises = <Exercise>[
         for (var q=0;q<3;q++)
           Exercise(id:'technical_prep_' + _slug(u.series) + '_' + level.name + '_exercise_' + (i+1).toString() + '_' + (q+1).toString(),
             lessonId:'technical_prep_' + _slug(u.series) + '_' + level.name + '_lesson_' + (i+1).toString(),
-            question:(q == 0 ? 'Quelle action convient pour : ' : q == 1 ? 'Quel contrôle faut-il effectuer pour : ' : 'Quelle justification est correcte concernant : ') + u.topics[i] + ' ?',
-            options:[u.practice[i],q == 0 ? 'Ignorer les consignes et commencer sans préparation.' : q == 1 ? 'Ne jamais vérifier le résultat obtenu.' : 'Décider sans document ni critère technique.','Choisir une méthode au hasard et omettre les règles de sécurité.'],
+            question:q == 0
+                ? 'Mise en pratique — quelle tâche permet de travailler « ' + u.topics[i] + ' » ?'
+                : q == 1
+                    ? 'Notion technique — quel principe faut-il comprendre pour « ' + u.topics[i] + ' » ?'
+                    : 'Justification professionnelle — quelle démarche associe correctement « ' + u.topics[i] + ' » et son contrôle ?',
+            options:[
+              q == 1
+                  ? u.explanations[i]
+                  : q == 2
+                      ? u.practice[i] + ' Puis vérifier le résultat à partir des documents, des critères et des règles de sécurité.'
+                      : u.practice[i],
+              q == 1
+                  ? 'Improviser sans identifier les notions, les documents ni les critères applicables.'
+                  : 'Commencer directement sans préparation, vérification ni consigne de sécurité.',
+              q == 1
+                  ? 'Remplacer les règles techniques par une supposition non vérifiée.'
+                  : 'Valider le travail sans mesurer, relire ou contrôler le résultat.',
+            ],
             correctIndex:0,difficulty:level == SchoolLevel.seconde ? ExerciseDifficulty.easy : level == SchoolLevel.premiere ? ExerciseDifficulty.medium : ExerciseDifficulty.hard,
-            explanation:'La réponse attendue est : ' + u.practice[i] + ' Il faut aussi contrôler les documents, les consignes et la sécurité.'),
+            explanation:q == 1
+                ? 'Principe à retenir : ' + u.explanations[i] + ' Mise en pratique : ' + u.practice[i]
+                : 'Démarche attendue : ' + u.practice[i] + ' ' + u.explanations[i] + ' Le contrôle des documents, des consignes et de la sécurité fait partie du travail.'),
 ];
