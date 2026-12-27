@@ -59,6 +59,9 @@ void main() {
       expect(questions[2].question, contains('Justification professionnelle'),
           reason: lessonId);
 
+      expect(questions[0].options.first.length, greaterThan(60),
+          reason: 'La réponse pratique doit décrire une action contextualisée : $lessonId');
+
       for (final question in questions) {
         expect(question.options, hasLength(3), reason: question.id);
         expect(question.options.toSet(), hasLength(3), reason: question.id);
