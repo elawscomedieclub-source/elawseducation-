@@ -285,3 +285,14 @@ Un test automatisé vérifie maintenant, pour chaque série et chacun des trois 
 ### Synchronisation multi-appareils des acquis vocaux et de lecture
 
 Le stockage cloud privé par compte a été étendu à quatre espaces distincts : progression des récitations du professeur vocal, erreurs des questions orales, rappels des questions orales et progression du coach de lecture. Les données locales restent disponibles hors connexion et sont fusionnées au retour en ligne. Les règles Firestore limitent la lecture et l'écriture à l'élève propriétaire du compte. Les compteurs de lecture fusionnent par maximum pour éviter le double comptage d'une même sauvegarde ; les étapes réussies sont réunies. La synchronisation doit encore être validée par les tests d'intégration et un essai réel sur deux appareils avant d'être considérée comme opérationnelle en production.
+
+
+### Vérification de publication et qualité automatisée — 27 décembre 2026
+
+Le commit `b9465d5cb6173175eb153ca5d99d1beff44c04e9` a été compilé et publié avec succès :
+- Android : APK signé `PROFTOGO.apk`, version de build 1688, disponible dans la release https://github.com/elawscomedieclub-source/elawseducation-/releases/tag/proftogo-build-1688 ;
+- Web : déploiement GitHub Pages confirmé pour le même commit : https://elawscomedieclub-source.github.io/elawseducation-/ ;
+- tests Flutter : 287 tests réussis, dont les contrôles d'intégrité du catalogue annuel, de couverture des séries et de qualité des 81 situations techniques ;
+- analyse statique : terminée sans bloquer la compilation, mais plusieurs avertissements et informations restent à nettoyer (variables inutilisées, branches de switch inaccessibles, API dépréciées et style Dart).
+
+**Limite de validation :** les tests automatisés vérifient la structure et la cohérence des données, pas l'exactitude pédagogique de chaque leçon ni la conformité exhaustive aux programmes officiels. La synchronisation Firestore des acquis vocaux et de lecture n'est pas encore déclarée opérationnelle en production : les règles `firestore.rules` doivent être déployées sur le projet Firebase, puis les échanges entre deux appareils et l'isolation entre comptes doivent être testés réellement.
