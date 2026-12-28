@@ -57,7 +57,9 @@ List<SupplementarySubjectSpec> _buildPrimarySpecs() {
   final result = <SupplementarySubjectSpec>[];
   for (final level in levels) {
     final code = level.name;
-    result.add(_spec(level, level == SchoolLevel.cm2 ? 'cm2_sh' : '${code}_hg', 'Histoire et géographie', 'globe', '0288D1', _primaryHistory));
+    if (level != SchoolLevel.cm2) {
+      result.add(_spec(level, '${code}_hg', 'Histoire et géographie', 'globe', '0288D1', _primaryHistory));
+    }
     result.add(_spec(level, 'arts', 'Éducation artistique', 'palette', 'D97706', _arts));
     result.add(_spec(level, 'music', 'Éducation musicale', 'music', 'C026D3', _music));
     result.add(_spec(level, 'eps', 'Éducation physique et sportive', 'activity', '0F766E', _eps));
@@ -136,10 +138,35 @@ final supplementaryExercises = <Exercise>[
   for (final spec in supplementarySubjectSpecs)
     for (var i = 0; i < spec.topics.length; i++)
       Exercise(
-        id: '${spec.code}_exercise_${i + 1}',
+        id: '${spec.code}_exercise_${i + 1}_1',
         lessonId: '${spec.code}_lesson_${i + 1}',
         question: spec.questions[i],
         options: spec.options[i],
         correctIndex: spec.correctIndexes[i], explanation: spec.explanations[i],
+      ),
+  for (final spec in supplementarySubjectSpecs)
+    for (var i = 0; i < spec.topics.length; i++)
+      Exercise(
+        id: '${spec.code}_exercise_${i + 1}_2',
+        lessonId: '${spec.code}_lesson_${i + 1}',
+        question: 'Quelle proposition décrit correctement ${spec.topics[i].toLowerCase()} ?',
+        options: [
+          spec.options[i][spec.correctIndexes[i]],
+          ...spec.options[i].where((option) => option != spec.options[i][spec.correctIndexes[i]]),
+        ],
+        correctIndex: 0, explanation: spec.explanations[i],
+      ),
+  for (final spec in supplementarySubjectSpecs)
+    for (var i = 0; i < spec.topics.length; i++)
+      Exercise(
+        id: '${spec.code}_exercise_${i + 1}_3',
+        lessonId: '${spec.code}_lesson_${i + 1}',
+        question: 'Quelle réponse faut-il retenir dans une activité sur ${spec.topics[i].toLowerCase()} ?',
+        options: [
+          spec.options[i][(spec.correctIndexes[i] + 1) % 3],
+          spec.options[i][spec.correctIndexes[i]],
+          spec.options[i][(spec.correctIndexes[i] + 2) % 3],
+        ],
+        correctIndex: 1, explanation: spec.explanations[i],
       ),
 ];

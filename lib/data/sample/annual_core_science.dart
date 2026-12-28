@@ -12,7 +12,7 @@ class AnnualScienceUnit {
     required this.summary, required this.content, required this.keyPoints,
     required this.exercises,
   });
-  String get subjectId => switch (level) { SchoolLevel.cp1 => 'cp1_eveil', SchoolLevel.cp2 => 'cp2_eveil', SchoolLevel.ce1 => 'ce1_eveil', SchoolLevel.ce2 => 'ce2_eveil', SchoolLevel.cm1 => 'cm1_sci', SchoolLevel.cm2 => 'cm2_sci', _ => 'core_science_$code' };
+  String get subjectId => 'core_science_$code';
   String get chapterId => 'core_science_${code}_unit_${unitOrder}';
 }
 
@@ -150,7 +150,7 @@ final annualScienceSubjects = SchoolLevel.values.take(6).map((level) {
     _ => 'primary',
   };
   return Subject(
-    id: switch (level) { SchoolLevel.cp1 => 'cp1_eveil', SchoolLevel.cp2 => 'cp2_eveil', SchoolLevel.ce1 => 'ce1_eveil', SchoolLevel.ce2 => 'ce2_eveil', SchoolLevel.cm1 => 'cm1_sci', SchoolLevel.cm2 => 'cm2_sci', _ => 'core_science_$code' }, name: 'Sciences et Technologie',
+    id: 'core_science_$code', name: 'Sciences et Technologie',
     iconName: 'science', colorHex: '006A4E', level: level, totalChapters: 2,
   );
 }).toList();
