@@ -475,7 +475,7 @@ class _SupportDiagramPainter extends CustomPainter {
         label('Litière / humus',55,48,width:130,font:10); label('Horizon A',55,91); label('Horizon B',55,141); label('Roche mère altérée',55,179,width:160,font:10);
         label('Épaisseurs variables selon le sol',45,207,width:240,font:10,bold:false); break;
       case _SupportVisual.soilSample:
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(125,28,110,170),const Radius.circular(15)),const Paint()..color=Color(0xFFB9DDEB)..style=PaintingStyle.fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(125,28,110,170),const Radius.circular(15)),Paint()..color=const Color(0xFFB9DDEB)..style=PaintingStyle.fill);
         canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(125,28,110,170),const Radius.circular(15)),ink);
         canvas.drawRect(const Rect.fromLTWH(127,139,106,57),Paint()..color=const Color(0xFFB87943));
         canvas.drawRect(const Rect.fromLTWH(127,110,106,29),Paint()..color=const Color(0xFFD6B46E));
