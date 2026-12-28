@@ -88,18 +88,18 @@ List<SupplementarySubjectSpec> _buildPrimarySpecs() {
   final result = <SupplementarySubjectSpec>[];
   for (final level in levels) {
     final code = level.name;
-    result.add(_spec(level, 'core_primary_french_$code', 'Français', 'book-open', '8E24AA', _primaryFrench));
-    result.add(_spec(level, 'hg', 'Histoire et géographie', 'globe', '0288D1', _primaryHistory));
-    result.add(_spec(level, 'social', 'Éducation sociale et prévention routière', 'groups', '8E5AA7', _primarySocial));
+    result.add(_spec(level, '${code}_fr', 'Français', 'book-open', '8E24AA', _primaryFrench));
+    result.add(_spec(level, level == SchoolLevel.cm2 ? 'cm2_sh' : '${code}_hg', 'Histoire et géographie', 'globe', '0288D1', _primaryHistory));
+    result.add(_spec(level, '${code}_es', 'Éducation sociale et prévention routière', 'groups', '8E5AA7', _primarySocial));
     result.add(_spec(level, 'arts', 'Éducation artistique', 'palette', 'D97706', _arts));
     result.add(_spec(level, 'music', 'Éducation musicale', 'music', 'C026D3', _music));
     result.add(_spec(level, 'eps', 'Éducation physique et sportive', 'activity', '0F766E', _eps));
   }
   for (final level in [SchoolLevel.cm1, SchoolLevel.cm2]) {
     final code = level.name;
-    result.add(_spec(level, 'core_math_$code', 'Mathématiques', 'calculator', '006A4E', _cmMath));
-    result.add(_spec(level, 'core_science_$code', 'Sciences et Technologie', 'science', '006A4E', _cmScience));
-    result.add(_spec(level, 'core_english_$code', 'Anglais', 'translate', '00897B', _cmEnglish));
+    result.add(_spec(level, '${code}_math', 'Mathématiques', 'calculator', '006A4E', _cmMath));
+    result.add(_spec(level, '${code}_sci', 'Sciences et Technologie', 'science', '006A4E', _cmScience));
+    result.add(_spec(level, '${code}_en', 'Anglais', 'translate', '00897B', _cmEnglish));
   }
   return result;
 }
@@ -130,7 +130,7 @@ SupplementarySubjectSpec _spec(
   List<List<Object>> source, {SchoolTrack? track}
 ) {
   final suffix = level.name;
-  final subjectCode = code.startsWith('core_') ? code : 'supp_${suffix}_${code}';
+  final subjectCode = (code.startsWith('core_') || code.startsWith('${suffix}_')) ? code : 'supp_${suffix}_${code}';
   return SupplementarySubjectSpec(
     level: level, track: track, code: subjectCode, name: name,
     iconName: icon, colorHex: color,
