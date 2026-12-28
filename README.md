@@ -85,3 +85,9 @@ flutter analyze lib
 flutter build web --release --base-href "/elawseducation-/"
 flutter build apk --release
 ```
+
+## Scanner intelligent de cours
+
+Le menu **Scanner mon cours** permet de photographier les notes d'un cours, de vérifier le texte reconnu, d'indiquer la classe/la matière/le chapitre, puis d'enregistrer une version organisée dans le cartable personnel de l'élève. Sur Android/iOS, la reconnaissance des caractères s'effectue sur l'appareil. Sur le site Web, l'élève peut sélectionner une image et saisir/coller la transcription ; l'OCR Web intégré est encore à réaliser.
+
+Les cours connectés sont stockés dans la sous-collection privée Firestore `users/{uid}/scanned_courses`. Les règles correspondantes sont dans `firestore.rules` et doivent être publiées dans Firebase Console. Le module ne transmet pas la photo au serveur et ne prétend pas corriger automatiquement les passages illisibles.
