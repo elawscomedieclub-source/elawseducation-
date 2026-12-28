@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/sample/annual_core_supplementary_subjects.dart';
+import 'package:proftogo/data/models/models.dart';
 
 void main() {
   group('Matières transversales complémentaires — CP1 à Terminale', () {
