@@ -12,7 +12,7 @@ class AnnualMathUnit {
     required this.summary, required this.content, required this.keyPoints,
     required this.exercises,
   });
-  String get subjectId => 'core_math_$code';
+  String get subjectId => switch (level) { SchoolLevel.cp1 => 'cp1_math', SchoolLevel.cp2 => 'cp2_math', SchoolLevel.ce1 => 'ce1_math', SchoolLevel.ce2 => 'ce2_math', SchoolLevel.cm1 => 'cm1_math', SchoolLevel.cm2 => 'cm2_math', _ => 'core_math_$code' };
   String get chapterId => 'core_math_${code}_unit_${unitOrder}';
 }
 
@@ -120,7 +120,7 @@ final annualMathSubjects = SchoolLevel.values.take(6).map((level) {
     SchoolLevel.cm2 => 'cm2',
     _ => 'primary',
   };
-  return Subject(id:'core_math_$code',name:'Mathématiques — cours de l’année',iconName:'calculator',colorHex:'006A4E',level:level,totalChapters:3);
+  return Subject(id:'${level.name}_math',name:'Mathématiques — cours de l’année',iconName:'calculator',colorHex:'006A4E',level:level,totalChapters:3);
 }).toList();
 
 final annualMathChapters = annualMathUnits.map((unit) => Chapter(
