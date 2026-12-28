@@ -1,4 +1,3 @@
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -153,11 +152,6 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
         OutlinedButton.icon(onPressed: _busy ? null : () => _pick(ImageSource.gallery),
           icon: const Icon(Icons.photo_library_outlined), label: const Text('Choisir une image')),
       ]),
-      if (_imagePath != null && !kIsWeb) ...[
-        const SizedBox(height: 10),
-        ClipRRect(borderRadius: BorderRadius.circular(12),
-          child: Image.file(File(_imagePath!), height: 180, fit: BoxFit.contain)),
-      ],
       const SizedBox(height: 14),
       TextField(controller: _title, decoration: const InputDecoration(labelText: 'Titre du cours', border: OutlineInputBorder())),
       const SizedBox(height: 10),
