@@ -104,6 +104,8 @@ service cloud.firestore {
           'score',
           'correct',
           'total',
+          'chapterId',
+          'chapterTitle',
           'date'
         ])
         && request.resource.data.subjectId is string
@@ -112,6 +114,12 @@ service cloud.firestore {
         && request.resource.data.subjectId.size() <= 160
         && request.resource.data.subjectName.size() <= 160
         && request.resource.data.level.size() <= 40
+        && (!('chapterId' in request.resource.data)
+          || (request.resource.data.chapterId is string
+            && request.resource.data.chapterId.size() <= 160))
+        && (!('chapterTitle' in request.resource.data)
+          || (request.resource.data.chapterTitle is string
+            && request.resource.data.chapterTitle.size() <= 160))
         && request.resource.data.score is int
         && request.resource.data.score >= 0
         && request.resource.data.score <= 20
