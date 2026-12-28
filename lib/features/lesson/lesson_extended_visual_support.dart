@@ -28,6 +28,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'aimants? et magnétisme|magnétisme|pôles d.un aimant|aimant permanent').hasMatch(text)) {
       return const _Support(
         title: 'Le magnétisme : deux pôles',
+        visual: _SupportVisual.magnet,
         showArrows: false,
         icon: Icons.explore,
         nodes: ['Pôle nord', 'Aimant', 'Pôle sud'],
@@ -42,6 +43,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'propagation du son|vibration sonore|production du son').hasMatch(text)) {
       return const _Support(
         title: 'Comment le son se propage',
+        visual: _SupportVisual.sound,
         icon: Icons.graphic_eq,
         nodes: ['Source qui vibre', 'Milieu matériel', 'Oreille'],
         explanation: 'Un son est produit par une vibration. Elle se transmet dans un milieu matériel (air, eau ou solide) jusqu’à l’oreille ; le son ne se propage pas dans le vide.',
@@ -55,6 +57,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'chaine alimentaire|chaîne alimentaire|réseau alimentaire').hasMatch(text)) {
       return const _Support(
         title: 'Exemple de chaîne alimentaire',
+        visual: _SupportVisual.foodChain,
         icon: Icons.eco,
         nodes: ['Herbe', 'Criquet', 'Grenouille', 'Serpent'],
         explanation: 'La flèche va de l’organisme mangé vers celui qui le mange : elle indique le transfert de matière et d’énergie.',
@@ -82,6 +85,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'couches du sol|profil du sol|horizons du sol').hasMatch(text)) {
       return const _Support(
         title: 'Profil simplifié des horizons du sol',
+        visual: _SupportVisual.soilProfile,
         showArrows: false,
         icon: Icons.landscape,
         nodes: ['Litière et humus', 'Horizon A', 'Horizon B', 'Roche mère altérée'],
@@ -96,6 +100,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'décantation d.un échantillon de sol|décantation du sol').hasMatch(text)) {
       return const _Support(
         title: 'Observer la décantation d’un échantillon de sol',
+        visual: _SupportVisual.soilSample,
         icon: Icons.landscape,
         showArrows: false,
         nodes: ['Sol + eau', 'Matières flottantes', 'Particules déposées', 'Eau plus claire'],
@@ -114,6 +119,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'filtration').hasMatch(text)) {
       return const _Support(
         title: 'Filtrer un mélange de sable et d’eau',
+        visual: _SupportVisual.filtration,
         icon: Icons.science,
         nodes: ['Sable + eau', 'Filtre', 'Sable retenu', 'Eau filtrée'],
         explanation: 'La filtration retient le sable dans le filtre et laisse passer l’eau. Elle ne rend pas forcément l’eau potable.',
@@ -138,12 +144,27 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
         safety: 'Utilise uniquement un objet léger et ne dirige jamais la règle vers le visage.'
       );
     }
+    if (RegExp(r'carte du togo|situer le togo|pays voisins du togo|frontières du togo').hasMatch(text)) {
+      return const _Support(
+        title: 'Situer le Togo et ses pays voisins',
+        visual: _SupportVisual.togoMap,
+        icon: Icons.map_outlined,
+        nodes: ['Burkina Faso', 'Ghana', 'Togo', 'Bénin', 'Golfe de Guinée'],
+        explanation: 'Le Togo est un pays d’Afrique de l’Ouest. Il est bordé par le Ghana à l’ouest, le Bénin à l’est, le Burkina Faso au nord et le golfe de Guinée au sud. Le dessin est un repère schématique, pas une carte à l’échelle.',
+        activity: 'Retrouver le Togo sur une carte de l’Afrique de l’Ouest',
+        materials: 'Une carte scolaire de l’Afrique de l’Ouest, une feuille et un crayon.',
+        steps: ['Repère le golfe de Guinée au sud.', 'Cherche le Togo au nord du golfe.', 'Repère le Ghana à l’ouest et le Bénin à l’est.', 'Repère le Burkina Faso au nord.', 'Ajoute un titre et une légende à ton croquis.'],
+        result: 'Le Togo se situe entre le Ghana et le Bénin, au sud du Burkina Faso et au bord du golfe de Guinée.',
+        safety: 'Utilise une carte scolaire fiable pour les frontières exactes et les distances.'
+      );
+    }
     // La rose des vents ne représente pas les coordonnées géographiques,
     // l'échelle, la légende ou les symboles d'une carte.
     if (RegExp(r'latitude|longitude|coordonnées géographiques|échelle d.une carte|légende d.une carte|symboles cartographiques|calculer une distance sur une carte|projection cartographique').hasMatch(text)) return null;
     if (RegExp(r'points cardinaux|rose des vents|s orienter avec une carte|lire une carte géographique').hasMatch(text)) {
       return const _Support(
         title: 'S’orienter avec les points cardinaux',
+        visual: _SupportVisual.compass,
         showArrows: false,
         icon: Icons.navigation,
         nodes: ['Nord', 'Est', 'Sud', 'Ouest'],
@@ -161,6 +182,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'kilomètre|kilomètres|km\b|convertir.*distance|distance.*kilométr').hasMatch(text)) {
       return const _Support(
         title: 'Mesurer et convertir une distance en kilomètres',
+        visual: _SupportVisual.distance,
         icon: Icons.route,
         nodes: ['1 km', '1 000 m', 'Distance parcourue'],
         explanation: 'Le kilomètre sert à mesurer de grandes distances. Un kilomètre équivaut à mille mètres : 1 km = 1 000 m. Pour convertir des kilomètres en mètres, on multiplie par 1 000.',
@@ -179,6 +201,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'mesure des longueurs|mesurer une longueur|unités de longueur|\bcentimètres?\b|\bmillimètres?\b|\bmètres?\b|règle graduée').hasMatch(text)) {
       return const _Support(
         title: 'Mesurer une longueur avec une règle graduée',
+        visual: _SupportVisual.ruler,
         icon: Icons.straighten,
         nodes: ['Placer le zéro', 'Aligner l’objet', 'Lire la graduation', 'Noter en cm'],
         explanation: 'Pour mesurer un objet, on aligne son début sur le zéro de la règle, puis on lit la graduation située à son autre extrémité. On écrit toujours l’unité.',
@@ -232,6 +255,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'métiers|métier|services de proximité|services de la communauté|travailleurs de la communauté').hasMatch(text)) {
       return const _Support(
         title: 'Les métiers et les services de la communauté',
+        visual: _SupportVisual.communityMap,
         showArrows: false,
         icon: Icons.groups,
         nodes: ['École', 'Centre de santé', 'Marché', 'Mairie'],
@@ -246,6 +270,7 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
     if (RegExp(r'daily routines|wake up|moments of the day').hasMatch(text)) {
       return const _Support(
         title: 'Organiser sa journée en anglais',
+        visual: _SupportVisual.dayTimeline,
         showArrows: false,
         icon: Icons.schedule,
         nodes: ['Morning', 'Afternoon', 'Evening', 'Night'],
@@ -313,38 +338,40 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                 ),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 10,
-                  children: support.nodes.asMap().entries.expand((entry) => [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 94, minHeight: 54),
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: theme.colorScheme.primary.withValues(alpha: .35)),
-                        ),
-                        child: Text(
-                          entry.value,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: theme.colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            height: 1.25,
+                child: support.visual == _SupportVisual.flow
+                    ? Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 10,
+                        children: support.nodes.asMap().entries.expand((entry) => [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 94, minHeight: 54),
+                            child: Container(
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: theme.colorScheme.primary.withValues(alpha: .35)),
+                              ),
+                              child: Text(entry.value, textAlign: TextAlign.center,
+                                style: TextStyle(color: theme.colorScheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700, fontSize: 14, height: 1.25)),
+                            ),
                           ),
+                          if (support.showArrows && entry.key < support.nodes.length - 1)
+                            Icon(Icons.arrow_forward_rounded, size: 22, color: theme.colorScheme.primary),
+                        ]).toList(),
+                      )
+                    : SizedBox(
+                        height: 224,
+                        width: double.infinity,
+                        child: CustomPaint(
+                          painter: _SupportDiagramPainter(support.visual, theme.colorScheme),
+                          child: const SizedBox.expand(),
                         ),
                       ),
-                    ),
-                    if (support.showArrows && entry.key < support.nodes.length - 1)
-                      Icon(Icons.arrow_forward_rounded,
-                          size: 22, color: theme.colorScheme.primary),
-                  ]).toList(),
                 ),
               ),
             ),
@@ -375,10 +402,123 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
   }
 }
 
+enum _SupportVisual { flow, compass, togoMap, magnet, sound, foodChain, soilProfile, soilSample, filtration, distance, ruler, communityMap, dayTimeline }
+
+class _SupportDiagramPainter extends CustomPainter {
+  final _SupportVisual visual;
+  final ColorScheme colors;
+  const _SupportDiagramPainter(this.visual, this.colors);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 360, size.height / 224);
+    final ink = Paint()..color = colors.onSurface..style = PaintingStyle.stroke..strokeWidth = 2.2..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = colors.primaryContainer..style = PaintingStyle.fill;
+    final teal = Paint()..color = const Color(0xFF008C78)..style = PaintingStyle.stroke..strokeWidth = 3..strokeCap = StrokeCap.round;
+    final blue = Paint()..color = const Color(0xFF2786C7)..style = PaintingStyle.stroke..strokeWidth = 3..strokeCap = StrokeCap.round;
+    final orange = Paint()..color = const Color(0xFFE3A12B)..style = PaintingStyle.fill;
+    void label(String value, double x, double y, {double width = 110, double font = 12, bool bold = true}) {
+      final p = TextPainter(text: TextSpan(text: value, style: TextStyle(color: colors.onSurface, fontSize: font, fontWeight: bold ? FontWeight.w800 : FontWeight.w500)), textDirection: TextDirection.ltr)..layout(maxWidth: width);
+      p.paint(canvas, Offset(x, y));
+    }
+    void arrow(Offset a, Offset b, Paint paint) {
+      canvas.drawLine(a, b, paint);
+      final d = b-a; if (d.distance == 0) return;
+      final u = d/d.distance; final n = Offset(-u.dy,u.dx);
+      final path = Path()..moveTo(b.dx,b.dy)..lineTo(b.dx-u.dx*10+n.dx*5,b.dy-u.dy*10+n.dy*5)..lineTo(b.dx-u.dx*10-n.dx*5,b.dy-u.dy*10-n.dy*5)..close();
+      canvas.drawPath(path, Paint()..color=paint.color..style=PaintingStyle.fill);
+    }
+    switch (visual) {
+      case _SupportVisual.compass:
+        final c=const Offset(180,112);
+        canvas.drawCircle(c,82,ink); canvas.drawCircle(c,5,Paint()..color=colors.primary);
+        final north=Path()..moveTo(180,22)..lineTo(163,112)..lineTo(180,98)..lineTo(197,112)..close();
+        canvas.drawPath(north,Paint()..color=const Color(0xFF087B68)..style=PaintingStyle.fill);
+        final south=Path()..moveTo(180,202)..lineTo(163,112)..lineTo(180,126)..lineTo(197,112)..close();
+        canvas.drawPath(south,Paint()..color=colors.outline..style=PaintingStyle.fill);
+        label('N',171,3,font:16); label('S',171,205,font:16); label('O',78,105,font:16); label('E',273,105,font:16);
+        label('Nord',151,35); label('Sud',155,178); break;
+      case _SupportVisual.togoMap:
+        label('AFRIQUE DE L’OUEST — REPÈRE SCHÉMATIQUE',12,4,width:330,font:12);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(139,47,82,133),const Radius.circular(12)),fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(139,47,82,133),const Radius.circular(12)),ink);
+        label('BURKINA FASO',125,24,width:115,font:10);
+        label('GHANA',48,96,width:70); label('TOGO',157,101,width:55,font:14);
+        label('BÉNIN',245,96,width:70); label('GOLFE DE GUINÉE',116,190,width:150,font:11);
+        arrow(const Offset(180,44),const Offset(180,30),teal);
+        label('N',174,13,font:12); label('Lomé',180,156,width:55,font:10);
+        canvas.drawCircle(const Offset(180,169),4,orange); break;
+      case _SupportVisual.magnet:
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(80,45,200,78),const Radius.circular(16)),fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(80,45,100,78),const Radius.circular(16)),Paint()..color=const Color(0xFFCB4D4D)..style=PaintingStyle.fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(180,45,100,78),const Radius.circular(16)),Paint()..color=const Color(0xFF347CC2)..style=PaintingStyle.fill);
+        label('N',120,72,width:25,font:22); label('S',220,72,width:25,font:22);
+        label('Pôles opposés : attraction',75,145,width:220);
+        arrow(const Offset(65,184),const Offset(145,184),teal); arrow(const Offset(295,184),const Offset(215,184),teal);
+        label('Deux pôles identiques se repoussent',65,202,width:250,font:10); break;
+      case _SupportVisual.sound:
+        canvas.drawCircle(const Offset(48,112),22,fill); canvas.drawCircle(const Offset(48,112),22,ink); label('source',23,145,width:55,font:10);
+        for(int i=0;i<4;i++){canvas.drawArc(Rect.fromCircle(center:const Offset(65,112),radius:30+i*19),-0.95,1.9,false,blue..strokeWidth=2.2);}
+        canvas.drawCircle(const Offset(302,112),24,fill); canvas.drawCircle(const Offset(302,112),24,ink); label('oreille',274,145,width:60,font:10);
+        arrow(const Offset(145,112),const Offset(260,112),teal); label('vibrations dans un milieu matériel',105,62,width:180,font:11); label('Pas de propagation dans le vide',105,181,width:190,font:10); break;
+      case _SupportVisual.foodChain:
+        final names=['HERBE','CRIQUET','GRENOUILLE','SERPENT'];
+        for(int i=0;i<4;i++){final x=8+i*90.0;canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x,72,78,58),const Radius.circular(10)),fill);canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x,72,78,58),const Radius.circular(10)),ink);label(names[i],x+5,94,width:68,font:10);if(i<3)arrow(Offset(x+79,101),Offset(x+89,101),teal);}
+        label('La flèche va de l’aliment vers celui qui le mange.',32,163,width:300,font:11); break;
+      case _SupportVisual.soilProfile:
+        label('PROFIL SIMPLIFIÉ DU SOL',18,5,width:250,font:12);
+        canvas.drawRect(const Rect.fromLTWH(45,38,270,36),Paint()..color=const Color(0xFF5C3D2E));
+        canvas.drawRect(const Rect.fromLTWH(45,74,270,50),Paint()..color=const Color(0xFFB87943));
+        canvas.drawRect(const Rect.fromLTWH(45,124,270,48),Paint()..color=const Color(0xFFD8B56C));
+        canvas.drawRect(const Rect.fromLTWH(45,172,270,30),Paint()..color=const Color(0xFF9B9B91));
+        label('Litière / humus',55,48,width:130,font:10); label('Horizon A',55,91); label('Horizon B',55,141); label('Roche mère altérée',55,179,width:160,font:10);
+        label('Épaisseurs variables selon le sol',45,207,width:240,font:10,bold:false); break;
+      case _SupportVisual.soilSample:
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(125,28,110,170),const Radius.circular(15)),const Paint()..color=Color(0xFFB9DDEB)..style=PaintingStyle.fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(125,28,110,170),const Radius.circular(15)),ink);
+        canvas.drawRect(const Rect.fromLTWH(127,139,106,57),Paint()..color=const Color(0xFFB87943));
+        canvas.drawRect(const Rect.fromLTWH(127,110,106,29),Paint()..color=const Color(0xFFD6B46E));
+        canvas.drawRect(const Rect.fromLTWH(127,76,106,34),Paint()..color=const Color(0xFFB9DDEB));
+        label('matières flottantes',240,78,width:112,font:10); label('eau plus claire',240,112,width:100,font:10); label('particules déposées',240,151,width:112,font:10); label('Après repos',18,202,width:100,font:11); break;
+      case _SupportVisual.filtration:
+        canvas.drawPath(Path()..moveTo(100,42)..lineTo(260,42)..lineTo(205,120)..lineTo(155,120)..close(),fill);
+        canvas.drawPath(Path()..moveTo(100,42)..lineTo(260,42)..lineTo(205,120)..lineTo(155,120)..close(),ink);
+        canvas.drawLine(const Offset(154,80),const Offset(206,80),Paint()..color=const Color(0xFFB87943)..strokeWidth=7);
+        canvas.drawLine(const Offset(180,120),const Offset(180,164),blue);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(145,164,70,40),const Radius.circular(8)),fill); canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(145,164,70,40),const Radius.circular(8)),ink);
+        label('sable + eau',8,35,width:90); label('filtre',270,70,width:65); label('eau filtrée',235,174,width:100); label('Le filtre retient le sable.',70,208,width:220,font:10); break;
+      case _SupportVisual.distance:
+      case _SupportVisual.ruler:
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(28,82,304,58),const Radius.circular(10)),fill); canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(28,82,304,58),const Radius.circular(10)),ink);
+        for(int i=0;i<=20;i++){final x=38+i*14.2;canvas.drawLine(Offset(x,84),Offset(x,i%5==0?112:98),ink);}
+        label(visual==_SupportVisual.distance?'1 km = 1 000 m':'Aligner le début sur zéro',58,48,width:250,font:13);
+        label(visual==_SupportVisual.distance?'km → m : multiplier par 1 000':'Lire la graduation à l’extrémité',55,160,width:250,font:11); break;
+      case _SupportVisual.communityMap:
+        canvas.drawRect(const Rect.fromLTWH(30,35,300,155),fill); canvas.drawRect(const Rect.fromLTWH(30,35,300,155),ink);
+        canvas.drawLine(const Offset(30,112),const Offset(330,112),Paint()..color=const Color(0xFFB7A27A)..strokeWidth=16);
+        canvas.drawLine(const Offset(180,35),const Offset(180,190),Paint()..color=const Color(0xFFB7A27A)..strokeWidth=12);
+        final places=[('ÉCOLE',52,53),('SANTÉ',212,53),('MARCHÉ',52,137),('MAIRIE',212,137)];
+        for(final p in places){canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(p.$2.toDouble(),p.$3.toDouble(),92,28),const Radius.circular(7)),Paint()..color=colors.surface..style=PaintingStyle.fill);label(p.$1,p.$2.toDouble()+8,p.$3.toDouble()+8,width:78,font:10);}
+        label('Croquis de repérage, non à l’échelle',68,202,width:240,font:10,bold:false); break;
+      case _SupportVisual.dayTimeline:
+        final times=['MORNING','AFTERNOON','EVENING','NIGHT'];
+        for(int i=0;i<4;i++){final x=10+i*90.0;canvas.drawCircle(Offset(x+35,90),22,fill);canvas.drawCircle(Offset(x+35,90),22,ink);label('${i+1}',x+30,80,width:20,font:14);label(times[i],x,132,width:78,font:10);if(i<3)arrow(Offset(x+59,90),Offset(x+87,90),teal);}
+        label('Les moments de la journée',90,184,width:190,font:11); break;
+      case _SupportVisual.flow: break;
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SupportDiagramPainter old) => old.visual != visual || old.colors != colors;
+}
+
 class _Support {
   final String title, explanation, activity, materials, result, safety;
   final IconData icon;
   final List<String> nodes, steps;
   final bool showArrows;
-  const _Support({required this.title, required this.icon, required this.nodes, required this.explanation, required this.activity, required this.materials, required this.steps, required this.result, required this.safety, this.showArrows = true});
+  final _SupportVisual visual;
+  const _Support({required this.title, required this.icon, required this.nodes, required this.explanation, required this.activity, required this.materials, required this.steps, required this.result, required this.safety, this.showArrows = true, this.visual = _SupportVisual.flow});
 }
