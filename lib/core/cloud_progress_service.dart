@@ -74,6 +74,74 @@ class CloudProgressService {
     );
   }
 
+  /// Fusion pure des données locales et distantes, testable sans Firebase.
+  /// Les compteurs gardent le maximum, les listes sont réunies et les fiches
+  /// conservent le résultat le plus récent tout en fusionnant les tentatives.
+  static Map<String, dynamic> mergeLearningMaps({
+    required Map<String, dynamic> cloudData,
+    required Map<String, dynamic> localData,
+  }) {
+    final merged = Map<String, dynamic>.from(cloudData);
+    for (final entry in localData.entries) {
+      final old = merged[entry.key];
+      final incoming = entry.value;
+      if (old is num && incoming is num) {
+        merged[entry.key] = old > incoming ? old : incoming;
+      } else if (old is List && incoming is List) {
+        final values = <String, dynamic>{};
+        for (final item in [...old, ...incoming]) {
+          values[item.toString()] = item;
+        }
+        merged[entry.key] = values.values.toList();
+      } else if (old is Map && incoming is Map) {
+        final oldMap = Map<String, dynamic>.from(old);
+        final newMap = Map<String, dynamic>.from(incoming);
+        final oldDate = DateTime.tryParse(oldMap['updatedAt']?.toString() ?? '');
+        final newDate = DateTime.tryParse(newMap['updatedAt']?.toString() ?? '');
+        final latest = (oldDate != null && newDate != null && newDate.isAfter(oldDate))
+            ? newMap : oldMap;
+        final combined = <String, dynamic>{...oldMap, ...newMap};
+        if (oldMap['attempts'] is List || newMap['attempts'] is List) {
+          final attempts = <String, dynamic>{};
+          for (final item in [
+            ...(oldMap['attempts'] is List ? oldMap['attempts'] as List : const []),
+            ...(newMap['attempts'] is List ? newMap['attempts'] as List : const []),
+          ]) {
+            attempts[item.toString()] = item;
+          }
+          final values = attempts.values.toList()
+            ..sort((a, b) {
+              final aAt = a is Map ? DateTime.tryParse(a['at']?.toString() ?? '') : null;
+              final bAt = b is Map ? DateTime.tryParse(b['at']?.toString() ?? '') : null;
+              return (aAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+                  .compareTo(bAt ?? DateTime.fromMillisecondsSinceEpoch(0));
+            });
+          if (values.length > 50) values.removeRange(0, values.length - 50);
+          combined['attempts'] = values;
+        }
+        final oldBest = oldMap['bestScore'];
+        final newBest = newMap['bestScore'];
+        if (oldBest is num || newBest is num) {
+          combined['bestScore'] = (oldBest is num && newBest is num)
+              ? (oldBest > newBest ? oldBest : newBest)
+              : (oldBest is num ? oldBest : newBest);
+        }
+        combined['mastered'] = oldMap['mastered'] == true || newMap['mastered'] == true;
+        // Les champs représentant le dernier résultat viennent de la fiche
+        // la plus récente, tandis que l'historique reste fusionné.
+        for (final key in ['lastScore', 'reviewIntervalDays', 'nextReviewAt', 'updatedAt', 'successStreak', 'intervalDays', 'lastResultDay', 'lastFailureDay', 'lastOutcome']) {
+          if (latest.containsKey(key)) combined[key] = latest[key];
+        }
+        merged[entry.key] = combined;
+      } else if (old == null) {
+        merged[entry.key] = incoming;
+      } else if (incoming is String && old is String && incoming.length > old.length) {
+        merged[entry.key] = incoming;
+      }
+    }
+    return merged;
+  }
+
   /// Charge un ensemble de données pédagogiques complémentaires isolé par type.
   static Future<Map<String, dynamic>> loadLearningData({
     required String kind,
@@ -109,64 +177,12 @@ class CloudProgressService {
       }
       final snap = await tx.get(ref);
       final raw = snap.data()?['data'];
-      final merged = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
-      for (final entry in localData.entries) {
-        final old = merged[entry.key];
-        final incoming = entry.value;
-        if (old is num && incoming is num) {
-          merged[entry.key] = old > incoming ? old : incoming;
-        } else if (old is List && incoming is List) {
-          final values = <String, dynamic>{};
-          for (final item in [...old, ...incoming]) {
-            values[item.toString()] = item;
-          }
-          merged[entry.key] = values.values.toList();
-        } else if (old is Map && incoming is Map) {
-          final oldMap = Map<String, dynamic>.from(old);
-          final newMap = Map<String, dynamic>.from(incoming);
-          final oldDate = DateTime.tryParse(oldMap['updatedAt']?.toString() ?? '');
-          final newDate = DateTime.tryParse(newMap['updatedAt']?.toString() ?? '');
-          final latest = (oldDate != null && newDate != null && newDate.isAfter(oldDate))
-              ? newMap : oldMap;
-          final combined = <String, dynamic>{...oldMap, ...newMap};
-          if (oldMap['attempts'] is List || newMap['attempts'] is List) {
-            final attempts = <String, dynamic>{};
-            for (final item in [
-              ...(oldMap['attempts'] is List ? oldMap['attempts'] as List : const []),
-              ...(newMap['attempts'] is List ? newMap['attempts'] as List : const []),
-            ]) {
-              attempts[item.toString()] = item;
-            }
-            final values = attempts.values.toList()
-              ..sort((a, b) {
-                final aAt = a is Map ? DateTime.tryParse(a['at']?.toString() ?? '') : null;
-                final bAt = b is Map ? DateTime.tryParse(b['at']?.toString() ?? '') : null;
-                return (aAt ?? DateTime.fromMillisecondsSinceEpoch(0))
-                    .compareTo(bAt ?? DateTime.fromMillisecondsSinceEpoch(0));
-              });
-            if (values.length > 50) values.removeRange(0, values.length - 50);
-            combined['attempts'] = values;
-          }
-          final oldBest = oldMap['bestScore'];
-          final newBest = newMap['bestScore'];
-          if (oldBest is num || newBest is num) {
-            combined['bestScore'] = (oldBest is num && newBest is num)
-                ? (oldBest > newBest ? oldBest : newBest)
-                : (oldBest is num ? oldBest : newBest);
-          }
-          combined['mastered'] = oldMap['mastered'] == true || newMap['mastered'] == true;
-          // Les champs représentant le dernier résultat viennent de la fiche
-          // la plus récente, tandis que l'historique reste fusionné.
-          for (final key in ['lastScore', 'reviewIntervalDays', 'nextReviewAt', 'updatedAt', 'successStreak', 'intervalDays', 'lastResultDay', 'lastFailureDay', 'lastOutcome']) {
-            if (latest.containsKey(key)) combined[key] = latest[key];
-          }
-          merged[entry.key] = combined;
-        } else if (old == null) {
-          merged[entry.key] = incoming;
-        } else if (incoming is String && old is String && incoming.length > old.length) {
-          merged[entry.key] = incoming;
-        }
-      }
+      final raw = snap.data()?['data'];
+      final cloudData = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+      final merged = mergeLearningMaps(
+        cloudData: cloudData,
+        localData: localData,
+      );
       if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
         throw StateError('Compte modifié avant la sauvegarde.');
       }
