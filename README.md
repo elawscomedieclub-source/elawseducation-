@@ -67,6 +67,13 @@ Ces compléments sont des exercices de consolidation. Ils ne remplacent pas la v
 
 Un guide de mise en œuvre non homologué propose une progression de découverte des métiers, des projets adaptés au primaire CM1-CM2 et des modules différenciés pour les collèges et lycées scientifiques, avec fiche de séance, sécurité et grille d’évaluation : [Guide des classes-métiers](GUIDE_CLASSES_METIERS_2026_2027.md).
 
+## Publication et validation Firebase
+
+- Dernière version Android publiée : [PROFTOGO APK 1728](https://github.com/elawscomedieclub-source/elawseducation-/releases/download/proftogo-build-1728/PROFTOGO.apk) (28 décembre 2026).
+- Les règles Firestore du dépôt doivent être publiées séparément dans le projet Firebase `elawseducation`. La compilation GitHub Actions ne les déploie pas.
+- Suivre impérativement le [guide de publication et de validation Firebase](FIREBASE_DEPLOYMENT_CHECKLIST.md), puis tester deux comptes sur deux appareils avant de déclarer la synchronisation de production validée.
+- Un test de contrat vérifie maintenant que les règles du dépôt acceptent les métadonnées de chapitre (`chapterId`, `chapterTitle`) envoyées avec les évaluations. Ce test de code ne remplace pas le test des règles sur le serveur Firebase.
+
 ## Développement
 
 Le projet utilise Flutter et Firebase. La publication Web et la compilation Android sont automatisées par GitHub Actions.
