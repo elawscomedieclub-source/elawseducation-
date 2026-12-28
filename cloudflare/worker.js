@@ -88,6 +88,57 @@ export default {
     return reply({ok:true,addedSeconds:added});
    }
 
+   if(url.pathname==="/api/courses/contribute" && request.method==="POST"){
+    const claims=await requireUser(request,env);
+    if(!env.LEARNING_HASH_SECRET || String(env.LEARNING_HASH_SECRET).length<32)
+      return reply({error:"La bibliothèque commune n'est pas encore configurée."},503);
+    const length=Number(request.headers.get("Content-Length")||0);
+    if(length>40000) return reply({error:"La proposition est trop volumineuse."},413);
+    const body=await request.json();
+    if(body.consent!==true) return reply({error:"Ton accord est nécessaire."},403);
+    const clean=value=>typeof value==="string"?value.trim():"";
+    const level=clean(body.level), subject=clean(body.subject), chapter=clean(body.chapter);
+    const title=clean(body.title), content=clean(body.content);
+    if(!level||!subject||!chapter||!title||content.length<40||content.length>30000||
+       level.length>80||subject.length>80||chapter.length>120||title.length>180)
+      return reply({error:"Informations du cours invalides ou incomplètes."},400);
+    const encoder=new TextEncoder();
+    const secret=await crypto.subtle.importKey("raw",encoder.encode(String(env.LEARNING_HASH_SECRET)),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+    const digest=await crypto.subtle.sign("HMAC",secret,encoder.encode("course:"+claims.sub));
+    const contributorHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const d1=database(env);
+    const recent=await d1.prepare("SELECT COUNT(*) AS n FROM shared_course_candidates WHERE contributor_hash=? AND created_ms>?").bind(contributorHash,Date.now()-86400000).first();
+    if(Number(recent?.n||0)>=5) return reply({error:"Limite de 5 propositions par jour atteinte."},429);
+    const id=crypto.randomUUID();
+    await d1.prepare("INSERT INTO shared_course_candidates(id,contributor_hash,level,subject,chapter,title,content,status,created_ms) VALUES(?,?,?,?,?,?,?,'pending',?)").bind(id,contributorHash,level,subject,chapter,title,content,Date.now()).run();
+    return reply({ok:true,status:"pending_review",message:"Proposition reçue. Elle sera vérifiée avant toute diffusion."},202);
+   }
+   if(url.pathname==="/api/admin/courses/pending" && request.method==="GET"){
+    await requireAdmin(request,env);
+    const rows=await database(env).prepare("SELECT id,level,subject,chapter,title,content,created_ms FROM shared_course_candidates WHERE status='pending' ORDER BY created_ms ASC LIMIT 30").all();
+    return reply({courses:rows.results||[]});
+   }
+   if(url.pathname==="/api/admin/courses/review" && request.method==="POST"){
+    await requireAdmin(request,env);
+    const body=await request.json(), id=String(body.id||""), decision=String(body.decision||"");
+    if(!/^[0-9a-f-]{36}$/i.test(id)||!["approved","rejected"].includes(decision)) return reply({error:"Décision invalide."},400);
+    const d1=database(env), candidate=await d1.prepare("SELECT * FROM shared_course_candidates WHERE id=? AND status='pending'").bind(id).first();
+    if(!candidate) return reply({error:"Proposition introuvable ou déjà traitée."},404);
+    if(decision==="approved"){
+      await d1.batch([
+       d1.prepare("INSERT INTO shared_course_library(id,level,subject,chapter,title,content,source_count,validated_ms) VALUES(?,?,?,?,?,?,1,?)").bind(candidate.id,candidate.level,candidate.subject,candidate.chapter,candidate.title,candidate.content,Date.now()),
+       d1.prepare("UPDATE shared_course_candidates SET status='approved',reviewed_ms=? WHERE id=?").bind(Date.now(),id)
+      ]);
+    }else await d1.prepare("UPDATE shared_course_candidates SET status='rejected',reviewed_ms=? WHERE id=?").bind(Date.now(),id).run();
+    return reply({ok:true,status:decision});
+   }
+   if(url.pathname==="/api/courses/library" && request.method==="GET"){
+    await requireUser(request,env);
+    const level=url.searchParams.get("level")||"", subject=url.searchParams.get("subject")||"";
+    if(!level||level.length>80||subject.length>80) return reply({error:"Classe ou matière invalide."},400);
+    const rows=await database(env).prepare("SELECT id,level,subject,chapter,title,content,validated_ms FROM shared_course_library WHERE level=? AND subject=? ORDER BY validated_ms DESC LIMIT 50").bind(level,subject).all();
+    return reply({courses:rows.results||[]});
+   }
    if(url.pathname==="/api/learning/aggregate" && request.method==="POST"){
     const claims=await requireUser(request,env);
     if(!env.LEARNING_HASH_SECRET || String(env.LEARNING_HASH_SECRET).length<32)
