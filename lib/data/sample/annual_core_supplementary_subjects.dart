@@ -40,25 +40,6 @@ const _music = [
   ['Découvrir les instruments', 'Reconnaître quelques familles d’instruments et leurs sons.', 'Les instruments peuvent être frappés, frottés, pincés ou soufflés. On distingue notamment les percussions, les cordes et les instruments à vent.', 'Quel instrument est une percussion ?', 'Le tambour', 'La flûte', 'La guitare', 0, 'Le tambour produit un son lorsqu’on le frappe.', 'Identifier les familles d’instruments.'],
 ];
 
-const _primaryFrench = [
-  ['Écouter et reconnaître les sons', 'Identifier les sons de la langue et les associer aux lettres.', 'Écouter un mot, repérer les sons entendus et associer progressivement les sons aux lettres. Prononcer clairement et distinguer les sons proches.', 'Quel élément écrit représente un son dans un mot ?', 'Une lettre', 'Une image seule', 'Un chiffre', 0, 'Les lettres servent à écrire les sons de la langue.', 'Écouter, prononcer et associer sons et lettres.'],
-  ['Lire des syllabes et des mots', 'Assembler les syllabes pour lire des mots simples puis plus complexes.', 'Une syllabe est un groupe de sons prononcé en une seule émission de voix. On assemble les syllabes pour lire un mot, puis on relit le mot dans une phrase pour en comprendre le sens.', 'Que forme-t-on en assemblant des syllabes ?', 'Un mot', 'Une ponctuation', 'Un paragraphe toujours', 0, 'Les syllabes assemblées forment des mots.', 'Assembler les syllabes et lire les mots.'],
-  ['Construire une phrase correcte', 'Reconnaître et organiser les mots dans une phrase.', 'Une phrase exprime une idée. Elle commence par une majuscule et se termine par un signe de ponctuation. Les mots doivent être ordonnés pour que la phrase ait du sens.', 'Par quoi commence généralement une phrase ?', 'Une majuscule', 'Une virgule', 'Un point final', 0, 'La phrase commence par une majuscule.', 'Construire une phrase et utiliser la ponctuation.'],
-  ['Enrichir son vocabulaire', 'Choisir des mots précis et comprendre leur sens en contexte.', 'Le contexte aide à comprendre un mot. Les synonymes ont des sens proches et les antonymes des sens contraires. Les familles de mots partagent souvent une partie commune.', 'Deux mots de sens proche sont…', 'Des synonymes', 'Des antonymes', 'Des nombres', 0, 'Les synonymes ont des sens proches.', 'Comprendre et enrichir le vocabulaire.'],
-  ['Comprendre un texte', 'Repérer le sujet, les personnages, les informations et les idées principales.', 'Pour comprendre un texte, lire le titre, repérer qui fait quoi, où et quand, puis retrouver les informations importantes. On peut reformuler le texte avec ses propres mots.', 'Que faut-il repérer pour comprendre un récit ?', 'Les personnages et les événements', 'La couleur du papier seulement', 'Le nombre de pages uniquement', 0, 'Les personnages et les événements aident à comprendre le récit.', 'Lire, repérer et reformuler les informations.'],
-  ['Écrire et réviser un texte', 'Rédiger un texte organisé et corriger ses erreurs.', 'Avant d’écrire, préparer les idées et les organiser. Rédiger des phrases liées, respecter les accords étudiés, puis relire pour corriger l’orthographe, la ponctuation et les oublis.', 'Quelle étape permet de corriger un texte après rédaction ?', 'La relecture', 'Le coloriage', 'Le découpage du cahier', 0, 'La relecture permet de repérer et corriger les erreurs.', 'Planifier, rédiger et relire.'],
-];
-const _cmMath = [
-  ['Fractions et nombres décimaux', 'Lire, comparer et utiliser fractions et nombres décimaux dans des situations concrètes.', 'Une fraction représente une ou plusieurs parts égales d’une unité. Les nombres décimaux comportent une partie entière et une partie décimale. On compare en tenant compte de la valeur des chiffres.', 'Dans 3,45, le chiffre 4 représente…', '4 dixièmes', '4 unités', '4 centaines', 0, 'Le chiffre 4 est au rang des dixièmes.', 'Lire et comparer fractions et décimaux.'],
-  ['Opérations et problèmes', 'Choisir les opérations adaptées et vérifier un résultat.', 'Pour résoudre un problème, lire la situation, repérer les données et la question, choisir une opération, calculer puis vérifier si le résultat est vraisemblable.', 'Quelle étape vient après le choix de l’opération ?', 'Effectuer le calcul', 'Ignorer la question', 'Changer les données', 0, 'Après le choix de l’opération, on calcule puis on vérifie.', 'Modéliser, calculer et vérifier.'],
-  ['Géométrie et mesures', 'Construire des figures et calculer périmètres et aires simples.', 'Utiliser règle, équerre et compas avec soin. Le périmètre mesure le contour d’une figure ; l’aire mesure la surface. Toujours écrire l’unité adaptée.', 'Que mesure le périmètre ?', 'La longueur du contour', 'La masse', 'La capacité', 0, 'Le périmètre correspond à la longueur du contour.', 'Construire et mesurer avec les bonnes unités.'],
-];
-const _cmScience = [
-  ['Le corps humain et la santé', 'Relier les fonctions du corps aux habitudes favorables à la santé.', 'Les organes travaillent ensemble pour assurer la respiration, la digestion et la circulation. Une alimentation variée, l’activité physique, le sommeil et l’hygiène contribuent à la santé.', 'Quel système transporte le sang dans le corps ?', 'Le système circulatoire', 'Le système solaire', 'Le système routier', 0, 'Le système circulatoire assure le transport du sang.', 'Décrire le corps et protéger sa santé.'],
-  ['Matière, énergie et électricité', 'Identifier des propriétés de la matière et des formes d’énergie.', 'Les matériaux ont des propriétés différentes. L’énergie peut être lumineuse, thermique, sonore ou électrique. Un circuit pédagogique doit être étudié avec une source basse tension et sous supervision.', 'Quel objet peut être conducteur dans un circuit ?', 'Un fil métallique', 'Un morceau de bois sec', 'Un morceau de plastique', 0, 'Un fil métallique conduit généralement le courant.', 'Observer la matière et les formes d’énergie.'],
-  ['Environnement et ressources', 'Comprendre les équilibres du milieu et les gestes de protection.', 'Les êtres vivants dépendent de l’eau, du sol, de l’air et des autres organismes. La pollution et la dégradation des sols perturbent les milieux. Réduire les déchets et préserver la végétation aide à les protéger.', 'Quel geste protège le sol ?', 'Maintenir une couverture végétale', 'Brûler tous les déchets sur place', 'Retirer toutes les plantes', 0, 'La végétation limite le ruissellement et l’érosion.', 'Comprendre les milieux et préserver les ressources.'],
-];
-
 const _premiereEnglish = [
   ['Tenses and narration', 'Choose present, past and future forms to describe events precisely.', 'The present perfect links a past action to the present. The past perfect describes an action completed before another past event. Use the past simple for completed events and future forms according to intention, prediction or arrangement.', 'Choose the correct form: By the time we arrived, the lesson…', 'had started', 'has start', 'will starting', 0, 'The past perfect marks an action completed before another past event.', 'Use tenses to express sequence and time.'],
   ['Passive voice and reported speech', 'Transform statements and report information accurately.', 'The passive is formed with be and the past participle. Reported speech may require changes to pronouns, time expressions and verb forms. Reported questions use statement word order.', 'Choose the correct passive sentence.', 'The bridge was built in 2010.', 'The bridge built in 2010.', 'The bridge was build in 2010.', 0, 'Was built is the correct past passive form.', 'Use passive structures and reported speech.'],
@@ -88,18 +69,10 @@ List<SupplementarySubjectSpec> _buildPrimarySpecs() {
   final result = <SupplementarySubjectSpec>[];
   for (final level in levels) {
     final code = level.name;
-    result.add(_spec(level, '${code}_fr', 'Français', 'book-open', '8E24AA', _primaryFrench));
     result.add(_spec(level, level == SchoolLevel.cm2 ? 'cm2_sh' : '${code}_hg', 'Histoire et géographie', 'globe', '0288D1', _primaryHistory));
-    result.add(_spec(level, '${code}_es', 'Éducation sociale et prévention routière', 'groups', '8E5AA7', _primarySocial));
     result.add(_spec(level, 'arts', 'Éducation artistique', 'palette', 'D97706', _arts));
     result.add(_spec(level, 'music', 'Éducation musicale', 'music', 'C026D3', _music));
     result.add(_spec(level, 'eps', 'Éducation physique et sportive', 'activity', '0F766E', _eps));
-  }
-  for (final level in [SchoolLevel.cm1, SchoolLevel.cm2]) {
-    final code = level.name;
-    result.add(_spec(level, '${code}_math', 'Mathématiques', 'calculator', '006A4E', _cmMath));
-    result.add(_spec(level, '${code}_sci', 'Sciences et Technologie', 'science', '006A4E', _cmScience));
-    result.add(_spec(level, '${code}_en', 'Anglais', 'translate', '00897B', _cmEnglish));
   }
   return result;
 }
