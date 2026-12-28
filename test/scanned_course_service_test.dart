@@ -64,5 +64,12 @@ void main() {
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n          return <EvaluationRecord>[];'));
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return;'));
     });
+
+    test('progress loaders reject stale results after an account switch', () {
+      final source = File('lib/core/progress_service.dart').readAsStringSync();
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n      return <ExerciseAttemptRecord>[];'));
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return {};'));
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n        return const ProgressSnapshot('));
+    });
   });
 }
