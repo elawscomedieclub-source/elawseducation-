@@ -41,6 +41,38 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
     }
   }
 
+  Future<void> _pickMultiplePages() async {
+    try {
+      final files = await _picker.pickMultiImage(imageQuality: 85, maxWidth: 2200);
+      if (files.isEmpty) return;
+      if (kIsWeb) {
+        setState(() => _message = 'Sur le site, la reconnaissance automatique des images n’est pas encore disponible. Tu peux coller le texte transcrit dans la zone du cours.');
+        return;
+      }
+      setState(() { _busy = true; _message = 'Lecture de ${files.length} pages dans l’ordre sélectionné…'; });
+      final pages = <String>[];
+      for (var i = 0; i < files.length; i++) {
+        try {
+          final page = await ocr.recognizeCourseText(files[i].path);
+          if (page.trim().isNotEmpty) pages.add('--- Page ${i + 1} ---\\n${page.trim()}');
+        } catch (_) {
+          pages.add('--- Page ${i + 1} : texte à saisir manuellement ---');
+        }
+      }
+      if (pages.isEmpty) {
+        setState(() => _message = 'Aucun texte reconnu. Essaie des photos plus nettes ou saisis le cours manuellement.');
+      } else {
+        final existing = _text.text.trim();
+        _text.text = [if (existing.isNotEmpty) existing, pages.join('\\n\\n')].join('\\n\\n');
+        setState(() => _message = '${pages.length} page(s) ajoutée(s) dans l’ordre. Vérifie les mots, dates et formules.');
+      }
+    } catch (_) {
+      setState(() => _message = 'Impossible de sélectionner plusieurs pages.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _pick(ImageSource source) async {
     try {
       final file = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 2200);
@@ -54,7 +86,8 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
         if (extracted.trim().isEmpty) {
           setState(() => _message = 'Aucun texte reconnu. Essaie avec une photo plus nette, bien éclairée et prise de face.');
         } else {
-          _text.text = extracted;
+          final existing = _text.text.trim();
+          _text.text = existing.isEmpty ? extracted : '${existing}\\n\\n--- Page suivante ---\\n${extracted}';
           setState(() => _message = 'Texte reconnu. Relis-le et corrige les mots incertains avant de l’enregistrer.');
         }
       } on UnsupportedError catch (e) {
@@ -141,7 +174,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
           Text('Le cours de ton professeur devient ton cours ProfTogo',
             style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
           SizedBox(height: 6),
-          Text('Photographie les pages de ton cahier, vérifie le texte reconnu, puis enregistre-le dans ton cartable personnel.',
+          Text('Photographie ou sélectionne plusieurs pages dans l’ordre, vérifie le texte reconnu, puis enregistre tout le chapitre dans ton cartable personnel.',
             style: TextStyle(color: Colors.white)),
         ]),
       ),
@@ -151,6 +184,8 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
           icon: const Icon(Icons.camera_alt), label: const Text('Photographier')),
         OutlinedButton.icon(onPressed: _busy ? null : () => _pick(ImageSource.gallery),
           icon: const Icon(Icons.photo_library_outlined), label: const Text('Choisir une image')),
+        OutlinedButton.icon(onPressed: _busy ? null : _pickMultiplePages,
+          icon: const Icon(Icons.collections_outlined), label: const Text('Ajouter plusieurs pages')),
       ]),
       const SizedBox(height: 14),
       TextField(controller: _title, decoration: const InputDecoration(labelText: 'Titre du cours', border: OutlineInputBorder())),
