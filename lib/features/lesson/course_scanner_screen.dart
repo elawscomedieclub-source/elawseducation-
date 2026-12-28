@@ -44,7 +44,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
   Future<void> _pickMultiplePages() async {
     try {
       final files = await _picker.pickMultiImage(imageQuality: 85, maxWidth: 2200);
-      if (files.isEmpty) return;
+      if (!mounted || files.isEmpty) return;
       if (kIsWeb) {
         setState(() => _message = 'Sur le site, la reconnaissance automatique des images n’est pas encore disponible. Tu peux coller le texte transcrit dans la zone du cours.');
         return;
@@ -76,7 +76,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
   Future<void> _pick(ImageSource source) async {
     try {
       final file = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 2200);
-      if (file == null) return;
+      if (!mounted || file == null) return;
       setState(() { _imagePath = file.path; _busy = true; _message = 'Lecture de la page…'; });
       try {
         if (kIsWeb) {
@@ -107,6 +107,10 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
       setState(() => _message = 'Ajoute au moins quelques lignes du cours avant de continuer.');
       return;
     }
+    if (_text.text.length > ScannedCourseService.maxCourseCharacters) {
+      setState(() => _message = 'Le cours dépasse 80 000 caractères. Enregistre-le en plusieurs chapitres.');
+      return;
+    }
     setState(() { _busy = true; _message = 'Organisation et sauvegarde du cours…'; });
     try {
       final now = DateTime.now();
@@ -125,7 +129,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
       await _refresh();
       if (!mounted) return;
       setState(() {
-        _title.clear(); _chapter.clear(); _text.clear(); _imagePath = null;
+        _title.clear(); _level.clear(); _subject.clear(); _chapter.clear(); _text.clear(); _imagePath = null;
         _message = 'Cours enregistré dans ton espace. Tu peux le retrouver et le réviser.';
       });
     } catch (_) {
@@ -197,6 +201,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
       TextField(controller: _chapter, decoration: const InputDecoration(labelText: 'Chapitre / leçon', border: OutlineInputBorder())),
       const SizedBox(height: 10),
       TextField(controller: _text, minLines: 8, maxLines: 18,
+        maxLength: ScannedCourseService.maxCourseCharacters,
         decoration: const InputDecoration(
           alignLabelWithHint: true, labelText: 'Texte reconnu ou texte du cours à coller ici',
           hintText: 'Vérifie les mots, dates, formules et définitions avant de sauvegarder.',
