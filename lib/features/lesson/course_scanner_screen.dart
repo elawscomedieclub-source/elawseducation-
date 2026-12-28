@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/course_ocr_stub.dart' if (dart.library.io) '../../core/course_ocr_mobile.dart' as ocr;
 import '../../core/scanned_course_service.dart';
+import '../../core/shared_course_contribution_service.dart';
 import '../../shared/widgets/menu_button.dart';
 
 class CourseScannerScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
   final _text = TextEditingController();
   String? _imagePath;
   bool _busy = false;
+  bool _shareWithCommunity = false;
   String? _message;
   List<ScannedCourse> _saved = [];
 
@@ -126,11 +128,19 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
         updatedAt: now,
       );
       await ScannedCourseService.save(course);
+      if (_shareWithCommunity) {
+        await SharedCourseContributionService.submit(
+          level: course.level, subject: course.subject, chapter: course.chapter,
+          title: course.title, content: course.originalText,
+        );
+      }
       await _refresh();
       if (!mounted) return;
       setState(() {
         _title.clear(); _level.clear(); _subject.clear(); _chapter.clear(); _text.clear(); _imagePath = null;
-        _message = 'Cours enregistré dans ton espace. Tu peux le retrouver et le réviser.';
+        _message = _shareWithCommunity
+            ? 'Cours enregistré dans ton espace et proposé à la bibliothèque commune. Il sera vérifié avant diffusion.'
+            : 'Cours enregistré dans ton espace privé. Tu peux le retrouver et le réviser.';
       });
     } catch (_) {
       setState(() => _message = 'La sauvegarde a échoué. Vérifie ta connexion ou réessaie.');
@@ -206,6 +216,16 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
           alignLabelWithHint: true, labelText: 'Texte reconnu ou texte du cours à coller ici',
           hintText: 'Vérifie les mots, dates, formules et définitions avant de sauvegarder.',
           border: OutlineInputBorder())),
+      const SizedBox(height: 8),
+      Card(
+        child: CheckboxListTile(
+          value: _shareWithCommunity,
+          onChanged: _busy ? null : (value) => setState(() => _shareWithCommunity = value ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text('Proposer une copie à la bibliothèque commune'),
+          subtitle: const Text('Facultatif. Ton cours personnel reste privé. Seule une copie est envoyée après ton accord. Vérifie qu’elle ne contient aucun nom, photo, numéro ou renseignement personnel. La copie sera contrôlée avant d’être proposée aux autres élèves.'),
+        ),
+      ),
       const SizedBox(height: 12),
       FilledButton.icon(onPressed: _busy ? null : _save,
         icon: const Icon(Icons.auto_fix_high_rounded), label: const Text('Organiser et enregistrer mon cours')),
