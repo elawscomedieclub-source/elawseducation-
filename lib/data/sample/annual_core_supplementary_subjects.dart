@@ -5,12 +5,13 @@ import '../models/models.dart';
 /// progressions et manuels officiels avant certification par niveau.
 class SupplementarySubjectSpec {
   final SchoolLevel level;
+  final SchoolTrack? track;
   final String code, name, iconName, colorHex;
   final List<String> topics, summaries, contents, questions, explanations, keyPoints;
   final List<List<String>> options;
   final List<int> correctIndexes;
   const SupplementarySubjectSpec({
-    required this.level, required this.code, required this.name,
+    required this.level, this.track, required this.code, required this.name,
     required this.iconName, required this.colorHex, required this.topics,
     required this.summaries, required this.contents, required this.questions,
     required this.options, required this.correctIndexes, required this.explanations,
@@ -57,6 +58,13 @@ const _cmScience = [
   ['Matière, énergie et électricité', 'Identifier des propriétés de la matière et des formes d’énergie.', 'Les matériaux ont des propriétés différentes. L’énergie peut être lumineuse, thermique, sonore ou électrique. Un circuit pédagogique doit être étudié avec une source basse tension et sous supervision.', 'Quel objet peut être conducteur dans un circuit ?', 'Un fil métallique', 'Un morceau de bois sec', 'Un morceau de plastique', 0, 'Un fil métallique conduit généralement le courant.', 'Observer la matière et les formes d’énergie.'],
   ['Environnement et ressources', 'Comprendre les équilibres du milieu et les gestes de protection.', 'Les êtres vivants dépendent de l’eau, du sol, de l’air et des autres organismes. La pollution et la dégradation des sols perturbent les milieux. Réduire les déchets et préserver la végétation aide à les protéger.', 'Quel geste protège le sol ?', 'Maintenir une couverture végétale', 'Brûler tous les déchets sur place', 'Retirer toutes les plantes', 0, 'La végétation limite le ruissellement et l’érosion.', 'Comprendre les milieux et préserver les ressources.'],
 ];
+
+const _premiereEnglish = [
+  ['Tenses and narration', 'Choose present, past and future forms to describe events precisely.', 'The present perfect links a past action to the present. The past perfect describes an action completed before another past event. Use the past simple for completed events and future forms according to intention, prediction or arrangement.', 'Choose the correct form: By the time we arrived, the lesson…', 'had started', 'has start', 'will starting', 0, 'The past perfect marks an action completed before another past event.', 'Use tenses to express sequence and time.'],
+  ['Passive voice and reported speech', 'Transform statements and report information accurately.', 'The passive is formed with be and the past participle. Reported speech may require changes to pronouns, time expressions and verb forms. Reported questions use statement word order.', 'Choose the correct passive sentence.', 'The bridge was built in 2010.', 'The bridge built in 2010.', 'The bridge was build in 2010.', 0, 'Was built is the correct past passive form.', 'Use passive structures and reported speech.'],
+  ['Argumentation and written expression', 'Develop a clear opinion supported by reasons and examples.', 'An argumentative text presents an issue, states a position, develops reasons and examples, considers another point of view and concludes. Connectors such as however, therefore and furthermore clarify the reasoning.', 'Which connector introduces a contrast?', 'However', 'Furthermore', 'For example', 0, 'However introduces a contrast or reservation.', 'Organise and support an argument.'],
+];
+
 const _cmEnglish = [
   ['Daily life and communication', 'Describe routines, people and familiar activities in simple English.', 'Use the present simple to describe habits: I go to school. She studies every day. Pay attention to the third-person -s and use time expressions to organize a routine.', 'Choose the correct sentence.', 'She goes to school.', 'She go to school.', 'She going school.', 0, 'With she, he or it, the present simple usually takes -s.', 'Describe routines with the present simple.'],
   ['Places, directions and descriptions', 'Ask for and give simple information about places.', 'Use there is and there are to describe places. Use prepositions such as next to, behind and between. Give directions with clear imperatives and polite expressions.', 'Which phrase asks politely for directions?', 'Could you show me the way?', 'I am a pencil.', 'Yesterday blue quickly.', 0, 'Could you show me the way? is a polite request.', 'Describe places and give directions.'],
@@ -109,18 +117,21 @@ List<SupplementarySubjectSpec> _buildCollegeSpecs() {
 
 List<SupplementarySubjectSpec> _buildLyceeSpecs() {
   const levels = [SchoolLevel.seconde, SchoolLevel.premiere, SchoolLevel.terminale];
-  return levels.map((level) => _spec(
+  final result = levels.map((level) => _spec(
     level, 'eps', 'Éducation physique et sportive', 'activity', '0F766E', _eps,
   )).toList();
+  result.add(_spec(SchoolLevel.premiere, 'core_english_premiere', 'Anglais', 'translate', '00897B', _premiereEnglish));
+  result.add(_spec(SchoolLevel.terminale, 'core_english_terminale_literary', 'Anglais — Terminale A4', 'translate', '00897B', _premiereEnglish, track: SchoolTrack.generalLiterary));
+  return result;
 }
 
 SupplementarySubjectSpec _spec(
   SchoolLevel level, String code, String name, String icon, String color,
-  List<List<Object>> source,
+  List<List<Object>> source, {SchoolTrack? track}
 ) {
   final suffix = level.name;
   return SupplementarySubjectSpec(
-    level: level, code: 'supp_${suffix}_${code}', name: name,
+    level: level, track: track, code: 'supp_${suffix}_${code}', name: name,
     iconName: icon, colorHex: color,
     topics: source.map((row) => row[0] as String).toList(),
     summaries: source.map((row) => row[1] as String).toList(),
@@ -136,7 +147,7 @@ SupplementarySubjectSpec _spec(
 final supplementarySubjects = supplementarySubjectSpecs.map((spec) => Subject(
   id: spec.code, name: '${spec.name} — programme annuel ${spec.level.label}',
   iconName: spec.iconName, colorHex: spec.colorHex, level: spec.level,
-  totalChapters: spec.topics.length,
+  totalChapters: spec.topics.length, track: spec.track,
 )).toList();
 
 final supplementaryChapters = <Chapter>[
