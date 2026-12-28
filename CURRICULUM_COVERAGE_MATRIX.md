@@ -303,3 +303,20 @@ Le commit `b9465d5cb6173175eb153ca5d99d1beff44c04e9` a été compilé et publié
 À la suite de la lecture du programme de géographie de 4e (DPIP, août 2024), sept unités supplémentaires ont été intégrées à `annual_core_history_civics.dart`, portant la géographie 4e à neuf chapitres : repères et grands ensembles africains ; milieux et environnement ; agriculture et élevage ; industrie et ressources ; commerce ; transports et télécommunications ; croquis de synthèse. Chaque unité possède une leçon et trois exercices corrigés. La capacité annuelle de la matière a été portée à neuf chapitres.
 
 Les tests dédiés `geography_4e_coverage_test.dart` vérifient les thèmes, les trois exercices par unité et le volume annoncé. Les anciens tests de volume ont été ajustés au nouveau total du catalogue : 444 leçons et 1 332 exercices annuels principaux. Ces nombres sont des volumes de données, pas une preuve d'exhaustivité pédagogique. La progression officielle de 25 semaines doit encore être comparée point par point ; les croquis doivent être testés avec de vrais fonds de carte et leurs corrigés validés par un enseignant.
+
+
+## Compléments de matières transversales intégrés — 28 décembre 2026
+
+Les matières transversales qui manquaient dans le catalogue annuel ont été ajoutées sans recréer les matières déjà présentes dans les anciens parcours :
+
+| Cycle | Ajouts |
+|---|---|
+| Primaire CP1 à CM1 | Histoire-géographie, éducation artistique, éducation musicale et EPS |
+| Primaire CM2 | Éducation artistique, éducation musicale et EPS ; l’histoire-géographie existait déjà |
+| Collège 6e à 3e | Éducation artistique et EPS |
+| 6e | Éducation civique et morale, avec une progression adaptée au collège |
+| Lycée Seconde à Terminale | EPS |
+
+Le complément représente **35 entrées de matières, 105 chapitres, 105 leçons et 315 exercices corrigés**. Chaque matière ajoutée comprend une séquence dans chacun des trois trimestres et chaque leçon dispose de trois questions corrigées.
+
+Les matières déjà présentes (français, mathématiques, sciences, anglais, etc.) ont été conservées dans leurs catalogues existants pour éviter les doublons. Les nouveaux contenus constituent une base structurée de démarrage : ils doivent encore être rapprochés des progressions officielles détaillées et relus par des enseignants, notamment pour les nouveaux programmes d’EPS.

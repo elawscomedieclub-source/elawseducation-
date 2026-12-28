@@ -1,14 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/data/sample/annual_core_physics.dart';
+import 'package:proftogo/data/sample/sample_data.dart';
 
 void main() {
   group('Catalogue annuel de physique-chimie — cohérence des effectifs', () {
-    test('le nombre de chapitres affiché correspond aux chapitres réels', () {
+    test('le nombre de chapitres affiché correspond aux chapitres annuels et aux chapitres existants', () {
       expect(annualPhysicsSubjects, isNotEmpty);
       for (final subject in annualPhysicsSubjects) {
         final actualCount = annualPhysicsChapters
-            .where((chapter) => chapter.subjectId == subject.id)
-            .length;
+                .where((chapter) => chapter.subjectId == subject.id)
+                .length +
+            demoChapters.where((chapter) => chapter.subjectId == subject.id).length;
         expect(subject.totalChapters, greaterThanOrEqualTo(actualCount), reason: subject.id);
       }
     });

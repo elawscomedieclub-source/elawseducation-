@@ -16,7 +16,7 @@ void main() {
           expect(lesson, hasLength(1), reason: chapter.id);
           final exercises = supplementaryExercises
               .where((item) => item.lessonId == lesson.single.id).toList();
-          expect(exercises, hasLength(1), reason: lesson.single.id);
+          expect(exercises, hasLength(3), reason: lesson.single.id);
           for (final exercise in exercises) {
             expect(exercise.options, hasLength(3), reason: exercise.id);
             expect(exercise.correctIndex,
