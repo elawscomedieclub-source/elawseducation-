@@ -45,23 +45,23 @@ class PedagogicalIntelligenceService {
       final sample = entry.value.take(20).toList();
       final errors = sample.where((a) => !a.isCorrect).length;
       final percent = ((sample.length - errors) / sample.length * 100).round();
-      if (sample.length < 3) {
+      if (errors >= 2 && errors / sample.length >= .4) {
+        insights.add(PedagogicalInsight(
+          lessonId: entry.key, attempts: sample.length, errors: errors,
+          successPercent: percent, status: 'À renforcer',
+          recommendation: 'Reprends la leçon, étudie un exemple corrigé puis refais des exercices variés.',
+        ));
+      } else if (sample.length < 5) {
         insights.add(PedagogicalInsight(
           lessonId: entry.key, attempts: sample.length, errors: errors,
           successPercent: percent, status: 'À observer',
           recommendation: 'Fais encore quelques exercices pour obtenir un conseil fiable.',
         ));
-      } else if (sample.length >= 5 && percent >= 80) {
+      } else if (percent >= 80) {
         insights.add(PedagogicalInsight(
           lessonId: entry.key, attempts: sample.length, errors: errors,
           successPercent: percent, status: 'Acquis à confirmer',
           recommendation: 'Passe à une notion suivante et programme une révision espacée.',
-        ));
-      } else if (errors >= 2 && errors / sample.length >= .4) {
-        insights.add(PedagogicalInsight(
-          lessonId: entry.key, attempts: sample.length, errors: errors,
-          successPercent: percent, status: 'À renforcer',
-          recommendation: 'Reprends la leçon, étudie un exemple corrigé puis refais des exercices variés.',
         ));
       } else {
         insights.add(PedagogicalInsight(
