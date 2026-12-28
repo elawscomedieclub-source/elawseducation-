@@ -160,6 +160,10 @@ class ScannedCourseService {
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null) {
+      // Le document reste attaché à l'UID capturé au début de l'opération.
+      // Si la session a changé avant l'écriture, on abandonne sans transférer
+      // le cours vers le compte qui vient de se connecter.
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
       await FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
@@ -171,6 +175,7 @@ class ScannedCourseService {
 
     final prefs = await SharedPreferences.getInstance();
     const key = 'proftogo_scanned_courses_guest';
+    if (FirebaseAuth.instance.currentUser != null) return;
     final items = prefs.getStringList(key) ?? <String>[];
     items.removeWhere((item) {
       try {
@@ -190,6 +195,7 @@ class ScannedCourseService {
       'organizedText': course.organizedText,
       'updatedAt': course.updatedAt.toIso8601String(),
     }));
+    if (FirebaseAuth.instance.currentUser != null) return;
     await prefs.setStringList(key, items);
   }
 
@@ -203,12 +209,20 @@ class ScannedCourseService {
           .orderBy('updatedAt', descending: true)
           .limit(100)
           .get();
+      // Une réponse réseau tardive de l'ancien compte ne doit jamais alimenter
+      // l'écran du nouvel élève après une déconnexion/reconnexion.
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        return <ScannedCourse>[];
+      }
       return snapshot.docs
           .map((doc) => ScannedCourse.fromMap(doc.id, doc.data()))
           .toList();
     }
 
     final prefs = await SharedPreferences.getInstance();
+    if (FirebaseAuth.instance.currentUser != null) {
+      return <ScannedCourse>[];
+    }
     final items =
         prefs.getStringList('proftogo_scanned_courses_guest') ?? <String>[];
     final courses = <ScannedCourse>[];
