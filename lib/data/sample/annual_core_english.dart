@@ -21,7 +21,7 @@ class AnnualEnglishUnit {
     required this.summary, required this.content, required this.keyPoints,
     required this.questions,
   });
-  String get subjectId => 'core_english_$code';
+  String get subjectId => switch (level) { SchoolLevel.cp1 => 'cp1_en', SchoolLevel.cp2 => 'cp2_en', SchoolLevel.ce1 => 'ce1_en', SchoolLevel.ce2 => 'ce2_en', SchoolLevel.cm1 => 'cm1_en', SchoolLevel.cm2 => 'cm2_en', _ => 'core_english_$code' };
   String get chapterId => 'core_english_${code}_unit_${unitOrder}';
   List<Exercise> get exercises => questions.map((q) => Exercise(
     id: q.id, lessonId: lessonId, question: q.question, options: q.options,
@@ -229,7 +229,7 @@ final annualEnglishSubjects = SchoolLevel.values.take(6).map((level) {
     _ => 'primary',
   };
   return Subject(
-    id: 'core_english_$code', name: 'Anglais', iconName: 'translate',
+    id: switch (level) { SchoolLevel.cp1 => 'cp1_en', SchoolLevel.cp2 => 'cp2_en', SchoolLevel.ce1 => 'ce1_en', SchoolLevel.ce2 => 'ce2_en', SchoolLevel.cm1 => 'cm1_en', SchoolLevel.cm2 => 'cm2_en', _ => 'core_english_$code' }, name: 'Anglais', iconName: 'translate',
     colorHex: '006A4E', level: level, totalChapters: 3,
   );
 }).toList();
