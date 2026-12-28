@@ -57,5 +57,12 @@ void main() {
       final source = File('lib/core/student_profile_cloud_service.dart').readAsStringSync();
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return null;'));
     });
+
+    test('evaluation cloud operations stay bound to the captured account UID', () {
+      final source = File('lib/core/evaluation_service.dart').readAsStringSync();
+      expect(source, contains(".doc(uid)\n        .collection('evaluations')"));
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n          return <EvaluationRecord>[];'));
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return;'));
+    });
   });
 }
