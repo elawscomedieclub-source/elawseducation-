@@ -139,7 +139,13 @@ class ProgressService {
         }
       } catch (_) {
         // L'historique local reste disponible si le réseau est indisponible.
+        if (FirebaseAuth.instance.currentUser?.uid != uid) {
+          return <ExerciseAttemptRecord>[];
+        }
       }
+    }
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      return <ExerciseAttemptRecord>[];
     }
     return records;
   }
@@ -208,12 +214,12 @@ class ProgressService {
     final merged = await _mergeLearningMap(
       kind: 'vocal', local: decodedMap, uid: uid,
     );
-    if (FirebaseAuth.instance.currentUser?.uid == uid) {
-      await prefs.setString(
-        localStorageKey('proftogo_vocal_part_progress', uid),
-        jsonEncode(merged),
-      );
-    }
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
+    await prefs.setString(
+      localStorageKey('proftogo_vocal_part_progress', uid),
+      jsonEncode(merged),
+    );
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return {};
     return merged.map((key, value) => MapEntry(
       key, value is Map<String, dynamic> ? value : <String, dynamic>{},
     ));
@@ -681,7 +687,13 @@ class ProgressService {
         correctExerciseIds: local.correctExerciseIds,
         expectedUid: uid,
       );
-      if (FirebaseAuth.instance.currentUser?.uid != uid) return local;
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        return const ProgressSnapshot(
+          answeredExerciseIds: <String>{},
+          correctExerciseIds: <String>{},
+          xp: 0,
+        );
+      }
       if (cloudMerge == null) return local;
       final merged = ProgressSnapshot(
         answeredExerciseIds: cloudMerge.progress.answeredExerciseIds,
@@ -689,8 +701,22 @@ class ProgressService {
         xp: cloudMerge.progress.xp,
       );
       await _saveLocal(prefs, merged, uid);
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        return const ProgressSnapshot(
+          answeredExerciseIds: <String>{},
+          correctExerciseIds: <String>{},
+          xp: 0,
+        );
+      }
       return merged;
     } catch (_) {
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        return const ProgressSnapshot(
+          answeredExerciseIds: <String>{},
+          correctExerciseIds: <String>{},
+          xp: 0,
+        );
+      }
       return local;
     }
   }
