@@ -441,22 +441,41 @@ class _SupportDiagramPainter extends CustomPainter {
         label('Nord',151,35); label('Sud',155,178); break;
       case _SupportVisual.togoMap:
         label('AFRIQUE DE L’OUEST — REPÈRE SCHÉMATIQUE',12,4,width:330,font:12);
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(139,47,82,133),const Radius.circular(12)),fill);
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(139,47,82,133),const Radius.circular(12)),ink);
+        final togoOutline=Path()
+          ..moveTo(158,47)..lineTo(202,47)..lineTo(196,75)..lineTo(207,99)
+          ..lineTo(197,126)..lineTo(205,151)..lineTo(188,180)
+          ..lineTo(162,173)..lineTo(154,145)..lineTo(164,116)
+          ..lineTo(154,86)..close();
+        canvas.drawPath(togoOutline,fill);
+        canvas.drawPath(togoOutline,ink);
         label('BURKINA FASO',125,24,width:115,font:10);
-        label('GHANA',48,96,width:70); label('TOGO',157,101,width:55,font:14);
+        label('GHANA',48,96,width:70); label('TOGO',158,101,width:55,font:14);
         label('BÉNIN',245,96,width:70); label('GOLFE DE GUINÉE',116,190,width:150,font:11);
         arrow(const Offset(180,44),const Offset(180,30),teal);
-        label('N',174,13,font:12); label('Lomé',180,156,width:55,font:10);
-        canvas.drawCircle(const Offset(180,169),4,orange); break;
+        label('N',174,13,font:12); label('Lomé',181,151,width:55,font:10);
+        canvas.drawCircle(const Offset(181,165),4,orange); break;
       case _SupportVisual.magnet:
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(80,45,200,78),const Radius.circular(16)),fill);
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(80,45,100,78),const Radius.circular(16)),Paint()..color=const Color(0xFFCB4D4D)..style=PaintingStyle.fill);
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(180,45,100,78),const Radius.circular(16)),Paint()..color=const Color(0xFF347CC2)..style=PaintingStyle.fill);
-        label('N',120,72,width:25,font:22); label('S',220,72,width:25,font:22);
-        label('Pôles opposés : attraction',75,145,width:220);
-        arrow(const Offset(65,184),const Offset(145,184),teal); arrow(const Offset(295,184),const Offset(215,184),teal);
-        label('Deux pôles identiques se repoussent',65,202,width:250,font:10); break;
+        label('PÔLES OPPOSÉS : ATTRACTION',78,4,width:220,font:11);
+        canvas.drawRect(const Rect.fromLTWH(34,34,92,35),Paint()..color=const Color(0xFFCB4D4D));
+        canvas.drawRect(const Rect.fromLTWH(126,34,92,35),Paint()..color=const Color(0xFF347CC2));
+        canvas.drawRect(const Rect.fromLTWH(222,34,92,35),Paint()..color=const Color(0xFFCB4D4D));
+        canvas.drawRect(const Rect.fromLTWH(222,34,92,35),ink);
+        canvas.drawRect(const Rect.fromLTWH(34,34,184,35),ink);
+        label('N',72,42,width:25,font:18); label('S',164,42,width:25,font:18);
+        label('N',256,42,width:25,font:18);
+        arrow(const Offset(220,51),const Offset(222,51),teal);
+        label('PÔLES IDENTIQUES : RÉPULSION',65,104,width:250,font:11);
+        canvas.drawRect(const Rect.fromLTWH(34,137,92,35),Paint()..color=const Color(0xFFCB4D4D));
+        canvas.drawRect(const Rect.fromLTWH(126,137,92,35),Paint()..color=const Color(0xFF347CC2));
+        canvas.drawRect(const Rect.fromLTWH(222,137,92,35),Paint()..color=const Color(0xFF347CC2));
+        canvas.drawRect(const Rect.fromLTWH(314,137,12,35),Paint()..color=const Color(0xFFCB4D4D));
+        canvas.drawRect(const Rect.fromLTWH(34,137,184,35),ink);
+        canvas.drawRect(const Rect.fromLTWH(222,137,104,35),ink);
+        label('N',72,145,width:25,font:18); label('S',164,145,width:25,font:18);
+        label('S',256,145,width:25,font:18);
+        arrow(const Offset(216,154),const Offset(190,154),teal);
+        arrow(const Offset(220,154),const Offset(246,154),teal);
+        label('Même pôle face à face : les aimants s’éloignent.',47,190,width:270,font:10); break;
       case _SupportVisual.sound:
         canvas.drawCircle(const Offset(48,112),22,fill); canvas.drawCircle(const Offset(48,112),22,ink); label('source',23,145,width:55,font:10);
         for(int i=0;i<4;i++){canvas.drawArc(Rect.fromCircle(center:const Offset(65,112),radius:30+i*19),-0.95,1.9,false,blue..strokeWidth=2.2);}
