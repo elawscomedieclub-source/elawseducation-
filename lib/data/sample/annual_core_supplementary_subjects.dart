@@ -40,18 +40,6 @@ const _music = [
   ['Découvrir les instruments', 'Reconnaître quelques familles d’instruments et leurs sons.', 'Les instruments peuvent être frappés, frottés, pincés ou soufflés. On distingue notamment les percussions, les cordes et les instruments à vent.', 'Quel instrument est une percussion ?', 'Le tambour', 'La flûte', 'La guitare', 0, 'Le tambour produit un son lorsqu’on le frappe.', 'Identifier les familles d’instruments.'],
 ];
 
-const _premiereEnglish = [
-  ['Tenses and narration', 'Choose present, past and future forms to describe events precisely.', 'The present perfect links a past action to the present. The past perfect describes an action completed before another past event. Use the past simple for completed events and future forms according to intention, prediction or arrangement.', 'Choose the correct form: By the time we arrived, the lesson…', 'had started', 'has start', 'will starting', 0, 'The past perfect marks an action completed before another past event.', 'Use tenses to express sequence and time.'],
-  ['Passive voice and reported speech', 'Transform statements and report information accurately.', 'The passive is formed with be and the past participle. Reported speech may require changes to pronouns, time expressions and verb forms. Reported questions use statement word order.', 'Choose the correct passive sentence.', 'The bridge was built in 2010.', 'The bridge built in 2010.', 'The bridge was build in 2010.', 0, 'Was built is the correct past passive form.', 'Use passive structures and reported speech.'],
-  ['Argumentation and written expression', 'Develop a clear opinion supported by reasons and examples.', 'An argumentative text presents an issue, states a position, develops reasons and examples, considers another point of view and concludes. Connectors such as however, therefore and furthermore clarify the reasoning.', 'Which connector introduces a contrast?', 'However', 'Furthermore', 'For example', 0, 'However introduces a contrast or reservation.', 'Organise and support an argument.'],
-];
-
-const _cmEnglish = [
-  ['Daily life and communication', 'Describe routines, people and familiar activities in simple English.', 'Use the present simple to describe habits: I go to school. She studies every day. Pay attention to the third-person -s and use time expressions to organize a routine.', 'Choose the correct sentence.', 'She goes to school.', 'She go to school.', 'She going school.', 0, 'With she, he or it, the present simple usually takes -s.', 'Describe routines with the present simple.'],
-  ['Places, directions and descriptions', 'Ask for and give simple information about places.', 'Use there is and there are to describe places. Use prepositions such as next to, behind and between. Give directions with clear imperatives and polite expressions.', 'Which phrase asks politely for directions?', 'Could you show me the way?', 'I am a pencil.', 'Yesterday blue quickly.', 0, 'Could you show me the way? is a polite request.', 'Describe places and give directions.'],
-  ['Reading and writing short texts', 'Understand a short text and write a connected paragraph.', 'Read the title and identify the main idea. Find supporting details, then write a short paragraph with a beginning, linked ideas and a clear ending. Check spelling and punctuation.', 'What helps organize a paragraph?', 'A clear order of ideas', 'Random unrelated sentences', 'Only capital letters', 0, 'A clear order makes a paragraph coherent.', 'Read for meaning and write connected ideas.'],
-];
-
 const _eps = [
   ['Échauffement et sécurité', 'Préparer son corps avant une activité physique.', 'L’échauffement prépare progressivement les muscles et les articulations. Il faut respecter les consignes, adapter l’effort à ses capacités et s’hydrater.', 'Pourquoi s’échauffer avant un effort ?', 'Pour préparer le corps', 'Pour se fatiguer avant de commencer', 'Pour éviter de suivre les consignes', 0, 'L’échauffement prépare progressivement le corps.', 'S’échauffer et respecter les règles de sécurité.'],
   ['Coordination et déplacements', 'Améliorer l’équilibre, la coordination et les déplacements.', 'Courir, sauter, lancer et changer de direction développent différentes habiletés. Les exercices se font dans un espace dégagé, en respectant les distances et les autres.', 'Quelle qualité est développée par des exercices d’équilibre ?', 'La coordination', 'La mémoire des dates', 'La couleur', 0, 'Les exercices d’équilibre développent la coordination motrice.', 'Se déplacer et coordonner ses mouvements.'],
@@ -93,8 +81,6 @@ List<SupplementarySubjectSpec> _buildLyceeSpecs() {
   final result = levels.map((level) => _spec(
     level, 'eps', 'Éducation physique et sportive', 'activity', '0F766E', _eps,
   )).toList();
-  result.add(_spec(SchoolLevel.premiere, 'core_english_premiere', 'Anglais', 'translate', '00897B', _premiereEnglish));
-  result.add(_spec(SchoolLevel.terminale, 'core_english_terminale_literary', 'Anglais — Terminale A4', 'translate', '00897B', _premiereEnglish, track: SchoolTrack.generalLiterary));
   return result;
 }
 
