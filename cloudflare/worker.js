@@ -185,6 +185,7 @@ export default {
    }
    if(url.pathname==="/api/admin/usage" && request.method==="GET"){
     await requireAdmin(request,env);
+    const d1=database(env);
     const rows=await d1.prepare("SELECT d.day_key, d.logins,d.sessions,d.unique_users,d.total_seconds FROM usage_daily d ORDER BY day_key DESC LIMIT 7").all();
     const today=dayKey();
     const t=rows.results.find(r=>r.day_key===today)||{day_key:today,logins:0,sessions:0,unique_users:0,total_seconds:0};
