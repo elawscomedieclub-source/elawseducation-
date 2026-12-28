@@ -3,7 +3,32 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
 /// Envoi volontaire d'une copie pédagogique vers la file de validation.
+class SharedCourseResource {
+  final String id, level, subject, chapter, title, content;
+  const SharedCourseResource({required this.id, required this.level, required this.subject, required this.chapter, required this.title, required this.content});
+}
+
 class SharedCourseContributionService {
+  static Future<List<SharedCourseResource>> loadLibrary({required String level, required String subject}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw StateError('Connecte-toi pour consulter les cours communs.');
+    final token = await user.getIdToken();
+    final uri = Uri.parse(_endpoint.replaceFirst('/api/courses/contribute', '/api/courses/library'))
+        .replace(queryParameters: {'level': level.trim(), 'subject': subject.trim()});
+    final response = await http.get(uri, headers: {'Authorization': 'Bearer $token'})
+        .timeout(const Duration(seconds: 25));
+    if (response.statusCode != 200) throw StateError('La bibliothèque commune est indisponible.');
+    final decoded = jsonDecode(response.body);
+    final rows = decoded is Map && decoded['courses'] is List ? decoded['courses'] as List : const [];
+    return rows.whereType<Map>().map((row) => SharedCourseResource(
+      id: row['id']?.toString() ?? '',
+      level: row['level']?.toString() ?? '',
+      subject: row['subject']?.toString() ?? '',
+      chapter: row['chapter']?.toString() ?? '',
+      title: row['title']?.toString() ?? 'Cours partagé',
+      content: row['content']?.toString() ?? '',
+    )).toList();
+  }
   static const String _endpoint = 'https://proftogo-api.proftogo-metrics.workers.dev/api/courses/contribute';
 
   static String sanitize(String value) {
