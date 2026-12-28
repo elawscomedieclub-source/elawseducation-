@@ -113,6 +113,11 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
       setState(() => _message = 'Le cours dépasse 80 000 caractères. Enregistre-le en plusieurs chapitres.');
       return;
     }
+    if (_shareWithCommunity &&
+        (_level.text.trim().isEmpty || _subject.text.trim().isEmpty || _chapter.text.trim().isEmpty)) {
+      setState(() => _message = 'Pour proposer ton cours à tous, précise la classe, la matière et le chapitre.');
+      return;
+    }
     setState(() { _busy = true; _message = 'Organisation et sauvegarde du cours…'; });
     try {
       final now = DateTime.now();
@@ -128,19 +133,23 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
         updatedAt: now,
       );
       await ScannedCourseService.save(course);
+      var shareMessage = '';
       if (_shareWithCommunity) {
-        await SharedCourseContributionService.submit(
-          level: course.level, subject: course.subject, chapter: course.chapter,
-          title: course.title, content: course.originalText,
-        );
+        try {
+          await SharedCourseContributionService.submit(
+            level: course.level, subject: course.subject, chapter: course.chapter,
+            title: course.title, content: course.originalText,
+          );
+          shareMessage = ' Proposition envoyée pour vérification avant diffusion.';
+        } catch (error) {
+          shareMessage = ' Le cours reste enregistré dans ton espace, mais le partage a échoué : ${error.toString().replaceFirst('Bad state: ', '')}';
+        }
       }
       await _refresh();
       if (!mounted) return;
       setState(() {
         _title.clear(); _level.clear(); _subject.clear(); _chapter.clear(); _text.clear(); _imagePath = null;
-        _message = _shareWithCommunity
-            ? 'Cours enregistré dans ton espace et proposé à la bibliothèque commune. Il sera vérifié avant diffusion.'
-            : 'Cours enregistré dans ton espace privé. Tu peux le retrouver et le réviser.';
+        _message = 'Cours enregistré dans ton espace privé. Tu peux le retrouver et le réviser.' + shareMessage;
       });
     } catch (_) {
       setState(() => _message = 'La sauvegarde a échoué. Vérifie ta connexion ou réessaie.');
