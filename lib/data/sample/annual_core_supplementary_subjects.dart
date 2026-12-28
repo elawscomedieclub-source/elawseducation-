@@ -46,7 +46,7 @@ const _eps = [
   ['Jeux collectifs et fair-play', 'Coopérer, respecter les règles et accepter les résultats.', 'Un jeu collectif demande de coopérer, communiquer et respecter les règles. Le fair-play consiste à respecter partenaires, adversaires et arbitre, quel que soit le résultat.', 'Que signifie le fair-play ?', 'Respecter les règles et les personnes', 'Tricher pour gagner', 'Refuser le résultat', 0, 'Le fair-play repose sur le respect et l’honnêteté.', 'Coopérer et respecter les règles.'],
 ];
 
-const supplementarySubjectSpecs = <SupplementarySubjectSpec>[
+final supplementarySubjectSpecs = <SupplementarySubjectSpec>[
   ..._buildPrimarySpecs(),
   ..._buildCollegeSpecs(),
   ..._buildLyceeSpecs(),
