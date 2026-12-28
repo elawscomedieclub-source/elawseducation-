@@ -296,3 +296,10 @@ Le commit `b9465d5cb6173175eb153ca5d99d1beff44c04e9` a été compilé et publié
 - analyse statique : terminée sans bloquer la compilation, mais plusieurs avertissements et informations restent à nettoyer (variables inutilisées, branches de switch inaccessibles, API dépréciées et style Dart).
 
 **Limite de validation :** les tests automatisés vérifient la structure et la cohérence des données, pas l'exactitude pédagogique de chaque leçon ni la conformité exhaustive aux programmes officiels. La synchronisation Firestore des acquis vocaux et de lecture n'est pas encore déclarée opérationnelle en production : les règles `firestore.rules` doivent être déployées sur le projet Firebase, puis les échanges entre deux appareils et l'isolation entre comptes doivent être testés réellement.
+
+
+### Extension du catalogue de Géographie 4e — 28 décembre 2026
+
+À la suite de la lecture du programme de géographie de 4e (DPIP, août 2024), sept unités supplémentaires ont été intégrées à `annual_core_history_civics.dart`, portant la géographie 4e à neuf chapitres : repères et grands ensembles africains ; milieux et environnement ; agriculture et élevage ; industrie et ressources ; commerce ; transports et télécommunications ; croquis de synthèse. Chaque unité possède une leçon et trois exercices corrigés. La capacité annuelle de la matière a été portée à neuf chapitres.
+
+Les tests dédiés `geography_4e_coverage_test.dart` vérifient les thèmes, les trois exercices par unité et le volume annoncé. Les anciens tests de volume ont été ajustés au nouveau total du catalogue : 444 leçons et 1 332 exercices annuels principaux. Ces nombres sont des volumes de données, pas une preuve d'exhaustivité pédagogique. La progression officielle de 25 semaines doit encore être comparée point par point ; les croquis doivent être testés avec de vrais fonds de carte et leurs corrigés validés par un enseignant.
