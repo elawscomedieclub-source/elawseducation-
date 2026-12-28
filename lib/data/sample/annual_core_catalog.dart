@@ -28,6 +28,7 @@ import 'annual_core_seconde_english.dart' as secondeEnglish;
 import 'annual_core_terminale_comptabilite_g2.dart' as terminaleComptabiliteG2;
 import 'annual_core_terminale_g2_gestion.dart' as terminaleG2Gestion;
 import 'annual_technical_preparation.dart' as technicalPreparation;
+import 'annual_core_supplementary_subjects.dart' as supplementary;
 
 /// Matières du programme principal ajoutées à la banque de cours, séparées
 /// des leçons bonus et regroupées pour les écrans communs de ProfTogo.
@@ -75,6 +76,7 @@ final annualCoreSubjects = <Subject>[
   Subject(id:'core_compta_terminale_g2',name:'Comptabilité — Terminale G2 (tertiaire)',iconName:'calculator',colorHex:'1976D2',level:SchoolLevel.terminale,track:SchoolTrack.technicalTertiary,series:'G2',totalChapters:6),
   terminaleG2Gestion.annualTerminaleG2GestionSubject,
   ...technicalPreparation.technicalPreparationSubjects,
+  ...supplementary.supplementarySubjects,
 ];
 final annualCoreChapters = <Chapter>[
   ...english.annualEnglishChapters,
@@ -124,6 +126,7 @@ final annualCoreChapters = <Chapter>[
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Chapters,
   ...terminaleG2Gestion.annualTerminaleG2GestionChapters,
   ...technicalPreparation.technicalPreparationChapters,
+  ...supplementary.supplementaryChapters,
 ];
 final annualCoreLessons = <Lesson>[
   ...english.annualEnglishLessons,
@@ -156,6 +159,7 @@ final annualCoreLessons = <Lesson>[
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Lessons,
   ...terminaleG2Gestion.annualTerminaleG2GestionLessons,
   ...technicalPreparation.technicalPreparationLessons,
+  ...supplementary.supplementaryLessons,
 ];
 final annualCoreExercises = <Exercise>[
   ...english.annualEnglishExercises,
@@ -188,4 +192,5 @@ final annualCoreExercises = <Exercise>[
   ...terminaleComptabiliteG2.annualTerminaleComptabiliteG2Exercises,
   ...terminaleG2Gestion.annualTerminaleG2GestionExercises,
   ...technicalPreparation.technicalPreparationExercises,
+  ...supplementary.supplementaryExercises,
 ];
