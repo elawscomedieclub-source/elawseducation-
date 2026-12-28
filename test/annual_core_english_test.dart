@@ -189,10 +189,10 @@ void main() {
     expect(annualScienceLessons, hasLength(12));
     expect(annualScienceExercises, hasLength(36));
     expect(annualCoreSubjects, hasLength(96));
-    expect(annualCoreLessons, hasLength(437));
-    expect(annualCoreExercises, hasLength(1311));
-    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(437));
-    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1311));
+    expect(annualCoreLessons, hasLength(444));
+    expect(annualCoreExercises, hasLength(1332));
+    expect(annualCoreLessons.map((l) => l.id).toSet(), hasLength(444));
+    expect(annualCoreExercises.map((e) => e.id).toSet(), hasLength(1332));
   });
 
   test('Seconde C and D physics and chemistry are included as core lessons', () {
@@ -372,12 +372,12 @@ void main() {
   });
 
   test('history, geography and civics are standard middle-school courses', () {
-    expect(annualHistoryCivicsUnits, hasLength(22));
-    expect(annualHistoryCivicsLessons, hasLength(22));
-    expect(annualHistoryCivicsExercises, hasLength(66));
+    expect(annualHistoryCivicsUnits, hasLength(29));
+    expect(annualHistoryCivicsLessons, hasLength(29));
+    expect(annualHistoryCivicsExercises, hasLength(87));
     expect(annualHistoryCivicsSubjects, hasLength(6));
-    expect(annualHistoryCivicsLessons.map((l) => l.id).toSet(), hasLength(22));
-    expect(annualHistoryCivicsExercises.map((e) => e.id).toSet(), hasLength(66));
+    expect(annualHistoryCivicsLessons.map((l) => l.id).toSet(), hasLength(29));
+    expect(annualHistoryCivicsExercises.map((e) => e.id).toSet(), hasLength(87));
     for (final unit in annualHistoryCivicsUnits) {
       expect(unit.content.trim(), isNotEmpty);
       expect(unit.exercises, hasLength(3));
