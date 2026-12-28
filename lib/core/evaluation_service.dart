@@ -65,12 +65,10 @@ class EvaluationService {
       ? 'proftogo_evaluation_history_guest'
       : 'proftogo_evaluation_history_user_$uid';
 
-  static CollectionReference<Map<String, dynamic>>? _cloudCollection() {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return null;
+  static CollectionReference<Map<String, dynamic>> _cloudCollection(String uid) {
     return FirebaseFirestore.instance
         .collection('users')
-        .doc(user.uid)
+        .doc(uid)
         .collection('evaluations');
   }
 
@@ -92,15 +90,15 @@ class EvaluationService {
       } catch (_) {}
     }
 
-    final collection = _cloudCollection();
-    if (collection != null) {
+    if (uid != null) {
+      final collection = _cloudCollection(uid);
       try {
         if (FirebaseAuth.instance.currentUser?.uid != uid) {
-          return byId.values.toList();
+          return <EvaluationRecord>[];
         }
         final snapshot = await collection.get();
         if (FirebaseAuth.instance.currentUser?.uid != uid) {
-          return byId.values.toList();
+          return <EvaluationRecord>[];
         }
         final cloudIds = snapshot.docs.map((doc) => doc.id).toSet();
         final batch = FirebaseFirestore.instance.batch();
@@ -111,9 +109,14 @@ class EvaluationService {
             hasLocalRecordsToUpload = true;
           }
         }
-        if (hasLocalRecordsToUpload &&
-            FirebaseAuth.instance.currentUser?.uid == uid) {
+        if (hasLocalRecordsToUpload) {
+          if (FirebaseAuth.instance.currentUser?.uid != uid) {
+            return <EvaluationRecord>[];
+          }
           await batch.commit();
+          if (FirebaseAuth.instance.currentUser?.uid != uid) {
+            return <EvaluationRecord>[];
+          }
         }
 
         for (final doc in snapshot.docs) {
@@ -130,9 +133,15 @@ class EvaluationService {
         return merged;
       } catch (_) {
         // L'historique de ce compte reste disponible hors connexion.
+        if (FirebaseAuth.instance.currentUser?.uid != uid) {
+          return <EvaluationRecord>[];
+        }
       }
     }
 
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      return <EvaluationRecord>[];
+    }
     final records = byId.values.toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     return records;
@@ -146,8 +155,7 @@ class EvaluationService {
     await prefs.remove(_keyForUser(uid));
     await prefs.remove('proftogo_evaluation_history');
     if (uid == null || FirebaseAuth.instance.currentUser?.uid != uid) return;
-    final collection = _cloudCollection();
-    if (collection == null) return;
+    final collection = _cloudCollection(uid);
     final snapshot = await collection.get();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     final batch = FirebaseFirestore.instance.batch();
@@ -186,9 +194,10 @@ class EvaluationService {
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await prefs.setStringList(localKey, raw);
 
-    final collection = _cloudCollection();
-    if (collection != null && FirebaseAuth.instance.currentUser?.uid == uid) {
+    if (uid != null && FirebaseAuth.instance.currentUser?.uid == uid) {
+      final collection = _cloudCollection(uid);
       try {
+        if (FirebaseAuth.instance.currentUser?.uid != uid) return;
         await collection.doc(record.cloudId).set(record.toJson());
       } catch (_) {
         // L'évaluation reste enregistrée localement en cas d'échec réseau.
