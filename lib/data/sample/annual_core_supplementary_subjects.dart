@@ -6,13 +6,14 @@ import '../models/models.dart';
 class SupplementarySubjectSpec {
   final SchoolLevel level;
   final String code, name, iconName, colorHex;
-  final List<String> topics, summaries, contents, questions, correctAnswers,
-      explanations, keyPoints;
+  final List<String> topics, summaries, contents, questions, explanations, keyPoints;
+  final List<List<String>> options;
+  final List<int> correctIndexes;
   const SupplementarySubjectSpec({
     required this.level, required this.code, required this.name,
     required this.iconName, required this.colorHex, required this.topics,
     required this.summaries, required this.contents, required this.questions,
-    required this.correctAnswers, required this.explanations,
+    required this.options, required this.correctIndexes, required this.explanations,
     required this.keyPoints,
   });
 }
@@ -92,7 +93,8 @@ SupplementarySubjectSpec _spec(
     summaries: source.map((row) => row[1] as String).toList(),
     contents: source.map((row) => row[2] as String).toList(),
     questions: source.map((row) => row[3] as String).toList(),
-    correctAnswers: source.map((row) => row[4] as String).toList(),
+    options: source.map((row) => [row[4] as String, row[5] as String, row[6] as String]).toList(),
+    correctIndexes: source.map((row) => row[7] as int).toList(),
     explanations: source.map((row) => row[8] as String).toList(),
     keyPoints: source.map((row) => row[9] as String).toList(),
   );
@@ -133,7 +135,7 @@ final supplementaryExercises = <Exercise>[
         id: '${spec.code}_exercise_${i + 1}',
         lessonId: '${spec.code}_lesson_${i + 1}',
         question: spec.questions[i],
-        options: [spec.correctAnswers[i], 'Une réponse incorrecte', 'Aucune de ces réponses'],
-        correctIndex: 0, explanation: spec.explanations[i],
+        options: spec.options[i],
+        correctIndex: spec.correctIndexes[i], explanation: spec.explanations[i],
       ),
 ];
