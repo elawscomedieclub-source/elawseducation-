@@ -283,6 +283,20 @@ jobs:
           text = gradle.read_text(encoding="utf-8")
           is_kts = gradle.suffix == ".kts"
 
+          # ML Kit Flutter references all script recognizer variants at runtime.
+          # Include the Chinese model artifact so R8 can resolve its Builder class.
+          if "com.google.mlkit:text-recognition-chinese" not in text:
+              if is_kts:
+                  if "dependencies {" in text:
+                      text = text.replace("dependencies {", 'dependencies {\\n    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")', 1)
+                  else:
+                      text += '\\ndependencies { implementation("com.google.mlkit:text-recognition-chinese:16.0.1") }\\n'
+              else:
+                  if "dependencies {" in text:
+                      text = text.replace("dependencies {", "dependencies {\\n    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'", 1)
+                  else:
+                      text += "\\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\\n"
+
           # Identifiant Firebase et Android conservé pour toutes les versions.
           if is_kts:
               text, count = re.subn(r'applicationId\s*=\s*"[^"]+"',
