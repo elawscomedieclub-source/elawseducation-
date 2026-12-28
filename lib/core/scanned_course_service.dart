@@ -81,7 +81,7 @@ class ScannedCourseService {
       if (line.isEmpty) continue;
       if (_looksLikeHeading(line)) {
         output.add('');
-        output.add('## ' + line.replaceFirst(RegExp(r':
+        output.add('## ' + line.replaceAll(RegExp(r':$'), ''));
       } else {
         output.add(line);
       }
