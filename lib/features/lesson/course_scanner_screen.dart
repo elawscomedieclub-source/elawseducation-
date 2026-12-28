@@ -54,7 +54,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
       for (var i = 0; i < files.length; i++) {
         try {
           final page = await ocr.recognizeCourseText(files[i].path);
-          if (page.trim().isNotEmpty) pages.add('--- Page ${i + 1} ---\\n${page.trim()}');
+          if (page.trim().isNotEmpty) pages.add('--- Page ${i + 1} ---\n${page.trim()}');
         } catch (_) {
           pages.add('--- Page ${i + 1} : texte à saisir manuellement ---');
         }
@@ -63,7 +63,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
         setState(() => _message = 'Aucun texte reconnu. Essaie des photos plus nettes ou saisis le cours manuellement.');
       } else {
         final existing = _text.text.trim();
-        _text.text = [if (existing.isNotEmpty) existing, pages.join('\\n\\n')].join('\\n\\n');
+        _text.text = [if (existing.isNotEmpty) existing, pages.join('\n\n')].join('\n\n');
         setState(() => _message = '${pages.length} page(s) ajoutée(s) dans l’ordre. Vérifie les mots, dates et formules.');
       }
     } catch (_) {
@@ -87,7 +87,7 @@ class _CourseScannerScreenState extends State<CourseScannerScreen> {
           setState(() => _message = 'Aucun texte reconnu. Essaie avec une photo plus nette, bien éclairée et prise de face.');
         } else {
           final existing = _text.text.trim();
-          _text.text = existing.isEmpty ? extracted : '${existing}\\n\\n--- Page suivante ---\\n${extracted}';
+          _text.text = existing.isEmpty ? extracted : '${existing}\n\n--- Page suivante ---\n${extracted}';
           setState(() => _message = 'Texte reconnu. Relis-le et corrige les mots incertains avant de l’enregistrer.');
         }
       } on UnsupportedError catch (e) {
