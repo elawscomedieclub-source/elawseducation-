@@ -8,6 +8,7 @@ import '../../features/progress/progress_screen.dart';
 import '../../features/voice/voice_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/diagnostic/student_diagnostic_screen.dart';
+import '../../features/progress/pedagogical_intelligence_screen.dart';
 import '../../features/reading/reading_coach_screen.dart';
 import '../../features/reading/learn_lessons_screen.dart';
 import '../../features/reading/reading_basics_screen.dart';
@@ -131,6 +132,17 @@ class _MainScaffoldState extends State<MainScaffold> {
                   Navigator.of(context).pop();
                   Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const StudentDiagnosticScreen(),
+                  ));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.psychology_alt_rounded, color: Color(0xFF087443)),
+                title: const Text('ProfTogo Évolutif', style: TextStyle(fontWeight: FontWeight.w900)),
+                subtitle: const Text('Conseils adaptés à mes résultats'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const PedagogicalIntelligenceScreen(),
                   ));
                 },
               ),
