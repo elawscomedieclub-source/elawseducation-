@@ -177,7 +177,6 @@ class CloudProgressService {
       }
       final snap = await tx.get(ref);
       final raw = snap.data()?['data'];
-      final raw = snap.data()?['data'];
       final cloudData = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
       final merged = mergeLearningMaps(
         cloudData: cloudData,
