@@ -98,13 +98,14 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 180
         && request.resource.data.originalText is string
+        && request.resource.data.originalText.size() >= 20
         && request.resource.data.originalText.size() <= 80000
         && request.resource.data.organizedText is string
         && request.resource.data.organizedText.size() <= 100000
         && request.resource.data.updatedAt is timestamp
-        && (!('level' in request.resource.data) || request.resource.data.level is string)
-        && (!('subject' in request.resource.data) || request.resource.data.subject is string)
-        && (!('chapter' in request.resource.data) || request.resource.data.chapter is string);
+        && (!('level' in request.resource.data) || (request.resource.data.level is string && request.resource.data.level.size() <= 80))
+        && (!('subject' in request.resource.data) || (request.resource.data.subject is string && request.resource.data.subject.size() <= 80))
+        && (!('chapter' in request.resource.data) || (request.resource.data.chapter is string && request.resource.data.chapter.size() <= 120));
       allow delete: if isOwner(userId);
     }
 
