@@ -87,6 +87,51 @@ export default {
     ]);
     return reply({ok:true,addedSeconds:added});
    }
+
+   if(url.pathname==="/api/learning/aggregate" && request.method==="POST"){
+    const claims=await requireUser(request,env);
+    if(!env.LEARNING_HASH_SECRET || String(env.LEARNING_HASH_SECRET).length<32)
+      return reply({error:"Le service pédagogique collectif n'est pas encore configuré."},503);
+    const length=Number(request.headers.get("Content-Length")||0);
+    if(length>2048) return reply({error:"Événement trop volumineux."},413);
+    const body=await request.json();
+    if(body.consent!==true) return reply({error:"Consentement requis."},403);
+    const validId=value=>typeof value==="string" && /^[A-Za-z0-9._:-]{1,100}$/.test(value);
+    const {levelId,subjectId,chapterId,skillId}=body;
+    if(!validId(levelId)||!validId(subjectId)||!validId(chapterId)||!validId(skillId)||typeof body.correct!=="boolean")
+      return reply({error:"Indicateurs pédagogiques invalides."},400);
+    const day=dayKey();
+    const encoder=new TextEncoder();
+    const secret=await crypto.subtle.importKey("raw",encoder.encode(String(env.LEARNING_HASH_SECRET)),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+    // Hachage pseudonyme limité à une journée : aucun UID n'est enregistré dans les tables pédagogiques.
+    const digest=await crypto.subtle.sign("HMAC",secret,encoder.encode(day+":"+claims.sub));
+    const contributorHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const d1=database(env);
+    const rate=await d1.prepare("INSERT INTO learning_rate_daily(day_key,contributor_hash,event_count) VALUES(?,?,1) ON CONFLICT(day_key,contributor_hash) DO UPDATE SET event_count=event_count+1 WHERE event_count<100").bind(day,contributorHash).run();
+    if(!rate.meta || rate.meta.changes===0) return reply({error:"Limite quotidienne d'envoi atteinte."},429);
+    const cohort=await d1.prepare("INSERT OR IGNORE INTO learning_skill_contributors_daily(day_key,level_id,subject_id,chapter_id,skill_id,contributor_hash) VALUES(?,?,?,?,?,?)")
+      .bind(day,levelId,subjectId,chapterId,skillId,contributorHash).run();
+    const isNew=!!(cohort.meta && cohort.meta.changes>0);
+    await d1.prepare("INSERT INTO learning_skill_daily(day_key,level_id,subject_id,chapter_id,skill_id,attempts,correct,wrong,contributor_count) VALUES(?,?,?,?,?,1,?,?,?) ON CONFLICT(day_key,level_id,subject_id,chapter_id,skill_id) DO UPDATE SET attempts=attempts+1,correct=correct+excluded.correct,wrong=wrong+excluded.wrong,contributor_count=contributor_count+excluded.contributor_count")
+      .bind(day,levelId,subjectId,chapterId,skillId,body.correct?1:0,body.correct?0:1,isNew?1:0).run();
+    return reply({ok:true,accepted:true});
+   }
+   if(url.pathname==="/api/learning/insights" && request.method==="GET"){
+    await requireUser(request,env);
+    const levelId=url.searchParams.get("levelId")||"";
+    const subjectId=url.searchParams.get("subjectId")||"";
+    const validId=value=>/^[A-Za-z0-9._:-]{1,100}$/.test(value);
+    if(!validId(levelId)) return reply({error:"Niveau invalide."},400);
+    if(subjectId && !validId(subjectId)) return reply({error:"Matière invalide."},400);
+    const d1=database(env);
+    const query=subjectId
+      ? "SELECT level_id,subject_id,chapter_id,skill_id,SUM(attempts) attempts,SUM(correct) correct,SUM(wrong) wrong,MAX(contributor_count) cohort FROM learning_skill_daily WHERE day_key>=date('now','-6 days') AND level_id=? AND subject_id=? GROUP BY level_id,subject_id,chapter_id,skill_id HAVING MAX(contributor_count)>=10 ORDER BY SUM(wrong)*1.0/CASE WHEN SUM(attempts)=0 THEN 1 ELSE SUM(attempts) END DESC LIMIT 30"
+      : "SELECT level_id,subject_id,chapter_id,skill_id,SUM(attempts) attempts,SUM(correct) correct,SUM(wrong) wrong,MAX(contributor_count) cohort FROM learning_skill_daily WHERE day_key>=date('now','-6 days') AND level_id=? GROUP BY level_id,subject_id,chapter_id,skill_id HAVING MAX(contributor_count)>=10 ORDER BY SUM(wrong)*1.0/CASE WHEN SUM(attempts)=0 THEN 1 ELSE SUM(attempts) END DESC LIMIT 30";
+    const rows=subjectId
+      ? await d1.prepare(query).bind(levelId,subjectId).all()
+      : await d1.prepare(query).bind(levelId).all();
+    return reply({minimumCohort:10,windowDays:7,insights:(rows.results||[]).map(r=>({levelId:r.level_id,subjectId:r.subject_id,chapterId:r.chapter_id,skillId:r.skill_id,attempts:r.attempts,correct:r.correct,wrong:r.wrong,contributorCount:r.cohort}))});
+   }
    if(url.pathname==="/api/admin/usage" && request.method==="GET"){
     await requireAdmin(request,env);
     const rows=await d1.prepare("SELECT d.day_key, d.logins,d.sessions,d.unique_users,d.total_seconds FROM usage_daily d ORDER BY day_key DESC LIMIT 7").all();
