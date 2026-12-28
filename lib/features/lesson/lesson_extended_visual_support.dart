@@ -374,7 +374,6 @@ class ExtendedLessonVisualSupport extends StatelessWidget {
                       ),
                 ),
               ),
-            ),
             const SizedBox(height: 12),
             Text(support.explanation, style: const TextStyle(height: 1.45)),
           ],
