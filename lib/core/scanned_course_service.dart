@@ -81,7 +81,93 @@ class ScannedCourseService {
       if (line.isEmpty) continue;
       if (_looksLikeHeading(line)) {
         output.add('');
-        output.add('## \${line.replaceFirst(RegExp(r':$'), '')}');
+        output.add('## ' + line.replaceFirst(RegExp(r':
+      } else {
+        output.add(line);
+      }
+    }
+    output.add('');
+    output.add('## À retenir');
+    output.add('Relis les idées principales et fais confirmer toute partie illisible ou ambiguë par ton professeur.');
+    return output.join('\n');
+  }
+
+  /// Les questions reprennent uniquement des phrases présentes dans les notes.
+  static List<String> buildPracticeQuestions(String text) {
+    final candidates = text.replaceAll('\r', '\n')
+        .split(RegExp(r'[.!?\n]+')).map(_cleanLine)
+        .where((line) => line.length >= 25 &&
+            !line.startsWith('--- Page') &&
+            !line.startsWith('COURS RECONSTITUÉ') &&
+            !line.startsWith('##') &&
+            line != line.toUpperCase())
+        .toList();
+    final unique = <String>[];
+    for (final sentence in candidates) {
+      if (!unique.contains(sentence)) unique.add(sentence);
+      if (unique.length == 5) break;
+    }
+    return unique.map((sentence) =>
+        'Explique avec tes propres mots cette idée du cours : "$sentence"').toList();
+  }
+
+  static Future<void> save(ScannedCourse course) async {
+    if (course.originalText.trim().length < 20) {
+      throw ArgumentError('Le cours est trop court pour être enregistré.');
+    }
+    if (course.originalText.length > maxCourseCharacters) {
+      throw ArgumentError('Le cours dépasse la limite de 80 000 caractères.');
+    }
+    if (course.title.length > 180 || course.level.length > 80 ||
+        course.subject.length > 80 || course.chapter.length > 120) {
+      throw ArgumentError('Un des champs du cours est trop long.');
+    }
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      await FirebaseFirestore.instance.collection('users').doc(uid)
+          .collection('scanned_courses').doc(course.id)
+          .set(course.toMap(), SetOptions(merge: true));
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    const key = 'proftogo_scanned_courses_guest';
+    final items = prefs.getStringList(key) ?? <String>[];
+    items.removeWhere((item) {
+      try { return jsonDecode(item)['id'] == course.id; } catch (_) { return false; }
+    });
+    items.add(jsonEncode({
+      'id': course.id, 'title': course.title, 'level': course.level,
+      'subject': course.subject, 'chapter': course.chapter,
+      'originalText': course.originalText, 'organizedText': course.organizedText,
+      'updatedAt': course.updatedAt.toIso8601String(),
+    }));
+    await prefs.setStringList(key, items);
+  }
+
+  static Future<List<ScannedCourse>> load() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      final snap = await FirebaseFirestore.instance.collection('users').doc(uid)
+          .collection('scanned_courses').orderBy('updatedAt', descending: true)
+          .limit(100).get();
+      return snap.docs.map((doc) => ScannedCourse.fromMap(doc.id, doc.data())).toList();
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final items = prefs.getStringList('proftogo_scanned_courses_guest') ?? <String>[];
+    final courses = <ScannedCourse>[];
+    for (final item in items) {
+      try {
+        final map = jsonDecode(item) as Map<String, dynamic>;
+        courses.add(ScannedCourse.fromMap(map['id']?.toString() ?? '', map));
+      } catch (_) {
+        // Une entrée locale endommagée ne bloque pas le reste du cartable.
+      }
+    }
+    courses.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return courses;
+  }
+}
+), ''));
       } else {
         output.add(line);
       }
