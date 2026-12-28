@@ -51,3 +51,20 @@ CREATE TABLE IF NOT EXISTS learning_rate_daily (
 );
 CREATE INDEX IF NOT EXISTS idx_learning_skill_day_level
   ON learning_skill_daily(day_key, level_id, subject_id);
+
+-- Contributions de cours : propositions volontairement partagées et validées.
+CREATE TABLE IF NOT EXISTS shared_course_candidates (
+ id TEXT PRIMARY KEY, contributor_hash TEXT NOT NULL, level TEXT NOT NULL,
+ subject TEXT NOT NULL, chapter TEXT NOT NULL, title TEXT NOT NULL,
+ content TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending'
+ CHECK(status IN ('pending','approved','rejected')),
+ created_ms INTEGER NOT NULL, reviewed_ms INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_shared_course_candidates_status ON shared_course_candidates(status,created_ms);
+CREATE INDEX IF NOT EXISTS idx_shared_course_candidates_contributor ON shared_course_candidates(contributor_hash,created_ms);
+CREATE TABLE IF NOT EXISTS shared_course_library (
+ id TEXT PRIMARY KEY, level TEXT NOT NULL, subject TEXT NOT NULL,
+ chapter TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL,
+ source_count INTEGER NOT NULL DEFAULT 1, validated_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shared_course_library_level_subject ON shared_course_library(level,subject,validated_ms);
