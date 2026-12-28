@@ -9,24 +9,25 @@ class AppTheme {
     useMaterial3: true,
     brightness: Brightness.light,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
+      seedColor: const Color(0xFF087B68),
+      primary: const Color(0xFF087B68),
       onPrimary: Colors.white,
-      secondary: AppColors.secondary,
-      surface: const Color(0xFFFFFEFA),
+      secondary: const Color(0xFF16AFA0),
+      tertiary: const Color(0xFFFFC857),
+      surface: const Color(0xFFFCFFFE),
       error: AppColors.error,
     ),
-    scaffoldBackgroundColor: const Color(0xFFF4F7F5),
+    scaffoldBackgroundColor: const Color(0xFFF0F8F6),
     fontFamily: 'Roboto',
     splashFactory: InkSparkle.splashFactory,
     iconTheme: const IconThemeData(color: Color(0xFF245A45)),
     appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFFF4F7F5),
+      backgroundColor: Color(0xFFF0F8F6),
       foregroundColor: Color(0xFF18352B),
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(color: Color(0xFF18352B), fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: .35),
+      titleTextStyle: TextStyle(color: Color(0xFF123A35), fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: .35),
     ),
     cardTheme: CardThemeData(
       color: const Color(0xFFFFFEFA),
@@ -35,11 +36,11 @@ class AppTheme {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFE4ECE7)),
+        side: const BorderSide(color: Color(0xFFD8EAE5)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: const Color(0xFFFFFEFA),
+      backgroundColor: const Color(0xFFFCFFFE),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titleTextStyle: const TextStyle(
@@ -121,21 +122,21 @@ class AppTheme {
   static final ThemeData dark = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryDark, brightness: Brightness.dark, primary: AppColors.primaryDark, secondary: AppColors.secondaryDark),
-    scaffoldBackgroundColor: AppColors.backgroundDark,
+    colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF18CDB0), brightness: Brightness.dark, primary: const Color(0xFF35D8BB), secondary: const Color(0xFFF4C95D), tertiary: const Color(0xFF58C7F5)),
+    scaffoldBackgroundColor: const Color(0xFF071A22),
     iconTheme: const IconThemeData(color: AppColors.onSurfaceDark),
     cardTheme: CardThemeData(
-      color: AppColors.surfaceDark,
+      color: const Color(0xFF102A34),
       elevation: 0,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.outlineDark),
+        side: const BorderSide(color: Color(0xFF1F4650)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: AppColors.surfaceDark,
+      backgroundColor: const Color(0xFF102A34),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titleTextStyle: const TextStyle(
@@ -173,7 +174,7 @@ class AppTheme {
         borderSide: const BorderSide(color: AppColors.primaryDark, width: 1.8),
       ),
     ),
-    appBarTheme: const AppBarTheme(backgroundColor: AppColors.backgroundDark, foregroundColor: AppColors.onSurfaceDark, elevation: 0, scrolledUnderElevation: 0, titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+    appBarTheme: const AppBarTheme(backgroundColor: const Color(0xFF071A22), foregroundColor: AppColors.onSurfaceDark, elevation: 0, scrolledUnderElevation: 0, titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 50),
