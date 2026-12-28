@@ -84,6 +84,30 @@ service cloud.firestore {
         && learningId in ['vocal', 'reading'];
     }
 
+    // Cours personnels photographiés par l'élève. Le contenu est privé au compte.
+    match /users/{userId}/scanned_courses/{courseId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'title', 'level', 'subject', 'chapter',
+          'originalText', 'organizedText', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'title', 'originalText', 'organizedText', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 180
+        && request.resource.data.originalText is string
+        && request.resource.data.originalText.size() <= 80000
+        && request.resource.data.organizedText is string
+        && request.resource.data.organizedText.size() <= 100000
+        && request.resource.data.updatedAt is timestamp
+        && (!('level' in request.resource.data) || request.resource.data.level is string)
+        && (!('subject' in request.resource.data) || request.resource.data.subject is string)
+        && (!('chapter' in request.resource.data) || request.resource.data.chapter is string);
+      allow delete: if isOwner(userId);
+    }
+
     match /users/{userId}/evaluations/{evaluationId} {
       allow read: if isOwner(userId);
 
