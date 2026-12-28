@@ -89,3 +89,18 @@ Les cours enregistrés sont placés dans `users/{uid}/scanned_courses` pour les 
 - Le texte manuscrit peut être mal reconnu ; l'OCR Latin fonctionne mieux sur une écriture imprimée, nette, bien éclairée et cadrée. L'élève doit relire la transcription.
 - L'organisation actuelle est une mise en forme locale, pas une génération par IA d'un nouveau cours complet. Les explications pédagogiques enrichies, les exercices gradués avec corrigés vérifiés et le classement automatique par programme attendent le moteur IA sécurisé.
 - Les règles Firestore mises à jour doivent être publiées dans la console Firebase avant que la sauvegarde cloud soit disponible en production.
+
+
+## Bibliothèque pédagogique commune – cours scannés
+
+Le scanner propose maintenant un partage facultatif. Le cours original reste dans le cartable privé ; une copie est envoyée seulement après consentement. Les e-mails et numéros de téléphone courants sont masqués automatiquement. L'élève doit également retirer les noms et autres informations personnelles que le système ne peut pas détecter de manière fiable.
+
+La copie est placée dans D1 avec l'état `pending`. Elle n'est pas accessible aux élèves avant validation par un administrateur. L'administration dispose des routes `GET /api/admin/courses/pending` et `POST /api/admin/courses/review`, protégées par `ADMIN_UID`. Après validation, la bibliothèque est consultable par un utilisateur connecté avec `GET /api/courses/library?level=...&subject=...`.
+
+Activation :
+1. Exécuter les nouvelles tables de `cloudflare/schema.sql` dans D1 `proftogo-metrics`.
+2. Déployer `cloudflare/worker.js` sur `proftogo-api`.
+3. Configurer `LEARNING_HASH_SECRET` (32 caractères minimum) et `ADMIN_UID` côté Worker.
+4. Tester une proposition, vérifier qu'elle reste en attente, puis la valider avec le compte administrateur.
+
+Cette première étape collecte et valide les cours. **Elle ne génère pas encore automatiquement des leçons complètes, des exercices corrigés ni des sujets d'examen** : le moteur de génération et son système de vérification pédagogique restent à construire.
