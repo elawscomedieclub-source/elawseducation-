@@ -51,3 +51,29 @@ Effectuer ces essais avec deux comptes élèves distincts, A et B, idéalement s
 - La fusion actuelle des compteurs utilise le maximum entre les valeurs locales et cloud. Si deux appareils hors ligne incrémentent le même compteur indépendamment, le total peut sous-compter ; une synchronisation exacte de ces événements nécessitera des identifiants d'événements uniques.
 
 **Ne déclarer la synchronisation de production validée qu'après publication des règles et réussite des essais sur deux comptes et deux appareils.**
+
+## Activation de ProfTogo Évolutif – intelligence collective
+
+L'application et le site Web affichent désormais le module d'analyse individuelle. L'analyse collective est préparée dans le Worker Cloudflare, mais elle reste volontairement inactive tant que la migration D1 et le secret de hachage ne sont pas configurés.
+
+1. Ouvrir le tableau de bord Cloudflare et sélectionner le compte qui héberge le Worker `proftogo-api`.
+2. Ouvrir D1, sélectionner la base `proftogo-metrics`, puis exécuter les nouvelles instructions de `cloudflare/schema.sql` (les instructions `CREATE TABLE IF NOT EXISTS` sont compatibles avec les tables de métriques déjà présentes).
+3. Ouvrir Workers & Pages → `proftogo-api` → Settings → Variables and Secrets.
+4. Ajouter le secret `LEARNING_HASH_SECRET` avec une valeur aléatoire forte d'au moins 32 caractères. Ne jamais mettre cette valeur dans GitHub, dans le code Flutter ou dans le site.
+5. Remplacer le code du Worker par le fichier `cloudflare/worker.js` du dépôt et déployer.
+6. Vérifier `GET /api/health` et confirmer que l'API répond.
+7. Vérifier les nouvelles routes uniquement avec un compte authentifié et des événements de test consentis. Les tendances collectives ne sont retournées que lorsqu'au moins 10 contributeurs distincts sont présents pour une compétence sur une journée de la période observée.
+
+Les pseudonymes utilisés pour dédupliquer les contributeurs sont des HMAC limités à la journée ; aucun UID Firebase n'est écrit dans les tables d'analyse pédagogique. Le Worker limite les envois à 100 événements par compte pseudonymisé et par jour. Les tables `learning_rate_daily` et `learning_skill_contributors_daily` contiennent néanmoins des pseudonymes temporaires : elles ne doivent pas être décrites comme des données totalement anonymes.
+
+### Entretien et suppression des données temporaires
+
+Exécuter périodiquement dans D1, par exemple chaque semaine :
+
+```sql
+DELETE FROM learning_skill_contributors_daily WHERE day_key < date('now','-30 days');
+DELETE FROM learning_rate_daily WHERE day_key < date('now','-30 days');
+DELETE FROM learning_skill_daily WHERE day_key < date('now','-30 days');
+```
+
+Ne pas activer l'envoi d'événements depuis l'application avant d'avoir déployé et testé le Worker et d'avoir ajouté une interface de consentement explicite. Les événements doivent rester limités aux identifiants pédagogiques normalisés et au résultat juste/faux ; aucune identité, réponse libre, transcription ou donnée vocale ne doit être envoyée.
