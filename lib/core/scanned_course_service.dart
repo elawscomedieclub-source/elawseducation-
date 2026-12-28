@@ -166,8 +166,6 @@ class ScannedCourseService {
     courses.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return courses;
   }
-}
-), ''));
       } else {
         output.add(line);
       }
