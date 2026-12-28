@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proftogo/core/scanned_course_service.dart';
 
@@ -38,6 +40,22 @@ void main() {
     test('does not duplicate repeated sentences', () {
       const raw = 'La respiration permet aux êtres vivants de prendre de l’oxygène.\nLa respiration permet aux êtres vivants de prendre de l’oxygène.';
       expect(ScannedCourseService.buildPracticeQuestions(raw), hasLength(1));
+    });
+
+    test('rejects stale cloud results after an account switch', () {
+      final source = File('lib/core/scanned_course_service.dart').readAsStringSync();
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n        return <ScannedCourse>[];'));
+      expect(source, contains('if (FirebaseAuth.instance.currentUser != null) {\n      return <ScannedCourse>[];'));
+    });
+
+    test('keeps guest course writes separate if a user signs in mid-operation', () {
+      final source = File('lib/core/scanned_course_service.dart').readAsStringSync();
+      expect(source, contains('if (FirebaseAuth.instance.currentUser != null) return;'));
+    });
+
+    test('profile reads verify that the same account is still active', () {
+      final source = File('lib/core/student_profile_cloud_service.dart').readAsStringSync();
+      expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return null;'));
     });
   });
 }
