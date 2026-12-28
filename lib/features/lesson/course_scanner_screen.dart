@@ -1,0 +1,190 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../core/course_ocr_stub.dart' if (dart.library.io) '../../core/course_ocr_mobile.dart' as ocr;
+import '../../core/scanned_course_service.dart';
+import '../../shared/widgets/menu_button.dart';
+
+class CourseScannerScreen extends StatefulWidget {
+  const CourseScannerScreen({super.key});
+  @override
+  State<CourseScannerScreen> createState() => _CourseScannerScreenState();
+}
+
+class _CourseScannerScreenState extends State<CourseScannerScreen> {
+  final _picker = ImagePicker();
+  final _title = TextEditingController();
+  final _level = TextEditingController();
+  final _subject = TextEditingController();
+  final _chapter = TextEditingController();
+  final _text = TextEditingController();
+  String? _imagePath;
+  bool _busy = false;
+  String? _message;
+  List<ScannedCourse> _saved = [];
+
+  @override
+  void initState() { super.initState(); _refresh(); }
+
+  @override
+  void dispose() {
+    _title.dispose(); _level.dispose(); _subject.dispose();
+    _chapter.dispose(); _text.dispose(); super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final items = await ScannedCourseService.load();
+      if (mounted) setState(() => _saved = items);
+    } catch (_) {
+      if (mounted) setState(() => _message = 'Impossible de charger les cours enregistrés. Vérifie la connexion.');
+    }
+  }
+
+  Future<void> _pick(ImageSource source) async {
+    try {
+      final file = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 2200);
+      if (file == null) return;
+      setState(() { _imagePath = file.path; _busy = true; _message = 'Lecture de la page…'; });
+      try {
+        if (kIsWeb) {
+          throw UnsupportedError('Sur le site, sélectionne une image puis colle le texte reconnu par ton outil OCR dans la zone ci-dessous. La reconnaissance intégrée au navigateur sera activée dans une prochaine mise à jour.');
+        }
+        final extracted = await ocr.recognizeCourseText(file.path);
+        if (extracted.trim().isEmpty) {
+          setState(() => _message = 'Aucun texte reconnu. Essaie avec une photo plus nette, bien éclairée et prise de face.');
+        } else {
+          _text.text = extracted;
+          setState(() => _message = 'Texte reconnu. Relis-le et corrige les mots incertains avant de l’enregistrer.');
+        }
+      } on UnsupportedError catch (e) {
+        setState(() => _message = e.message?.toString() ?? 'Reconnaissance non disponible sur cet appareil.');
+      } catch (_) {
+        setState(() => _message = 'La lecture a échoué. Tu peux saisir ou coller le texte manuellement.');
+      }
+    } catch (_) {
+      setState(() => _message = 'Impossible d’ouvrir la caméra ou la galerie.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    if (_text.text.trim().length < 20) {
+      setState(() => _message = 'Ajoute au moins quelques lignes du cours avant de continuer.');
+      return;
+    }
+    setState(() { _busy = true; _message = 'Organisation et sauvegarde du cours…'; });
+    try {
+      final now = DateTime.now();
+      final title = _title.text.trim().isEmpty ? 'Cours du ${now.day}/${now.month}/${now.year}' : _title.text.trim();
+      final course = ScannedCourse(
+        id: now.microsecondsSinceEpoch.toString(),
+        title: title,
+        level: _level.text.trim(),
+        subject: _subject.text.trim(),
+        chapter: _chapter.text.trim(),
+        originalText: _text.text.trim(),
+        organizedText: ScannedCourseService.organize(_text.text),
+        updatedAt: now,
+      );
+      await ScannedCourseService.save(course);
+      await _refresh();
+      if (!mounted) return;
+      setState(() {
+        _title.clear(); _chapter.clear(); _text.clear(); _imagePath = null;
+        _message = 'Cours enregistré dans ton espace. Tu peux le retrouver et le réviser.';
+      });
+    } catch (_) {
+      setState(() => _message = 'La sauvegarde a échoué. Vérifie ta connexion ou réessaie.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _open(ScannedCourse course) {
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false, initialChildSize: .85,
+        builder: (context, controller) => ListView(
+          controller: controller, padding: const EdgeInsets.all(18),
+          children: [
+            Text(course.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+            Text('${course.level} • ${course.subject} • ${course.chapter}'),
+            const SizedBox(height: 14),
+            Text(course.organizedText),
+            const SizedBox(height: 18),
+            const Text('Questions pour t’entraîner', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ...ScannedCourseService.buildPracticeQuestions(course.originalText).asMap().entries.map((e) =>
+              ListTile(leading: CircleAvatar(child: Text('${e.key + 1}')), title: Text(e.value))),
+            const Text('Ces questions sont des pistes de compréhension. Les réponses doivent être vérifiées à partir du cours et du professeur.'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(leading: const ProfTogoMenuButton(), title: const Text('Scanner mon cours')),
+    body: ListView(padding: const EdgeInsets.all(16), children: [
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF087443), Color(0xFF034D35)]),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.document_scanner_rounded, color: Colors.white, size: 36),
+          SizedBox(height: 10),
+          Text('Le cours de ton professeur devient ton cours ProfTogo',
+            style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+          SizedBox(height: 6),
+          Text('Photographie les pages de ton cahier, vérifie le texte reconnu, puis enregistre-le dans ton cartable personnel.',
+            style: TextStyle(color: Colors.white)),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Wrap(spacing: 10, runSpacing: 10, children: [
+        FilledButton.icon(onPressed: _busy ? null : () => _pick(ImageSource.camera),
+          icon: const Icon(Icons.camera_alt), label: const Text('Photographier')),
+        OutlinedButton.icon(onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+          icon: const Icon(Icons.photo_library_outlined), label: const Text('Choisir une image')),
+      ]),
+      if (_imagePath != null && !kIsWeb) ...[
+        const SizedBox(height: 10),
+        ClipRRect(borderRadius: BorderRadius.circular(12),
+          child: Image.file(File(_imagePath!), height: 180, fit: BoxFit.contain)),
+      ],
+      const SizedBox(height: 14),
+      TextField(controller: _title, decoration: const InputDecoration(labelText: 'Titre du cours', border: OutlineInputBorder())),
+      const SizedBox(height: 10),
+      TextField(controller: _level, decoration: const InputDecoration(labelText: 'Classe (ex. 5e, CM2)', border: OutlineInputBorder())),
+      const SizedBox(height: 10),
+      TextField(controller: _subject, decoration: const InputDecoration(labelText: 'Matière', border: OutlineInputBorder())),
+      const SizedBox(height: 10),
+      TextField(controller: _chapter, decoration: const InputDecoration(labelText: 'Chapitre / leçon', border: OutlineInputBorder())),
+      const SizedBox(height: 10),
+      TextField(controller: _text, minLines: 8, maxLines: 18,
+        decoration: const InputDecoration(
+          alignLabelWithHint: true, labelText: 'Texte reconnu ou texte du cours à coller ici',
+          hintText: 'Vérifie les mots, dates, formules et définitions avant de sauvegarder.',
+          border: OutlineInputBorder())),
+      const SizedBox(height: 12),
+      FilledButton.icon(onPressed: _busy ? null : _save,
+        icon: const Icon(Icons.auto_fix_high_rounded), label: const Text('Organiser et enregistrer mon cours')),
+      if (_busy) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())),
+      if (_message != null) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(_message!)),
+      const Divider(height: 30),
+      const Text('Mon cartable de cours scannés', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+      if (_saved.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Text('Tes cours enregistrés apparaîtront ici.')),
+      ..._saved.map((course) => Card(child: ListTile(
+        leading: const Icon(Icons.menu_book_rounded, color: Color(0xFF087443)),
+        title: Text(course.title), subtitle: Text('${course.level} • ${course.subject}'),
+        trailing: const Icon(Icons.chevron_right), onTap: () => _open(course),
+      ))),
+    ]),
+  );
+}
