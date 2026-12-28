@@ -130,8 +130,9 @@ SupplementarySubjectSpec _spec(
   List<List<Object>> source, {SchoolTrack? track}
 ) {
   final suffix = level.name;
+  final subjectCode = code.startsWith('core_') ? code : 'supp_${suffix}_${code}';
   return SupplementarySubjectSpec(
-    level: level, track: track, code: 'supp_${suffix}_${code}', name: name,
+    level: level, track: track, code: subjectCode, name: name,
     iconName: icon, colorHex: color,
     topics: source.map((row) => row[0] as String).toList(),
     summaries: source.map((row) => row[1] as String).toList(),
