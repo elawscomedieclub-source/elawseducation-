@@ -77,3 +77,15 @@ DELETE FROM learning_skill_daily WHERE day_key < date('now','-30 days');
 ```
 
 Ne pas activer l'envoi d'événements depuis l'application avant d'avoir déployé et testé le Worker et d'avoir ajouté une interface de consentement explicite. Les événements doivent rester limités aux identifiants pédagogiques normalisés et au résultat juste/faux ; aucune identité, réponse libre, transcription ou donnée vocale ne doit être envoyée.
+
+## Scanner intelligent de cours – ProfTogo
+
+Le menu étudiant contient maintenant **Scanner mon cours**. L'élève peut choisir une photo depuis sa galerie ou ouvrir la caméra sur Android/iOS. Le texte imprimé est reconnu localement sur l'appareil avec ML Kit ; la photo n'est pas envoyée au serveur OCR. L'élève peut aussi coller ou saisir ses notes, corriger la transcription, préciser la classe, la matière et le chapitre, puis enregistrer le cours.
+
+Les cours enregistrés sont placés dans `users/{uid}/scanned_courses` pour les comptes connectés, avec des règles Firestore réservant l'accès au propriétaire. Le mode invité utilise un stockage local séparé. Le module prépare une mise en forme conservant les phrases sources et propose des questions de compréhension construites à partir des phrases réellement présentes ; il ne génère pas de corrigé automatique ni de contenu scientifique non vérifié.
+
+**Limites actuelles à connaître :**
+- La reconnaissance intégrée fonctionne sur Android/iOS ; sur le site Web, l'image peut être choisie mais la transcription doit encore être collée ou saisie. L'OCR Web côté serveur/navigateur reste à développer.
+- Le texte manuscrit peut être mal reconnu ; l'OCR Latin fonctionne mieux sur une écriture imprimée, nette, bien éclairée et cadrée. L'élève doit relire la transcription.
+- L'organisation actuelle est une mise en forme locale, pas une génération par IA d'un nouveau cours complet. Les explications pédagogiques enrichies, les exercices gradués avec corrigés vérifiés et le classement automatique par programme attendent le moteur IA sécurisé.
+- Les règles Firestore mises à jour doivent être publiées dans la console Firebase avant que la sauvegarde cloud soit disponible en production.
