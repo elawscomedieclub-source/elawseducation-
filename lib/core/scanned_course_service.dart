@@ -87,7 +87,7 @@ class ScannedCourseService {
     items.removeWhere((item) {
       try { return jsonDecode(item)['id'] == course.id; } catch (_) { return false; }
     });
-    items.add(jsonEncode({...course.toMap(), 'id': course.id, 'updatedAt': course.updatedAt.toIso8601String()}));
+    items.add(jsonEncode({'id': course.id, 'title': course.title, 'level': course.level, 'subject': course.subject, 'chapter': course.chapter, 'originalText': course.originalText, 'organizedText': course.organizedText, 'updatedAt': course.updatedAt.toIso8601String()}));
     await prefs.setStringList(key, items);
   }
 
