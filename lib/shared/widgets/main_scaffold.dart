@@ -9,6 +9,7 @@ import '../../features/voice/voice_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/diagnostic/student_diagnostic_screen.dart';
 import '../../features/progress/pedagogical_intelligence_screen.dart';
+import '../../features/lesson/course_scanner_screen.dart';
 import '../../features/reading/reading_coach_screen.dart';
 import '../../features/reading/learn_lessons_screen.dart';
 import '../../features/reading/reading_basics_screen.dart';
@@ -84,6 +85,17 @@ class _MainScaffoldState extends State<MainScaffold> {
                   Navigator.of(context).pop();
                   Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const SupplementalCurriculumScreen(),
+                  ));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.document_scanner_rounded, color: Color(0xFF087443)),
+                title: const Text('Scanner mon cours', style: TextStyle(fontWeight: FontWeight.w900)),
+                subtitle: const Text('Photographier, organiser et réviser mes notes'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const CourseScannerScreen(),
                   ));
                 },
               ),
