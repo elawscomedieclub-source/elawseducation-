@@ -13,9 +13,16 @@ class StudentProfileCloudService {
   }
 
   static Future<Map<String, dynamic>?> load() async {
-    final document = _document();
-    if (document == null) return null;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+    final document = FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('profile')
+        .doc('main');
     final snapshot = await document.get();
+    // Ne jamais retourner à l'interface le profil d'une session terminée.
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return null;
     return snapshot.exists ? snapshot.data() : null;
   }
 
