@@ -283,19 +283,27 @@ jobs:
           text = gradle.read_text(encoding="utf-8")
           is_kts = gradle.suffix == ".kts"
 
-          # ML Kit Flutter references all script recognizer variants at runtime.
-          # Include the Chinese model artifact so R8 can resolve its Builder class.
-          if "com.google.mlkit:text-recognition-chinese" not in text:
-              if is_kts:
-                  if "dependencies {" in text:
-                      text = text.replace("dependencies {", 'dependencies {\n    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")', 1)
-                  else:
-                      text += '\ndependencies { implementation("com.google.mlkit:text-recognition-chinese:16.0.1") }\n'
+          # The Flutter bridge references every ML Kit script recognizer.
+          # Add every model so R8 resolves all runtime Builder classes.
+          mlkit_models = (
+              "chinese",
+              "devanagari",
+              "japanese",
+              "korean",
+          )
+          for model in mlkit_models:
+              coordinate = f"com.google.mlkit:text-recognition-{model}"
+              if coordinate in text:
+                  continue
+              dependency = (
+                  f'    implementation("{coordinate}:16.0.1")'
+                  if is_kts
+                  else f"    implementation '{coordinate}:16.0.1'"
+              )
+              if "dependencies {" in text:
+                  text = text.replace("dependencies {", "dependencies {\n" + dependency, 1)
               else:
-                  if "dependencies {" in text:
-                      text = text.replace("dependencies {", "dependencies {\n    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'", 1)
-                  else:
-                      text += "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n"
+                  text += "\ndependencies {\n" + dependency + "\n}\n"
 
           # Identifiant Firebase et Android conservé pour toutes les versions.
           if is_kts:
