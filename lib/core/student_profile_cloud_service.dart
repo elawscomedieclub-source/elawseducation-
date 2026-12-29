@@ -2,12 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class StudentProfileCloudService {
-  static DocumentReference<Map<String, dynamic>>? _document() {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return null;
+  static DocumentReference<Map<String, dynamic>> _documentForUid(String uid) {
     return FirebaseFirestore.instance
         .collection('users')
-        .doc(user.uid)
+        .doc(uid)
         .collection('profile')
         .doc('main');
   }
@@ -27,8 +25,10 @@ class StudentProfileCloudService {
   }
 
   static Future<void> savePhoto(String photoBase64) async {
-    final document = _document();
-    if (document == null) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final document = _documentForUid(uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await document.set({
       'photoBase64': photoBase64,
       'updatedAt': FieldValue.serverTimestamp(),
@@ -36,8 +36,10 @@ class StudentProfileCloudService {
   }
 
   static Future<void> deletePhoto() async {
-    final document = _document();
-    if (document == null) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final document = _documentForUid(uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await document.set({
       'photoBase64': FieldValue.delete(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -45,8 +47,10 @@ class StudentProfileCloudService {
   }
 
   static Future<void> saveName(String name) async {
-    final document = _document();
-    if (document == null) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final document = _documentForUid(uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await document.set({
       'name': name.trim(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -58,8 +62,10 @@ class StudentProfileCloudService {
     required String track,
     required String series,
   }) async {
-    final document = _document();
-    if (document == null) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final document = _documentForUid(uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     await document.set({
       'level': level,
       'track': track,
