@@ -78,5 +78,10 @@ void main() {
       expect(source, contains('await _syncCloud(prefs, uid);\n    if (FirebaseAuth.instance.currentUser?.uid != uid) return 0;'));
       expect(source, contains("return {'total': 0, 'correct': 0};"));
     });
+
+    test('reading attempts stop when the active account changes mid-write', () {
+      final source = File('lib/core/reading_practice_service.dart').readAsStringSync();
+      expect(source, contains("await prefs.setInt(attemptKey, (prefs.getInt(attemptKey) ?? 0) + 1);\n    // L'utilisateur peut changer de compte pendant l'écriture locale.\n    // Ne pas poursuivre une opération pédagogique après la fin de cette session.\n    if (FirebaseAuth.instance.currentUser?.uid != uid) return;"));
+    });
   });
 }
