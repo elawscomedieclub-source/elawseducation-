@@ -68,6 +68,7 @@ class ReadingPracticeService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return <int>{};
     await _syncCloud(prefs, uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return <int>{};
     final values = prefs.getStringList(_key('proftogo_reading_stages', uid)) ?? [];
     return values.map(int.tryParse).whereType<int>().toSet();
   }
@@ -77,6 +78,7 @@ class ReadingPracticeService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return 0;
     await _syncCloud(prefs, uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return 0;
     return prefs.getInt(_key('proftogo_reading_attempts', uid)) ?? 0;
   }
 
@@ -86,6 +88,7 @@ class ReadingPracticeService {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
     await _syncCloud(prefs, uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return <int, int>{};
     final result = <int, int>{};
     for (var stage = 0; stage < 4; stage++) {
       final count = prefs.getInt(_key('proftogo_reading_stage_${stage}_wrong', uid)) ?? 0;
@@ -120,6 +123,9 @@ class ReadingPracticeService {
       return {'total': 0, 'correct': 0};
     }
     await _syncCloud(prefs, uid);
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      return {'total': 0, 'correct': 0};
+    }
     return {
       'total': prefs.getInt(_key('proftogo_reading_comprehension_${levelKey}_total', uid)) ?? 0,
       'correct': prefs.getInt(_key('proftogo_reading_comprehension_${levelKey}_correct', uid)) ?? 0,
