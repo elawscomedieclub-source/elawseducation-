@@ -64,6 +64,13 @@ void main() {
       expect(RegExp(r'if \(FirebaseAuth\.instance\.currentUser\?\.uid != uid\) return;').allMatches(source).length, greaterThanOrEqualTo(4));
     });
 
+    test('shared course requests stop after an account change', () {
+      final source = File('lib/core/shared_course_contribution_service.dart').readAsStringSync();
+      expect(source, contains("final uid = user.uid;"));
+      expect(RegExp(r'FirebaseAuth\.instance\.currentUser\?\.uid != uid').allMatches(source).length, greaterThanOrEqualTo(4));
+      expect(source, contains('Session modifiée.'));
+    });
+
     test('evaluation cloud operations stay bound to the captured account UID', () {
       final source = File('lib/core/evaluation_service.dart').readAsStringSync();
       expect(source, contains(".doc(uid)\n        .collection('evaluations')"));
