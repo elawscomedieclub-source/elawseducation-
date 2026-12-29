@@ -71,5 +71,12 @@ void main() {
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return {};'));
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n        return const ProgressSnapshot('));
     });
+
+    test('reading practice loaders reject results from a previous account', () {
+      final source = File('lib/core/reading_practice_service.dart').readAsStringSync();
+      expect(source, contains('await _syncCloud(prefs, uid);\n    if (FirebaseAuth.instance.currentUser?.uid != uid) return <int>{};'));
+      expect(source, contains('await _syncCloud(prefs, uid);\n    if (FirebaseAuth.instance.currentUser?.uid != uid) return 0;'));
+      expect(source, contains("return {'total': 0, 'correct': 0};"));
+    });
   });
 }
