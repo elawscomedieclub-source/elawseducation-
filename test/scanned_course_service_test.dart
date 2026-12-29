@@ -78,6 +78,13 @@ void main() {
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) return;'));
     });
 
+    test('attempt history writes use the UID captured before the transaction', () {
+      final source = File('lib/core/cloud_progress_service.dart').readAsStringSync();
+      expect(source, contains('_progressDocumentForUid(user.uid)'));
+      expect(source, contains('static DocumentReference<Map<String, dynamic>> _progressDocumentForUid(\n    String uid,'));
+      expect(source, isNot(contains('static DocumentReference<Map<String, dynamic>>? _progressDocument()')));
+    });
+
     test('progress loaders reject stale results after an account switch', () {
       final source = File('lib/core/progress_service.dart').readAsStringSync();
       expect(source, contains('if (FirebaseAuth.instance.currentUser?.uid != uid) {\n      return <ExerciseAttemptRecord>[];'));
