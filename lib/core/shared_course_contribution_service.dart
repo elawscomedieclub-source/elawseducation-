@@ -12,11 +12,18 @@ class SharedCourseContributionService {
   static Future<List<SharedCourseResource>> loadLibrary({required String level, required String subject}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw StateError('Connecte-toi pour consulter les cours communs.');
+    final uid = user.uid;
     final token = await user.getIdToken();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Session modifiée. Reconnecte-toi pour continuer.');
+    }
     final uri = Uri.parse(_endpoint.replaceFirst('/api/courses/contribute', '/api/courses/library'))
         .replace(queryParameters: {'level': level.trim(), 'subject': subject.trim()});
     final response = await http.get(uri, headers: {'Authorization': 'Bearer $token'})
         .timeout(const Duration(seconds: 25));
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Session modifiée. Les cours ne seront pas affichés.');
+    }
     if (response.statusCode != 200) throw StateError('La bibliothèque commune est indisponible.');
     final decoded = jsonDecode(response.body);
     final rows = decoded is Map && decoded['courses'] is List ? decoded['courses'] as List : const [];
@@ -47,10 +54,14 @@ class SharedCourseContributionService {
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw StateError('Connecte-toi pour proposer un cours à la bibliothèque commune.');
+    final uid = user.uid;
     final clean = sanitize(content);
     if (clean.length < 40) throw ArgumentError('Le cours est trop court pour être proposé.');
     if (clean.length > 30000) throw ArgumentError('La copie partagée est limitée à 30 000 caractères.');
     final token = await user.getIdToken();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Session modifiée. Reconnecte-toi pour partager ce cours.');
+    }
     final response = await http.post(
       Uri.parse(_endpoint),
       headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
@@ -63,6 +74,9 @@ class SharedCourseContributionService {
         'content': clean,
       }),
     ).timeout(const Duration(seconds: 25));
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Session modifiée. Le partage a été interrompu.');
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       String message = 'Le partage pédagogique est momentanément indisponible.';
       try {
