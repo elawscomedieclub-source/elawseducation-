@@ -25,13 +25,12 @@ class CloudProgressMergeResult {
 
 /// Sauvegarde cloud privée de la progression de l'élève connecté.
 class CloudProgressService {
-  static DocumentReference<Map<String, dynamic>>? _progressDocument() {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return null;
-
+  static DocumentReference<Map<String, dynamic>> _progressDocumentForUid(
+    String uid,
+  ) {
     return FirebaseFirestore.instance
         .collection('users')
-        .doc(user.uid)
+        .doc(uid)
         .collection('progress')
         .doc('main');
   }
@@ -278,8 +277,9 @@ class CloudProgressService {
     if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       return null;
     }
-    final document = _progressDocument();
-    if (document == null) return null;
+    // Le chemin Firestore est dérivé de l'UID capturé, jamais d'une
+    // nouvelle lecture de currentUser au milieu de l'opération.
+    final document = _progressDocumentForUid(user.uid);
 
     return FirebaseFirestore.instance.runTransaction<List<Map<String, dynamic>>>(
       (transaction) async {
