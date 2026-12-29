@@ -142,6 +142,9 @@ class ReadingPracticeService {
     if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     final attemptKey = _key('proftogo_reading_attempts', uid);
     await prefs.setInt(attemptKey, (prefs.getInt(attemptKey) ?? 0) + 1);
+    // L'utilisateur peut changer de compte pendant l'écriture locale.
+    // Ne pas poursuivre une opération pédagogique après la fin de cette session.
+    if (FirebaseAuth.instance.currentUser?.uid != uid) return;
     if (!isCorrect) {
       final wrongKey = _key('proftogo_reading_stage_${stageIndex}_wrong', uid);
       await prefs.setInt(wrongKey, (prefs.getInt(wrongKey) ?? 0) + 1);
